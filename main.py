@@ -623,6 +623,18 @@ class FeedbackReq(BaseModel):
     email_pref: str
     message: str
 
+@app.post("/api/v1/save-permanent-sig")
+async def save_permanent_sig(req: dict, db: DBWrapper = Depends(get_db)):
+    sig = str(req.get("sig", "")).strip()
+    if not sig.startswith("data:image/"):
+        raise HTTPException(status_code=400, detail="Valid signature image required")
+    try:
+        db.execute("ALTER TABLE settings ADD COLUMN perm_sig TEXT")
+    except Exception:
+        pass
+    db.execute("UPDATE settings SET perm_sig=? WHERE id=1", (sig,))
+    return {"message": "Signature locked permanently in Cloud Database!"}
+
 @app.get("/documents", response_class=HTMLResponse)
 async def documents_hub():
     return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta property="og:title" content="Worldwide Ad Center | Global & Nepal Ad Network"><meta property="og:description" content="Direct CPC advertising, 35 global sectors, all-Nepal construction tenders, and instant eSewa payouts."><meta property="og:type" content="website"><meta property="og:url" content="https://worldwide-ad-center-1.onrender.com"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#1e293b;padding:18px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2{{color:#fff;margin-top:0}}input,select{{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box;font-size:14px}}.btn{{width:100%;padding:13px;background:#22c55e;color:#0f172a;border:none;border-radius:8px;font-weight:bold;margin-top:8px;cursor:pointer;font-size:14px}}@media print{{body{{background:#fff;color:#000}}.no-print{{display:none}}}}</style></head>
@@ -641,7 +653,7 @@ async def documents_hub():
       </div>
       <canvas id="sigCanvas" width="320" height="90" style="width:100%;height:90px;background:#fff;border-radius:6px;touch-action:none;cursor:crosshair;display:block;"></canvas>
       <div style="display:flex;gap:6px;margin-top:6px;align-items:center;">
-        <button type="button" onclick="applyDrawnSig()" style="flex:1;background:#22c55e;color:#0f172a;border:none;padding:8px;border-radius:6px;font-weight:bold;font-size:11px;cursor:pointer;">STAMP DRAWN SIGNATURE</button>
+        <button type="button" onclick="applyDrawnSig()" style="flex:1;background:#22c55e;color:#0f172a;border:none;padding:8px;border-radius:6px;font-weight:bold;font-size:11px;cursor:pointer;">LOCK DRAWN SIGNATURE FOREVER</button>
         <label style="flex:1;background:#38bdf8;color:#0f172a;padding:8px;border-radius:6px;font-weight:bold;font-size:11px;text-align:center;cursor:pointer;">UPLOAD SIGNATURE IMG<input type="file" accept="image/*" onchange="upSigImg(this)" style="display:none;"></label>
       </div>
     </div></div>
@@ -697,9 +709,18 @@ function copyBidCnt(){{
       sc.addEventListener('touchstart',st,{{passive:false}});sc.addEventListener('touchmove',mv,{{passive:false}});sc.addEventListener('touchend',en);
     }}
     function clrSig(){{const sc=document.getElementById('sigCanvas');if(sc)sc.getContext('2d').clearRect(0,0,sc.width,sc.height);}}
+    const dbSig = "{saved_perm_sig}";
+    if(dbSig && !localStorage.getItem('wac_sig_img')) localStorage.setItem('wac_sig_img', dbSig);
+    async function lockSigServer(src){{
+      try{{
+        const r = await fetch('/api/v1/save-permanent-sig',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{sig:src}})}});
+        const d = await r.json();
+        if(d.message) alert(d.message);
+      }}catch(e){{}}
+    }}
     function renderSigImg(src){{
       if(!src) return;
-      localStorage.setItem('wac_sig_img', src);
+      localStorage.setItem('wac_sig_img', src); lockSigServer(src);
       const slot = document.getElementById('pS');
       if(slot) slot.innerHTML = '<img src="'+src+'" style="max-height:54px;max-width:180px;display:block;margin:0 auto 2px auto;"><span style="font-size:10px;color:#475569;">Hari Prasad Parajuli &bull; PAN: 123413983</span>';
     }}
