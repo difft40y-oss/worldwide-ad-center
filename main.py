@@ -652,7 +652,7 @@ async def documents_hub():
         <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:flex-end;"><small style="color:#15803d;font-weight:bold;">&#9989; CLEARANCE VERIFIED</small><div style="border-top:1px dashed #000;padding-top:3px;text-align:right;"><b style="font-family:cursive;color:#003893;">WAC Authorized Desk &bull; IRD Nepal PAN: 123413983</b><br><small id="pS" id="sigSlot"><span style="font-family:cursive;font-size:16px;color:#0f172a;">Hari Prasad Parajuli</span><br><span style="font-size:10px;color:#475569;">Digitally Signed &bull; PAN: 123413983</span></small></div></div>
     </div>
     <div class="box no-print" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button class="btn" style="background:#38bdf8;margin:0;" onclick="window.print()">PRINT / SAVE PDF</button><button class="btn" style="background:#f59e0b;margin:0;" onclick="dlH()">SAVE AS HTML</button></div><div class="no-print">{FOOTER}</div>
-    <script>document.getElementById('pD').innerText=new Date().toLocaleString('en-US',{{timeZone:'Asia/Kathmandu'}})+' NPT';function mkDoc(){{const b=parseFloat(document.getElementById('cam').value)||0,t=parseFloat(document.getElementById('ctx').value)||0,tx=b*(t/100),rf=document.getElementById('crf').value||'WAC-2026';document.getElementById('pT').innerText=document.getElementById('dtp').value;document.getElementById('pC').innerText=document.getElementById('cnm').value||'Partner';document.getElementById('pP').innerText=document.getElementById('cpn').value||'N/A';document.getElementById('pR').innerText=rf;document.getElementById('pB').innerText=b.toFixed(2)+' NPR';document.getElementById('pX').innerText=tx.toFixed(2)+' NPR';document.getElementById('pTot').innerText=(b+tx).toFixed(2)+' NPR';document.getElementById('pS').innerText='SIG-'+btoa(rf).slice(0,8).toUpperCase();}}function dlH(){{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.getElementById('paper').outerHTML],{{type:'text/html'}}));a.download='WAC_Receipt.html';a.click();}}</script><div id="bidModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.85);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+    <script>document.getElementById('pD').innerText=new Date().toLocaleString('en-US',{{timeZone:'Asia/Kathmandu'}})+' NPT';function mkDoc(){{const b=parseFloat(document.getElementById('cam').value)||0,t=parseFloat(document.getElementById('ctx').value)||0,tx=b*(t/100),rf=document.getElementById('crf').value||'WAC-2026';document.getElementById('pT').innerText=document.getElementById('dtp').value;document.getElementById('pC').innerText=document.getElementById('cnm').value||'Partner';document.getElementById('pP').innerText=document.getElementById('cpn').value||'N/A';document.getElementById('pR').innerText=rf;document.getElementById('pB').innerText=b.toFixed(2)+' NPR';document.getElementById('pX').innerText=tx.toFixed(2)+' NPR';document.getElementById('pTot').innerText=(b+tx).toFixed(2)+' NPR';if(!localStorage.getItem('wac_sig_img'))document.getElementById('pS').innerText='SIG-'+btoa(rf).slice(0,8).toUpperCase();else renderSigImg(localStorage.getItem('wac_sig_img'));}}function dlH(){{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.getElementById('paper').outerHTML],{{type:'text/html'}}));a.download='WAC_Receipt.html';a.click();}}</script><div id="bidModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.85);z-index:9999;align-items:center;justify-content:center;padding:16px;">
   <div style="background:#1e293b;border:1px solid #38bdf8;border-radius:14px;padding:18px;max-width:400px;width:100%;box-shadow:0 12px 30px rgba(0,0,0,0.7);">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
       <span style="background:#38bdf8;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">PROCUREMENT &amp; BID DESK</span>
@@ -700,7 +700,7 @@ function copyBidCnt(){{
     function renderSigImg(src){{
       if(!src) return;
       localStorage.setItem('wac_sig_img', src);
-      const slot = document.getElementById('sigSlot');
+      const slot = document.getElementById('pS');
       if(slot) slot.innerHTML = '<img src="'+src+'" style="max-height:54px;max-width:180px;display:block;margin:0 auto 2px auto;"><span style="font-size:10px;color:#475569;">Hari Prasad Parajuli &bull; PAN: 123413983</span>';
     }}
     function applyDrawnSig(){{
@@ -716,7 +716,7 @@ function copyBidCnt(){{
     }}
     setInterval(()=>{{
       const saved = localStorage.getItem('wac_sig_img');
-      const slot = document.getElementById('sigSlot');
+      const slot = document.getElementById('pS');
       if(saved && slot && !slot.querySelector('img')) renderSigImg(saved);
     }}, 400);
     </script></body></html>"""
