@@ -1085,7 +1085,7 @@ async def export_full_backup(pin: str = "", db: DBWrapper = Depends(get_db)):
                 dump["tables"][tb] = []
         return Response(
             content=json.dumps(dump, indent=2),
-            media_type="application/json",
+            media_type="application/octet-stream",
             headers={"Content-Disposition": "attachment; filename=wac_full_backup.json"}
         )
     except Exception as ex:
