@@ -636,7 +636,13 @@ async def save_permanent_sig(req: dict, db: DBWrapper = Depends(get_db)):
     return {"message": "Signature locked permanently in Cloud Database!"}
 
 @app.get("/documents", response_class=HTMLResponse)
-async def documents_hub():
+async def documents_hub(db: DBWrapper = Depends(get_db)):
+    try:
+        db.execute("ALTER TABLE settings ADD COLUMN IF NOT EXISTS perm_sig TEXT")
+    except Exception:
+        pass
+    srow = db.execute("SELECT perm_sig FROM settings WHERE id=1").fetchone()
+    saved_perm_sig = srow.__getitem__(0) if (srow and srow.__getitem__(0)) else ""
     return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta property="og:title" content="Worldwide Ad Center | Global & Nepal Ad Network"><meta property="og:description" content="Direct CPC advertising, 35 global sectors, all-Nepal construction tenders, and instant eSewa payouts."><meta property="og:type" content="website"><meta property="og:url" content="https://worldwide-ad-center-1.onrender.com"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#1e293b;padding:18px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2{{color:#fff;margin-top:0}}input,select{{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box;font-size:14px}}.btn{{width:100%;padding:13px;background:#22c55e;color:#0f172a;border:none;border-radius:8px;font-weight:bold;margin-top:8px;cursor:pointer;font-size:14px}}@media print{{body{{background:#fff;color:#000}}.no-print{{display:none}}}}</style></head>
     <body><div class="no-print">{render_nav("Invoice, Receipt & Tax PDF", "Home / Financial Documents")}</div>
     <div class="box no-print"><h2>Invoice, Receipt &amp; Tax Clearance</h2>
