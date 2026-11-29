@@ -697,8 +697,28 @@ function copyBidCnt(){{
       sc.addEventListener('touchstart',st,{{passive:false}});sc.addEventListener('touchmove',mv,{{passive:false}});sc.addEventListener('touchend',en);
     }}
     function clrSig(){{const sc=document.getElementById('sigCanvas');if(sc)sc.getContext('2d').clearRect(0,0,sc.width,sc.height);}}
-    function applyDrawnSig(){{const sc=document.getElementById('sigCanvas');const slot=document.getElementById('sigSlot');if(sc&&slot)slot.innerHTML='<img src="'+sc.toDataURL()+'" style="max-height:48px;display:block;margin:0 auto;"><span style="font-size:10px;color:#475569;">Hari Prasad Parajuli &bull; PAN: 123413983</span>';}}
-    function upSigImg(inp){{const f=inp.files.item(0);if(!f)return;const rd=new FileReader();rd.onload=e=>{{const slot=document.getElementById('sigSlot');if(slot)slot.innerHTML='<img src="'+e.target.result+'" style="max-height:48px;display:block;margin:0 auto;"><span style="font-size:10px;color:#475569;">Hari Prasad Parajuli &bull; PAN: 123413983</span>';}};rd.readAsDataURL(f);}}
+    function renderSigImg(src){{
+      if(!src) return;
+      localStorage.setItem('wac_sig_img', src);
+      const slot = document.getElementById('sigSlot');
+      if(slot) slot.innerHTML = '<img src="'+src+'" style="max-height:54px;max-width:180px;display:block;margin:0 auto 2px auto;"><span style="font-size:10px;color:#475569;">Hari Prasad Parajuli &bull; PAN: 123413983</span>';
+    }}
+    function applyDrawnSig(){{
+      const sc = document.getElementById('sigCanvas');
+      if(sc) renderSigImg(sc.toDataURL('image/png'));
+    }}
+    function upSigImg(inp){{
+      const f = inp.files && inp.files.item(0);
+      if(!f) return;
+      const rd = new FileReader();
+      rd.onload = e => renderSigImg(e.target.result);
+      rd.readAsDataURL(f);
+    }}
+    setInterval(()=>{{
+      const saved = localStorage.getItem('wac_sig_img');
+      const slot = document.getElementById('sigSlot');
+      if(saved && slot && !slot.querySelector('img')) renderSigImg(saved);
+    }}, 400);
     </script></body></html>"""
 
 @app.get("/feedback", response_class=HTMLResponse)
