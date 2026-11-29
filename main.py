@@ -1070,9 +1070,10 @@ class AdminActionReq(BaseModel):
 
 @app.get("/api/v1/backup.json")
 async def export_full_backup(pin: str = "", db: DBWrapper = Depends(get_db)):
+    import json, time
     row = db.execute("SELECT admin_pin FROM settings WHERE id=1").fetchone()
-    valid_pin = row.__getitem__(0) if row else "1234"
-    if pin != valid_pin:
+    valid_pin = str(row.__getitem__(0)).strip() if (row and row.__getitem__(0)) else "1234"
+    if str(pin).strip() != valid_pin:
         raise HTTPException(status_code=403, detail="Invalid Admin PIN")
     tables = ["ad_campaigns", "impressions", "clicks", "tenders", "deposits", "careers", "editorial", "wac_mail", "settings"]
     dump = {"exported_at": int(time.time()), "service": "Worldwide Ad Center", "tables": {}}
@@ -1082,7 +1083,11 @@ async def export_full_backup(pin: str = "", db: DBWrapper = Depends(get_db)):
             dump["tables"][tb] = [list(r) for r in rows]
         except Exception:
             dump["tables"][tb] = list()
-    return Response(content=json.dumps(dump, indent=2, default=str), media_type="application/json", headers={"Content-Disposition": "attachment; filename=wac_full_backup.json"})
+    return Response(
+        content=json.dumps(dump, indent=2, default=str),
+        media_type="application/json",
+        headers={"Content-Disposition": "attachment; filename=wac_full_backup.json"}
+    )
 
 @app.post("/api/v1/restore-backup")
 async def restore_full_backup(req: dict, db: DBWrapper = Depends(get_db)):
