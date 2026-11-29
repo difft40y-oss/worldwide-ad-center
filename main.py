@@ -634,12 +634,22 @@ async def documents_hub():
     <input id="cam" type="number" value="1000" placeholder="Amount (NPR)">
     <select id="ctx"><option value="0">Tax / VAT: 0% Direct</option><option value="13">Nepal VAT: 13%</option><option value="1.5">TDS Clearance: 1.5%</option></select>
     <input id="crf" placeholder="Txn ID or Reference (e.g. BID-97216)">
-    <button class="btn" onclick="mkDoc()">GENERATE SIGNED DOCUMENT</button></div>
+    <button class="btn" onclick="mkDoc()">GENERATE SIGNED DOCUMENT</button><div style="background:#0f172a;border:1px solid #38bdf8;border-radius:10px;padding:10px;margin:8px 0;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:11px;font-weight:bold;color:#38bdf8;">&#9997;&#65039; DIGITAL SIGNATURE PAD (DRAW WITH FINGER OR UPLOAD)</span>
+        <button type="button" onclick="clrSig()" style="background:#334155;color:#fff;border:none;padding:4px 8px;border-radius:6px;font-size:10px;cursor:pointer;">Clear Pad</button>
+      </div>
+      <canvas id="sigCanvas" width="320" height="90" style="width:100%;height:90px;background:#fff;border-radius:6px;touch-action:none;cursor:crosshair;display:block;"></canvas>
+      <div style="display:flex;gap:6px;margin-top:6px;align-items:center;">
+        <button type="button" onclick="applyDrawnSig()" style="flex:1;background:#22c55e;color:#0f172a;border:none;padding:8px;border-radius:6px;font-weight:bold;font-size:11px;cursor:pointer;">STAMP DRAWN SIGNATURE</button>
+        <label style="flex:1;background:#38bdf8;color:#0f172a;padding:8px;border-radius:6px;font-weight:bold;font-size:11px;text-align:center;cursor:pointer;">UPLOAD SIGNATURE IMG<input type="file" accept="image/*" onchange="upSigImg(this)" style="display:none;"></label>
+      </div>
+    </div></div>
     <div id="paper" class="box" style="background:#fff;color:#0f172a;border:2px solid #38bdf8;">
         <div style="display:flex;justify-content:space-between;border-bottom:2px solid #0f172a;padding-bottom:8px;"><div><b>WORLDWIDE AD CENTER (WAC)</b><br><small>Gandaki, Nepal &bull; difft40y@gmail.com &bull; eSewa: 9717831225</small></div><div style="text-align:right;"><b id="pT">TAX INVOICE (PAN: 123413983)</b><br><small id="pD"></small></div></div>
         <p style="font-size:13px;"><b>Issued To:</b> <span id="pC">Partner</span> &bull; <b>PAN/ID:</b> <span id="pP">N/A</span><br><b>Ref:</b> <span id="pR">WAC-2026</span></p>
         <div style="background:#f1f5f9;padding:10px;border-radius:8px;font-size:13px;">Base: <b id="pB">1000.00 NPR</b> | Tax: <b id="pX">0.00 NPR</b><br>Total Verified: <b id="pTot" style="font-size:15px;">1000.00 NPR</b></div>
-        <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:flex-end;"><small style="color:#15803d;font-weight:bold;">&#9989; CLEARANCE VERIFIED</small><div style="border-top:1px dashed #000;padding-top:3px;text-align:right;"><b style="font-family:cursive;color:#003893;">WAC Authorized Desk &bull; IRD Nepal PAN: 123413983</b><br><small id="pS">Digital Signature</small></div></div>
+        <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:flex-end;"><small style="color:#15803d;font-weight:bold;">&#9989; CLEARANCE VERIFIED</small><div style="border-top:1px dashed #000;padding-top:3px;text-align:right;"><b style="font-family:cursive;color:#003893;">WAC Authorized Desk &bull; IRD Nepal PAN: 123413983</b><br><small id="pS" id="sigSlot"><span style="font-family:cursive;font-size:16px;color:#0f172a;">Hari Prasad Parajuli</span><br><span style="font-size:10px;color:#475569;">Digitally Signed &bull; PAN: 123413983</span></small></div></div>
     </div>
     <div class="box no-print" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button class="btn" style="background:#38bdf8;margin:0;" onclick="window.print()">PRINT / SAVE PDF</button><button class="btn" style="background:#f59e0b;margin:0;" onclick="dlH()">SAVE AS HTML</button></div><div class="no-print">{FOOTER}</div>
     <script>document.getElementById('pD').innerText=new Date().toLocaleString('en-US',{{timeZone:'Asia/Kathmandu'}})+' NPT';function mkDoc(){{const b=parseFloat(document.getElementById('cam').value)||0,t=parseFloat(document.getElementById('ctx').value)||0,tx=b*(t/100),rf=document.getElementById('crf').value||'WAC-2026';document.getElementById('pT').innerText=document.getElementById('dtp').value;document.getElementById('pC').innerText=document.getElementById('cnm').value||'Partner';document.getElementById('pP').innerText=document.getElementById('cpn').value||'N/A';document.getElementById('pR').innerText=rf;document.getElementById('pB').innerText=b.toFixed(2)+' NPR';document.getElementById('pX').innerText=tx.toFixed(2)+' NPR';document.getElementById('pTot').innerText=(b+tx).toFixed(2)+' NPR';document.getElementById('pS').innerText='SIG-'+btoa(rf).slice(0,8).toUpperCase();}}function dlH(){{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.getElementById('paper').outerHTML],{{type:'text/html'}}));a.download='WAC_Receipt.html';a.click();}}</script><div id="bidModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.85);z-index:9999;align-items:center;justify-content:center;padding:16px;">
@@ -674,7 +684,22 @@ function copyBidCnt(){{
   navigator.clipboard.writeText(document.getElementById('bmContact').innerText);
   document.getElementById('bmMsg').innerText = 'Contact copied to clipboard!';
 }}
-</script></body></html>"""
+</script><script>
+    const sc=document.getElementById('sigCanvas');
+    if(sc){{
+      const ctx=sc.getContext('2d');ctx.lineWidth=2.5;ctx.lineCap='round';ctx.strokeStyle='#0f172a';
+      let drw=false;
+      const pos=e=>{{const r=sc.getBoundingClientRect();const t=e.touches?e.touches.item(0):e;return [(t.clientX-r.left)*(sc.width/r.width),(t.clientY-r.top)*(sc.height/r.height)];}};
+      const st=e=>{{drw=true;ctx.beginPath();const p=pos(e);ctx.moveTo(p.at(0),p.at(1));e.preventDefault();}};
+      const mv=e=>{{if(!drw)return;const p=pos(e);ctx.lineTo(p.at(0),p.at(1));ctx.stroke();e.preventDefault();}};
+      const en=()=>{{drw=false;}};
+      sc.addEventListener('mousedown',st);sc.addEventListener('mousemove',mv);window.addEventListener('mouseup',en);
+      sc.addEventListener('touchstart',st,{{passive:false}});sc.addEventListener('touchmove',mv,{{passive:false}});sc.addEventListener('touchend',en);
+    }}
+    function clrSig(){{const sc=document.getElementById('sigCanvas');if(sc)sc.getContext('2d').clearRect(0,0,sc.width,sc.height);}}
+    function applyDrawnSig(){{const sc=document.getElementById('sigCanvas');const slot=document.getElementById('sigSlot');if(sc&&slot)slot.innerHTML='<img src="'+sc.toDataURL()+'" style="max-height:48px;display:block;margin:0 auto;"><span style="font-size:10px;color:#475569;">Hari Prasad Parajuli &bull; PAN: 123413983</span>';}}
+    function upSigImg(inp){{const f=inp.files.item(0);if(!f)return;const rd=new FileReader();rd.onload=e=>{{const slot=document.getElementById('sigSlot');if(slot)slot.innerHTML='<img src="'+e.target.result+'" style="max-height:48px;display:block;margin:0 auto;"><span style="font-size:10px;color:#475569;">Hari Prasad Parajuli &bull; PAN: 123413983</span>';}};rd.readAsDataURL(f);}}
+    </script></body></html>"""
 
 @app.get("/feedback", response_class=HTMLResponse)
 async def feedback_page():
