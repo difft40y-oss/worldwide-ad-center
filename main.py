@@ -1416,35 +1416,63 @@ function copyBidCnt(){{
 }}
 </script></body></html>"""
 
+@app.post("/api/v1/advertiser/toggle")
+async def advertiser_toggle_campaign(req: dict, db: DBWrapper = Depends(get_db)):
+    cid = str(req.get("cid", "")).strip().upper().replace("AD-", "")
+    if not cid.isdigit():
+        raise HTTPException(status_code=400, detail="Valid numeric Campaign ID required")
+    row = db.execute("SELECT active FROM ad_campaigns WHERE CAST(id AS TEXT)=?", (cid,)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Campaign not found")
+    new_state = 0 if row.__getitem__(0) == 1 else 1
+    db.execute("UPDATE ad_campaigns SET active=? WHERE CAST(id AS TEXT)=?", (new_state, cid))
+    return {"message": f"Campaign #AD-{cid} is now {'ACTIVE & ROTATING' if new_state == 1 else 'PAUSED'}!"}
+
 @app.get("/advertiser-portal", response_class=HTMLResponse)
-async def advertiser_portal(cid: str = "", db: DBWrapper = Depends(get_db)):
+async def advertiser_portal(cid: str = "", dep: str = "", db: DBWrapper = Depends(get_db)):
     clean_id = cid.strip().upper().replace("AD-", "")
+    clean_dep = dep.strip().upper()
     card = ""
     if clean_id.isdigit():
         row = db.execute("SELECT id, headline, subtext, target_url, active FROM ad_campaigns WHERE CAST(id AS TEXT)=?", (clean_id,)).fetchone()
         if row:
             aid, hl, sub, url, act = row.__getitem__(0), row.__getitem__(1), row.__getitem__(2), row.__getitem__(3), row.__getitem__(4)
-            st = "ACTIVE & ROTATING" if act == 1 else "PAUSED / PENDING"
+            st = "ACTIVE & ROTATING" if act == 1 else "PAUSED"
             col = "#22c55e" if act == 1 else "#f59e0b"
+            tog_lbl = "⏸ PAUSE CAMPAIGN" if act == 1 else "▶ RESUME CAMPAIGN"
             card = f"""<div style="background:#0f172a;padding:14px;border-radius:10px;border-left:4px solid {col};margin-top:12px;">
             <div style="display:flex;justify-content:space-between;font-size:11px;color:{col};font-weight:bold;"><span>CAMPAIGN #AD-{aid}</span><span>{st}</span></div>
             <h3 style="color:#fff;margin:6px 0;">{hl}</h3>
             <p style="font-size:12px;color:#cbd5e1;margin:0 0 8px 0;">{sub}</p>
             <div style="font-size:11px;color:#94a3b8;margin-bottom:10px;">Destination: {url} &bull; Rate: 2.50 NPR ($0.019 USD) / Click</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-              <a href="/deposit" style="background:#22c55e;color:#0f172a;text-align:center;padding:10px;border-radius:8px;font-weight:bold;text-decoration:none;font-size:12px;">+ TOP UP CREDITS</a>
-              <a href="/documents" style="background:#38bdf8;color:#0f172a;text-align:center;padding:10px;border-radius:8px;font-weight:bold;text-decoration:none;font-size:12px;">TAX INVOICE PDF</a>
-            </div></div>"""
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+              <button type="button" onclick="togAd('{aid}')" style="background:{col};color:#0f172a;border:none;padding:10px 6px;border-radius:8px;font-weight:bold;font-size:11px;cursor:pointer;">{tog_lbl}</button>
+              <a href="/deposit" style="display:flex;align-items:center;justify-content:center;background:#22c55e;color:#0f172a;text-align:center;padding:10px 6px;border-radius:8px;font-weight:bold;text-decoration:none;font-size:11px;">+ TOP UP CREDITS</a>
+              <a href="/documents" style="display:flex;align-items:center;justify-content:center;background:#38bdf8;color:#0f172a;text-align:center;padding:10px 6px;border-radius:8px;font-weight:bold;text-decoration:none;font-size:11px;">TAX INVOICE PDF</a>
+            </div>
+            <p id="togMsg" style="color:#38bdf8;font-size:11px;margin:6px 0 0 0;"></p></div>"""
         else:
             card = f'<p style="color:#f59e0b;font-size:12px;margin-top:10px;">No campaign found for <b>AD-{clean_id}</b>.</p>'
+    dep_card = ""
+    if clean_dep:
+        drow = db.execute("SELECT deposit_id, amount_npr, status, txn_ref FROM deposits WHERE UPPER(deposit_id)=?", (clean_dep,)).fetchone()
+        if drow:
+            dep_card = f'<div style="background:#0f172a;padding:12px;border-radius:8px;border-left:4px solid #22c55e;margin-top:10px;font-size:12px;"><b style="color:#22c55e;">{drow.__getitem__(0)}</b> &bull; Amount: <b>{drow.__getitem__(1)} NPR</b> &bull; Status: <b>{drow.__getitem__(2)}</b> (Ref: {drow.__getitem__(3)})</div>'
+        else:
+            dep_card = f'<p style="color:#f59e0b;font-size:12px;margin-top:8px;">No deposit record found for <b>{clean_dep}</b>.</p>'
     return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#1e293b;padding:18px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2{{color:#fff;margin-top:0}}input{{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#fff;box-sizing:border-box;font-size:14px}}.btn{{width:100%;padding:12px;background:#38bdf8;color:#0f172a;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:13px}}</style></head>
     <body>{render_nav("Regular Advertiser Portal", "Home / Advertiser Portal")}
-    <div class="box"><h2>Worldwide Advertiser Self-Service Portal</h2><p style="font-size:12px;">Manage active campaigns, verify click rates, top up multi-currency credits, and download signed tax invoices:</p>
-    <form method="get" action="/advertiser-portal"><input name="cid" value="{clean_id}" placeholder="Enter Campaign ID (e.g. AD-1 or 99736)"><button class="btn" type="submit">OPEN CAMPAIGN DASHBOARD</button></form>{card}
+    <div class="box"><h2>Worldwide Advertiser Self-Service Portal</h2><p style="font-size:12px;">Manage active campaigns, pause/resume rotation, check deposit receipts, top up credits, and download signed tax invoices:</p>
+    <form method="get" action="/advertiser-portal">
+      <input name="cid" value="{clean_id}" placeholder="Campaign ID (e.g. AD-1 or 99736)">
+      <input name="dep" value="{clean_dep}" placeholder="Optional Deposit ID (e.g. DEP-884)">
+      <button class="btn" type="submit">OPEN CAMPAIGN &amp; DEPOSIT DASHBOARD</button>
+    </form>{card}{dep_card}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
       <a href="/advertise" style="background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;text-align:center;padding:10px;border-radius:8px;font-weight:bold;text-decoration:none;font-size:12px;">+ CREATE NEW AD</a>
       <a href="/analytics" style="background:#0f172a;border:1px solid #22c55e;color:#22c55e;text-align:center;padding:10px;border-radius:8px;font-weight:bold;text-decoration:none;font-size:12px;">LIVE NETWORK STATS</a>
-    </div></div>{FOOTER}</body></html>"""
+    </div></div>{FOOTER}
+    <script>async function togAd(id){{const r=await fetch('/api/v1/advertiser/toggle',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{cid:id}})}});const d=await r.json();document.getElementById('togMsg').innerText=d.message||d.detail;if(r.ok)setTimeout(()=>location.reload(),900);}}</script></body></html>"""
 
 @app.get("/analytics", response_class=HTMLResponse)
 async def analytics_dashboard(db: DBWrapper = Depends(get_db)):
