@@ -720,7 +720,7 @@ function copyBidCnt(){{
     }}
     function clrSig(){{const sc=document.getElementById('sigCanvas');if(sc)sc.getContext('2d').clearRect(0,0,sc.width,sc.height);}}
     const dbSig = "{saved_perm_sig}";
-    if(dbSig) localStorage.setItem('wac_sig_img', dbSig); if(localStorage.getItem('wac_sig_img')){{ const lb=document.getElementById('lockedSigBar'), pw=document.getElementById('sigPadWrap'); if(lb&&pw){{lb.style.display='flex';pw.style.display='none';}} }}
+    if(dbSig) localStorage.setItem('wac_sig_img', dbSig); else if(localStorage.getItem('wac_sig_img')) lockSigServer(localStorage.getItem('wac_sig_img')); if(localStorage.getItem('wac_sig_img')){{ const lb=document.getElementById('lockedSigBar'), pw=document.getElementById('sigPadWrap'); if(lb&&pw){{lb.style.display='flex';pw.style.display='none';}} }}
     async function lockSigServer(src){{
       try{{
         const r = await fetch('/api/v1/save-permanent-sig',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{sig:src}})}});
