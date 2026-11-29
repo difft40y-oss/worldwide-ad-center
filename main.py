@@ -1052,8 +1052,7 @@ function copyBidCnt(){{
 @app.post("/api/v1/publish-editorial")
 async def publish_editorial(req: EditorialReq, db: DBWrapper = Depends(get_db)):
     db.execute("CREATE TABLE IF NOT EXISTS editorial (ed_id TEXT PRIMARY KEY, category TEXT, title TEXT, summary TEXT, author TEXT, ts INTEGER);")
-    row = db.execute("SELECT admin_pin FROM settings WHERE id=1").fetchone()
-    valid_pin = row.__getitem__(0) if row else "1234"
+    valid_pin = str(os.environ.get("ADMIN_PIN", "1234")).strip()
     if req.pin != valid_pin:
         raise HTTPException(status_code=403, detail="Invalid Admin PIN")
     eid = f"ED-{int(time.time()) % 100000}"
@@ -1071,8 +1070,7 @@ class AdminActionReq(BaseModel):
 @app.get("/api/v1/backup.json")
 async def export_full_backup(pin: str = "", db: DBWrapper = Depends(get_db)):
     try:
-        row = db.execute("SELECT admin_pin FROM settings WHERE id=1").fetchone()
-        valid_pin = str(row.__getitem__(0)).strip() if (row and row.__getitem__(0)) else "1234"
+        valid_pin = str(os.environ.get("ADMIN_PIN", "1234")).strip()
         if str(pin).strip() != valid_pin:
             return Response(content=json.dumps({"error": "Invalid Admin PIN"}), status_code=403, media_type="application/json")
         tables = ["ad_campaigns", "impressions", "clicks", "tenders", "deposits", "careers", "editorial", "wac_mail", "settings"]
@@ -1093,8 +1091,7 @@ async def export_full_backup(pin: str = "", db: DBWrapper = Depends(get_db)):
 
 @app.post("/api/v1/restore-backup")
 async def restore_full_backup(req: dict, db: DBWrapper = Depends(get_db)):
-    row = db.execute("SELECT admin_pin FROM settings WHERE id=1").fetchone()
-    valid_pin = row.__getitem__(0) if row else "1234"
+    valid_pin = str(os.environ.get("ADMIN_PIN", "1234")).strip()
     if req.get("pin") != valid_pin:
         raise HTTPException(status_code=403, detail="Invalid Admin PIN")
     tables = req.get("tables", {})
@@ -1119,8 +1116,7 @@ async def restore_full_backup(req: dict, db: DBWrapper = Depends(get_db)):
 
 @app.post("/api/v1/admin-action")
 async def admin_action(req: AdminActionReq, db: DBWrapper = Depends(get_db)):
-    row = db.execute("SELECT admin_pin FROM settings WHERE id=1").fetchone()
-    valid_pin = row.__getitem__(0) if row else "1234"
+    valid_pin = str(os.environ.get("ADMIN_PIN", "1234")).strip()
     if req.pin != valid_pin:
         raise HTTPException(status_code=403, detail="Invalid Admin PIN")
     if req.kind == "ad":
@@ -1147,8 +1143,7 @@ class RoadmapReq(BaseModel):
 
 @app.post("/api/v1/roadmap/add")
 async def add_roadmap_item(req: RoadmapReq, db: DBWrapper = Depends(get_db)):
-    row = db.execute("SELECT admin_pin FROM settings WHERE id=1").fetchone()
-    valid_pin = row.__getitem__(0) if row else "1234"
+    valid_pin = str(os.environ.get("ADMIN_PIN", "1234")).strip()
     if req.pin != valid_pin:
         raise HTTPException(status_code=403, detail="Invalid Admin PIN")
     db.execute("CREATE TABLE IF NOT EXISTS wac_roadmap (item_id TEXT PRIMARY KEY, branch TEXT, title TEXT, ts INTEGER);")
@@ -1307,8 +1302,7 @@ class DirContactReq(BaseModel):
 
 @app.post("/api/v1/mail/add-contact")
 async def add_dir_contact(req: DirContactReq, db: DBWrapper = Depends(get_db)):
-    row = db.execute("SELECT admin_pin FROM settings WHERE id=1").fetchone()
-    valid_pin = row.__getitem__(0) if row else "1234"
+    valid_pin = str(os.environ.get("ADMIN_PIN", "1234")).strip()
     if req.pin != valid_pin:
         raise HTTPException(status_code=403, detail="Invalid Admin PIN")
     db.execute("CREATE TABLE IF NOT EXISTS wac_contacts (cid TEXT PRIMARY KEY, sector TEXT, org_name TEXT, email TEXT, tpl_key TEXT, ts INTEGER);")
@@ -1683,8 +1677,7 @@ class DemoVideoReq(BaseModel):
 
 @app.post("/api/v1/guide/set-video")
 async def set_demo_video(req: DemoVideoReq, db: DBWrapper = Depends(get_db)):
-    row = db.execute("SELECT admin_pin FROM settings WHERE id=1").fetchone()
-    valid_pin = row.__getitem__(0) if row else "1234"
+    valid_pin = str(os.environ.get("ADMIN_PIN", "1234")).strip()
     if req.pin != valid_pin:
         raise HTTPException(status_code=403, detail="Invalid Admin PIN")
     db.execute("CREATE TABLE IF NOT EXISTS wac_meta (k TEXT PRIMARY KEY, v TEXT);")
