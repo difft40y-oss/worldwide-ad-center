@@ -632,7 +632,7 @@ async def save_permanent_sig(req: dict, db: DBWrapper = Depends(get_db)):
         db.execute("ALTER TABLE settings ADD COLUMN perm_sig TEXT")
     except Exception:
         pass
-    db.execute("INSERT INTO settings (id, perm_sig) VALUES (1, ?) ON CONFLICT (id) DO UPDATE SET perm_sig=EXCLUDED.perm_sig", (sig,))
+    db.execute("DELETE FROM settings WHERE id=1"); db.execute("INSERT INTO settings (id, perm_sig) VALUES (1, ?)", (sig,))
     return {"message": "Signature locked permanently in Cloud Database!"}
 
 @app.get("/documents", response_class=HTMLResponse)
