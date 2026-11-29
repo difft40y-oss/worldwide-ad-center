@@ -652,7 +652,11 @@ async def documents_hub(db: DBWrapper = Depends(get_db)):
     <input id="cam" type="number" value="1000" placeholder="Amount (NPR)">
     <select id="ctx"><option value="0">Tax / VAT: 0% Direct</option><option value="13">Nepal VAT: 13%</option><option value="1.5">TDS Clearance: 1.5%</option></select>
     <input id="crf" placeholder="Txn ID or Reference (e.g. BID-97216)">
-    <button class="btn" onclick="mkDoc()">GENERATE SIGNED DOCUMENT</button><div style="background:#0f172a;border:1px solid #38bdf8;border-radius:10px;padding:10px;margin:8px 0;">
+    <button class="btn" onclick="mkDoc()">GENERATE SIGNED DOCUMENT</button><div id="lockedSigBar" style="display:none;background:#0f172a;border:1px solid #22c55e;border-radius:10px;padding:10px;margin:8px 0;justify-content:space-between;align-items:center;">
+      <span style="font-size:11px;font-weight:bold;color:#22c55e;">&#128274; SIGNATURE LOCKED PERMANENTLY (AUTO-APPLIED)</span>
+      <button type="button" onclick="document.getElementById('sigPadWrap').style.display='block';this.parentElement.style.display='none';" style="background:#334155;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:10px;font-weight:bold;cursor:pointer;">Unlock / Re-Sign</button>
+    </div>
+    <div id="sigPadWrap" style="background:#0f172a;border:1px solid #38bdf8;border-radius:10px;padding:10px;margin:8px 0;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
         <span style="font-size:11px;font-weight:bold;color:#38bdf8;">&#9997;&#65039; DIGITAL SIGNATURE PAD (DRAW WITH FINGER OR UPLOAD)</span>
         <button type="button" onclick="clrSig()" style="background:#334155;color:#fff;border:none;padding:4px 8px;border-radius:6px;font-size:10px;cursor:pointer;">Clear Pad</button>
@@ -716,7 +720,7 @@ function copyBidCnt(){{
     }}
     function clrSig(){{const sc=document.getElementById('sigCanvas');if(sc)sc.getContext('2d').clearRect(0,0,sc.width,sc.height);}}
     const dbSig = "{saved_perm_sig}";
-    if(dbSig && !localStorage.getItem('wac_sig_img')) localStorage.setItem('wac_sig_img', dbSig);
+    if(dbSig) localStorage.setItem('wac_sig_img', dbSig); if(localStorage.getItem('wac_sig_img')){{ const lb=document.getElementById('lockedSigBar'), pw=document.getElementById('sigPadWrap'); if(lb&&pw){{lb.style.display='flex';pw.style.display='none';}} }}
     async function lockSigServer(src){{
       try{{
         const r = await fetch('/api/v1/save-permanent-sig',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{sig:src}})}});
@@ -726,13 +730,16 @@ function copyBidCnt(){{
     }}
     function renderSigImg(src){{
       if(!src) return;
-      localStorage.setItem('wac_sig_img', src); lockSigServer(src);
+      localStorage.setItem('wac_sig_img', src); lockSigServer(src); const lb=document.getElementById('lockedSigBar'), pw=document.getElementById('sigPadWrap'); if(lb&&pw){{lb.style.display='flex';pw.style.display='none';}}
       const slot = document.getElementById('pS');
       if(slot) slot.innerHTML = '<img src="'+src+'" style="max-height:54px;max-width:180px;display:block;margin:0 auto 2px auto;"><span style="font-size:10px;color:#475569;">Hari Prasad Parajuli &bull; PAN: 123413983</span>';
     }}
     function applyDrawnSig(){{
       const sc = document.getElementById('sigCanvas');
-      if(sc) renderSigImg(sc.toDataURL('image/png'));
+      if(!sc) return;
+      const blank = document.createElement('canvas'); blank.width=sc.width; blank.height=sc.height;
+      if(sc.toDataURL() === blank.toDataURL()){{ alert('Please draw your signature first before locking!'); return; }}
+      renderSigImg(sc.toDataURL('image/png'));
     }}
     function upSigImg(inp){{
       const f = inp.files && inp.files.item(0);
