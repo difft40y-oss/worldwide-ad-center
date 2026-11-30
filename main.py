@@ -1710,11 +1710,11 @@ async def beginner_guide(db: DBWrapper = Depends(get_db)):
   <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:8px;">
     <a href="/" id="b0" style="text-decoration:none;background:#1e293b;padding:8px;border-radius:8px;border:1px solid #334155;font-size:10px;"><b style="color:#38bdf8;">1. &#127760; Language &amp; Currency</b><div id="t0" style="color:#cbd5e1;margin-top:2px;">11 Languages &bull; $0.019 / 2.50 NPR</div></a>
     <a href="/advertise" id="b1" style="text-decoration:none;background:#1e293b;padding:8px;border-radius:8px;border:1px solid #334155;font-size:10px;"><b style="color:#22c55e;">2. &#128226; Ad Banner Studio</b><div id="t1" style="color:#cbd5e1;margin-top:2px;">Templates + 7-Day Vault</div></a>
-    <a href="/deposit" id="b2" style="text-decoration:none;background:#1e293b;padding:8px;border-radius:8px;border:1px solid #334155;font-size:10px;"><b style="color:#f59e0b;">3. &#128179; eSewa Escrow Deposit</b><div id="t2" style="color:#cbd5e1;margin-top:2px;">PayPal/Wise/Card + eSewa</div></a>
+    <a href="/deposit" id="b2" style="text-decoration:none;background:#1e293b;padding:8px;border-radius:8px;border:1px solid #334155;font-size:10px;"><b style="color:#f59e0b;">3. &#128179; Global &amp; eSewa Deposit</b><div id="t2" style="color:#cbd5e1;margin-top:2px;">PayPal/Wise/Card + eSewa</div></a>
     <a href="/payout-hub" id="b3" style="text-decoration:none;background:#1e293b;padding:8px;border-radius:8px;border:1px solid #334155;font-size:10px;"><b style="color:#38bdf8;">4. &#128187; Publisher Tag &amp; Payout</b><div id="t3" style="color:#cbd5e1;margin-top:2px;">JS Tag &bull; +2.50 NPR/Click</div></a>
     <a href="/tenders" id="b4" style="text-decoration:none;background:#1e293b;padding:8px;border-radius:8px;border:1px solid #334155;font-size:10px;"><b style="color:#c084fc;">5. &#127959;&#65039; Global &amp; Nepal Tenders</b><div id="t4" style="color:#cbd5e1;margin-top:2px;">1-Tap Bid Inquiry Desk</div></a>
     <a href="/mail" id="b5" style="text-decoration:none;background:#1e293b;padding:8px;border-radius:8px;border:1px solid #334155;font-size:10px;"><b style="color:#22c55e;">6. &#9993;&#65039; Mail &amp; 35 Sectors</b><div id="t5" style="color:#cbd5e1;margin-top:2px;">Expandable Dir + Templates</div></a>
-    <a href="/advertiser-portal" id="b6" style="text-decoration:none;background:#1e293b;padding:8px;border-radius:8px;border:1px solid #334155;font-size:10px;"><b style="color:#f59e0b;">7. &#128202; Analytics &amp; Media Kit</b><div id="t6" style="color:#cbd5e1;margin-top:2px;">Pause/Resume &bull; Signed Tax PDF</div></a>
+    <a href="/advertiser-portal" id="b6" style="text-decoration:none;background:#1e293b;padding:8px;border-radius:8px;border:1px solid #334155;font-size:10px;"><b style="color:#f59e0b;">7. &#128188; Advertiser Portal &amp; PDF</b><div id="t6" style="color:#cbd5e1;margin-top:2px;">Pause/Resume &bull; Signed Tax PDF</div></a>
     <a href="/admin-desk" id="b7" style="text-decoration:none;background:#1e293b;padding:8px;border-radius:8px;border:1px solid #334155;font-size:10px;"><b style="color:#ef4444;">8. &#128737;&#65039; Admin &amp; Project Tree</b><div id="t7" style="color:#cbd5e1;margin-top:2px;">1-Tap JSON Backup &bull; CSV</div></a>
   </div>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0f172a;border-left:3px solid #22c55e;padding:8px 10px;border-radius:6px;"><div id="dCaption" style="font-size:11px;color:#fff;flex:1;">1. Switch between 11 global languages &amp; 4 currencies (NPR, USD, INR, EUR) in 0 ms. </div><a id="dLaunchBtn" href="/" style="background:#22c55e;color:#0f172a;padding:6px 10px;border-radius:6px;font-size:10px;font-weight:bold;text-decoration:none;white-space:nowrap;">Open Step 1 &rarr;</a></div>
@@ -1743,20 +1743,20 @@ async def beginner_guide(db: DBWrapper = Depends(get_db)):
     <script>
 let dIdx=0, dRun=true;
 const scenes=[
-  {{b:'SCENE 1 / 8 • GLOBAL SETUP',x:60,y:58,box:'b0',txt:'t0',val:'中文 / Español • $0.019 USD',cap:'1. Visitors switch between 6 languages & 4 currencies instantly. (Tap card to open)'}},
+  {{b:'SCENE 1 / 8 • GLOBAL SETUP',x:60,y:58,box:'b0',txt:'t0',val:'中文 / Español • $0.019 USD',cap:'1. Visitors switch between 11 global languages & 4 currencies in 0 ms. (Tap card to open)'}},
   {{b:'SCENE 2 / 8 • AD STUDIO',x:215,y:58,box:'b1',txt:'t1',val:'Banner #AD-2 Preview Live!',cap:'2. Advertisers design banners in /advertise with 7-day draft vault.'}},
-  {{b:'SCENE 3 / 8 • ESEWA ESCROW',x:60,y:108,box:'b2',txt:'t2',val:'Deposit DEP-884 Verified!',cap:'3. Fund campaign balance via eSewa QR 9717831225 & track DEP-ID.'}},
+  {{b:'SCENE 3 / 8 • ESEWA ESCROW',x:60,y:108,box:'b2',txt:'t2',val:'Deposit DEP-884 Verified!',cap:'3. Fund balance via PayPal, Wise, Western Union, Card/SWIFT or eSewa QR.'}},
   {{b:'SCENE 4 / 8 • PUBLISHER TAG',x:215,y:108,box:'b3',txt:'t3',val:'+2.50 NPR Credited (Guarded)',cap:'4. Embed 1-line JS tag or social link to earn 2.50 NPR per verified click.'}},
   {{b:'SCENE 5 / 8 • GLOBAL TENDERS',x:60,y:158,box:'b4',txt:'t4',val:'BID-98001 Inquiry Opened',cap:'5. Filter worldwide & 7-province Nepal tenders with 1-Tap Bid Inquiry.'}},
   {{b:'SCENE 6 / 8 • MAIL & SECTORS',x:215,y:158,box:'b5',txt:'t5',val:'Outreach Logged to Sent!',cap:'6. Select organizations from Worldwide Directory & send 1-tap templates.'}},
-  {{b:'SCENE 7 / 8 • ANALYTICS & PDF',x:60,y:208,box:'b6',txt:'t6',val:'Media Kit & Tax PDF Ready',cap:'7. Audit live impressions/CTR in /analytics & download PDF Media Kit.'}},
+  {{b:'SCENE 7 / 8 • ANALYTICS & PDF',x:60,y:208,box:'b6',txt:'t6',val:'Media Kit & Tax PDF Ready',cap:'7. Manage campaigns in /advertiser-portal & download signed Tax PDF.'}},
   {{b:'SCENE 8 / 8 • ADMIN & TREE',x:215,y:208,box:'b7',txt:'t7',val:'CSV Ledger & Tree Synced',cap:'8. Manage campaigns in /admin-desk & expand /roadmap Project Tree.'}}
 ];
 function runScene(i){{
   const s=scenes[i];
   const cur=document.getElementById('simCursor'), ring=document.getElementById('simRing');
   if(!cur) return;
-  const tgt=document.getElementById(s.box);if(tgt){{cur.style.left=(tgt.offsetLeft+tgt.offsetWidth*0.65)+'px';cur.style.top=(tgt.offsetTop+tgt.offsetHeight*0.55)+'px';}}
+  const tgt=document.getElementById(s.box);const lb=document.getElementById('dLaunchBtn');if(lb&&tgt){{lb.href=tgt.getAttribute('href');lb.innerText='Open Step '+(i+1)+' \u2192';}}if(tgt){{cur.style.left=(tgt.offsetLeft+tgt.offsetWidth*0.65)+'px';cur.style.top=(tgt.offsetTop+tgt.offsetHeight*0.55)+'px';}}
   for(let k=0;k<8;k++){{const el=document.getElementById('b'+k);if(el)el.style.borderColor='#334155';}}
   setTimeout(()=>{{
     const target=document.getElementById(s.box);
