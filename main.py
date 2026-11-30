@@ -143,7 +143,7 @@ def render_nav(active_title: str, breadcrumb: str = "Home"):
         <div style="font-size:11px;color:#94a3b8;">Section: <b style="color:#fff;">{active_title}</b></div>
         <div style="display:flex;align-items:center;gap:6px;margin-top:6px;">
       <button type="button" onclick="if(history.length>1)history.back();else location.href='/';" style="background:#0f172a;border:1px solid #475569;color:#38bdf8;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:bold;cursor:pointer;white-space:nowrap;">&#9664; Back</button>
-      <button type="button" onclick="history.forward();" style="background:#0f172a;border:1px solid #475569;color:#38bdf8;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:bold;cursor:pointer;white-space:nowrap;">Forward &#9654;</button>
+      <button type="button" onclick="history.forward();" style="background:#0f172a;border:1px solid #475569;color:#38bdf8;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:bold;cursor:pointer;white-space:nowrap;"><span>Forward</span> &#9654;</button>
       <select id="langSel" onchange="applyLang(this.value)" style="background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;padding:3px 6px;font-size:11px;font-weight:bold;min-height:28px;width:auto;">
             <option value="en">&#127760; English</option>
             <option value="zh">&#127464;&#127475; 中文 (Chinese)</option>
