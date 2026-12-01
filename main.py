@@ -1875,10 +1875,14 @@ function copyBidCnt(){{
 
 @app.get("/deposit", response_class=HTMLResponse)
 async def deposit_page():
+    import io, base64, qrcode
+    buf = io.BytesIO()
+    qrcode.make("esewa://pay?id=9717831225&name=Hari%20Prasad%20Parajuli").save(buf, format="PNG")
+    qr_b64 = base64.b64encode(buf.getvalue()).decode("ascii")
     return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#1e293b;padding:18px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2,h3{{color:#fff;margin-top:0}}input,select{{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#fff;box-sizing:border-box;font-size:13px}}.btn{{width:100%;padding:13px;background:#22c55e;color:#0f172a;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:13px}}</style></head>
-    <body>{render_nav("Global & Local Ad Credits", "Home / Deposit Credits")}
+    <body>{render_nav("Global Ad Credits & Funding", "Home / Deposit Credits")}
     <div class="box" style="border:1px solid #38bdf8;">
-      <span style="background:#38bdf8;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">WORLDWIDE &amp; LOCAL FUNDING</span>
+      <span style="background:#38bdf8;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">WORLDWIDE FUNDING GATEWAYS</span>
       <h2 style="margin-top:8px;">Fund Your Advertising Balance</h2>
       <p style="font-size:12px;color:#cbd5e1;">Standard Verified CPC Rate: <b style="color:#22c55e;">$0.019 USD / &euro;0.017 EUR / 2.50 NPR</b> per human click (unlimited free impressions).</p>
       <div style="display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0;">
@@ -1889,7 +1893,7 @@ async def deposit_page():
         <div style="background:#0f172a;padding:12px;border-radius:8px;border-left:4px solid #22c55e;">
           <b style="color:#22c55e;font-size:12px;">&#128241; South Asia Instant Mobile Wallet (eSewa)</b>
           <p style="font-size:12px;margin:4px 0 0 0;">Scan our verified merchant QR or transfer directly to eSewa ID: <b style="color:#fff;">9717831225</b> (Hari Prasad Parajuli)</p>
-          <img src="/api/v1/esewa-qr.png" alt="eSewa Merchant QR" style="width:140px;height:140px;border-radius:8px;margin-top:8px;border:2px solid #22c55e;display:block;">
+          <img src="data:image/png;base64,{qr_b64}" alt="eSewa Merchant QR" style="width:140px;height:140px;border-radius:8px;margin-top:8px;border:2px solid #22c55e;background:#fff;padding:4px;display:block;">
         </div>
       </div>
     </div>
@@ -1906,7 +1910,7 @@ async def deposit_page():
       <input id="dCamp" placeholder="Campaign ID or Advertiser Email (e.g. AD-1)">
       <input id="dAmt" type="number" step="0.01" placeholder="Amount Deposited (in NPR equivalent, e.g. 2500)">
       <input id="dRef" placeholder="Transaction ID / PayPal Ref / Western Union MTCN">
-      <button class="btn" type="button" onclick="subDep()">VERIFY GLOBAL / LOCAL DEPOSIT RECEIPT</button>
+      <button class="btn" type="button" onclick="subDep()">VERIFY GLOBAL DEPOSIT RECEIPT</button>
       <p id="dRes" style="color:#22c55e;font-size:12px;margin-top:8px;"></p>
     </div>{FOOTER}
     <script>
