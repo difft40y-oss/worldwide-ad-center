@@ -1874,69 +1874,50 @@ function copyBidCnt(){{
 </script></body></html>"""
 
 @app.get("/deposit", response_class=HTMLResponse)
-async def deposit_page(db: DBWrapper = Depends(get_db)):
-    row = db.execute("SELECT default_wallet, qr_img FROM settings WHERE id=1").fetchone()
-    wal = row.__getitem__(0) if row else "9717831225"
-    qimg = row.__getitem__(1) if (row and len(row) > 1 and row.__getitem__(1)) else ""
-    qr_src = qimg if qimg else make_qr_b64(f'{{"eSewa_id":"{wal}","name":"Worldwide Ad Center"}}')
-    return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta property="og:title" content="Worldwide Ad Center | Global & Nepal Ad Network"><meta property="og:description" content="Direct CPC advertising, 35 global sectors, all-Nepal construction tenders, and instant eSewa payouts."><meta property="og:type" content="website"><meta property="og:url" content="https://worldwide-ad-center-1.onrender.com"><style>html,body{{max-width:100%;overflow-x:hidden;}}a,button,input,select,textarea{{min-height:42px;font-size:14px;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:18px;line-height:1.5}}.box{{background:#1e293b;padding:18px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2,h3{{color:#fff;margin-top:0}}input{{width:100%;padding:11px;margin:6px 0;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box}}.btn{{width:100%;padding:12px;background:#22c55e;color:#0f172a;border:none;border-radius:6px;font-weight:bold;margin-top:8px;cursor:pointer}}</style></head>
-    <body>{render_nav("Deposit Ad Credits (eSewa)", "Home / Deposit Credits")}
-    <div class="box" style="text-align:center;"><span style="background:#22c55e;color:#0f172a;padding:3px 9px;border-radius:4px;font-size:11px;font-weight:bold;">STEP 1: SCAN OR SEND VIA ESEWA</span>
-    <h2 style="margin:8px 0 4px 0;">Fund Your Ad Campaign</h2>
-    <div style="background:#ffffff;padding:10px;border-radius:10px;display:inline-block;margin:10px auto;"><img src="{qr_src}" alt="eSewa QR" style="width:165px;height:165px;display:block;"></div>
-    <div style="font-size:13px;color:#fff;font-weight:bold;">eSewa Wallet ID: {wal}</div>
-    <p style="font-size:11px;color:#94a3b8;margin:4px 0 0 0;">Global &amp; Local Rates: <b>2.50 NPR</b> (~<b>$0.019 USD</b> / <b>&euro;0.017 EUR</b>) per verified human click &bull; International Advertisers: USD/EUR Wire, Wise &amp; Payoneer via <b>difft40y@gmail.com</b></p></div>
-
-    <div class="box"><h3>Step 2: Submit eSewa Transaction Receipt</h3>
-    <p style="font-size:12px;margin-top:0;">After sending funds via eSewa, submit your transaction code below for instant Telegram verification &amp; ad activation:</p>
-    <input id="adv" placeholder="Advertiser / Business / Campaign Name">
-    <input id="amt" type="number" placeholder="Amount Deposited (NPR, e.g. 1000)">
-    <input id="txn" placeholder="eSewa Transaction / Reference ID">
-    <input id="cnt" placeholder="Your Telegram, WhatsApp, or Email">
-    <button class="btn" onclick="sendDep()">VERIFY ESEWA DEPOSIT RECEIPT</button>
-    <p id="res" style="color:#22c55e;font-size:13px;"></p></div>{FOOTER}
-    <script>async function sendDep(){{const r=await fetch('/api/v1/submit-deposit',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{advertiser:document.getElementById('adv').value,amount:parseFloat(document.getElementById('amt').value)||0,txn_code:document.getElementById('txn').value,contact:document.getElementById('cnt').value}})}});const d=await r.json();document.getElementById('res').innerText=d.message||d.detail;}}</script><div id="bidModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.85);z-index:9999;align-items:center;justify-content:center;padding:16px;">
-  <div style="background:#1e293b;border:1px solid #38bdf8;border-radius:14px;padding:18px;max-width:400px;width:100%;box-shadow:0 12px 30px rgba(0,0,0,0.7);">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <span style="background:#38bdf8;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">PROCUREMENT &amp; BID DESK</span>
-      <button onclick="document.getElementById('bidModal').style.display='none'" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">&times;</button>
+async def deposit_page():
+    return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#1e293b;padding:18px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2,h3{{color:#fff;margin-top:0}}input,select{{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#fff;box-sizing:border-box;font-size:13px}}.btn{{width:100%;padding:13px;background:#22c55e;color:#0f172a;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:13px}}</style></head>
+    <body>{render_nav("Global & Local Ad Credits", "Home / Deposit Credits")}
+    <div class="box" style="border:1px solid #38bdf8;">
+      <span style="background:#38bdf8;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">WORLDWIDE &amp; LOCAL FUNDING</span>
+      <h2 style="margin-top:8px;">Fund Your Advertising Balance</h2>
+      <p style="font-size:12px;color:#cbd5e1;">Standard Verified CPC Rate: <b style="color:#22c55e;">$0.019 USD / &euro;0.017 EUR / 2.50 NPR</b> per human click (unlimited free impressions).</p>
+      <div style="display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0;">
+        <div style="background:#0f172a;padding:12px;border-radius:8px;border-left:4px solid #38bdf8;">
+          <b style="color:#38bdf8;font-size:12px;">&#127758; Global Gateways (PayPal, Wise, Western Union, Cards &amp; SWIFT)</b>
+          <p style="font-size:12px;margin:4px 0 0 0;">Send international deposits in <b>USD, EUR, GBP, AUD, or JPY</b> via <b>PayPal, Wise, Western Union (MTCN), International Visa/Mastercard, or SWIFT Bank Wire</b> to our verified Global Settlement Desk: <b style="color:#fff;">difft40y@gmail.com</b></p>
+        </div>
+        <div style="background:#0f172a;padding:12px;border-radius:8px;border-left:4px solid #22c55e;">
+          <b style="color:#22c55e;font-size:12px;">&#128241; South Asia Instant Mobile Wallet (eSewa)</b>
+          <p style="font-size:12px;margin:4px 0 0 0;">Scan our verified merchant QR or transfer directly to eSewa ID: <b style="color:#fff;">9717831225</b> (Hari Prasad Parajuli)</p>
+          <img src="/api/v1/esewa-qr.png" alt="eSewa Merchant QR" style="width:140px;height:140px;border-radius:8px;margin-top:8px;border:2px solid #22c55e;display:block;">
+        </div>
+      </div>
     </div>
-    <h3 id="bmTitle" style="color:#fff;margin:4px 0 8px 0;font-size:15px;">Tender Inquiry</h3>
-    <div id="bmContact" style="background:#0f172a;padding:10px;border-radius:8px;border:1px solid #334155;color:#22c55e;font-size:12px;font-weight:bold;word-break:break-all;margin-bottom:10px;"></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-      <button onclick="copyBidCnt()" style="background:#38bdf8;color:#0f172a;border:none;padding:10px;border-radius:8px;font-weight:bold;font-size:12px;cursor:pointer;">&#128203; Copy Contact</button>
-      <a id="bmMail" href="/mail#compose" style="display:flex;align-items:center;justify-content:center;background:#22c55e;color:#0f172a;padding:10px;border-radius:8px;font-weight:bold;font-size:12px;text-decoration:none;">&#9993;&#65039; 1-Tap Bid Inquiry</a>
-    </div>
-    <p id="bmMsg" style="color:#f59e0b;font-size:11px;margin:4px 0 0 0;text-align:center;"></p>
-  </div>
-</div>
-<script>
-function openBidModal(el){{
-  const card = el.closest('div');
-  const h = card ? card.querySelector('h3,h4') : null;
-  const title = h ? h.innerText.trim() : 'Tender & Procurement Notice';
-  const cnt = el.dataset.cnt || 'difft40y@gmail.com | +977-9717831225';
-  const email = cnt.includes('@') ? cnt.split('|')[0].trim() : 'difft40y@gmail.com';
-  document.getElementById('bmTitle').innerText = title;
-  document.getElementById('bmContact').innerText = cnt;
-  document.getElementById('bmMsg').innerText = '';
-  document.getElementById('bmMail').href = '/mail?to=' + encodeURIComponent(email) + '&sub=' + encodeURIComponent('Bid Inquiry: ' + title) + '#compose';
-  document.getElementById('bidModal').style.display = 'flex';
-}}
-function copyBidCnt(){{
-  navigator.clipboard.writeText(document.getElementById('bmContact').innerText);
-  document.getElementById('bmMsg').innerText = 'Contact copied to clipboard!';
-}}
-</script></body></html>"""
-
-@app.post("/api/v1/submit-deposit")
-async def submit_deposit(req: DepositReq, db: DBWrapper = Depends(get_db)):
-    did = f"DEP-{int(time.time()) % 1000000}"
-    clicks_est = int(req.amount / 2.50)
-    db.execute("INSERT INTO deposits (dep_id, advertiser, amount, txn_code, contact, ts) VALUES (?, ?, ?, ?, ?, ?)", (did, req.advertiser, req.amount, req.txn_code, req.contact, int(time.time())))
-    db.commit()
-    send_telegram_alert(f"💰 NEW ESEWA DEPOSIT RECEIPT!\n• Receipt ID: {did}\n• Advertiser: {req.advertiser}\n• Amount: {req.amount} NPR (~{clicks_est} Clicks)\n• eSewa Txn Code: {req.txn_code}\n• Contact: {req.contact}")
-    return {"message": f"Receipt {did} ({req.amount} NPR / ~{clicks_est} clicks) submitted! Admin alerted via Telegram for instant credit activation."}
+    <div class="box">
+      <h3>Step 2: Submit Payment Receipt for Instant Activation</h3>
+      <p style="font-size:12px;">Enter your payment method and transaction ID / MTCN / Reference below for instant Telegram alert &amp; escrow credit:</p>
+      <select id="dMethod">
+        <option value="PayPal">PayPal Transfer</option>
+        <option value="Wise">Wise International Transfer</option>
+        <option value="Western Union">Western Union (MTCN)</option>
+        <option value="Card / SWIFT Wire">International Card / SWIFT Wire</option>
+        <option value="eSewa Wallet">eSewa Mobile Wallet (9717831225)</option>
+      </select>
+      <input id="dCamp" placeholder="Campaign ID or Advertiser Email (e.g. AD-1)">
+      <input id="dAmt" type="number" step="0.01" placeholder="Amount Deposited (in NPR equivalent, e.g. 2500)">
+      <input id="dRef" placeholder="Transaction ID / PayPal Ref / Western Union MTCN">
+      <button class="btn" type="button" onclick="subDep()">VERIFY GLOBAL / LOCAL DEPOSIT RECEIPT</button>
+      <p id="dRes" style="color:#22c55e;font-size:12px;margin-top:8px;"></p>
+    </div>{FOOTER}
+    <script>
+    async function subDep(){{
+      const m=document.getElementById('dMethod').value, cid=document.getElementById('dCamp').value.trim(), amt=document.getElementById('dAmt').value.trim(), ref=document.getElementById('dRef').value.trim();
+      if(!amt||!ref){{document.getElementById('dRes').innerText='Please enter amount and transaction reference.';return;}}
+      const r=await fetch('/api/v1/deposit',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{campaign_id:cid||'AD-1',amount_npr:parseFloat(amt),txn_ref:m+': '+ref}})}});
+      const d=await r.json();
+      document.getElementById('dRes').innerText=d.message||d.detail||'Submitted!';
+    }}
+    </script></body></html>"""
 
 @app.get("/social-partners", response_class=HTMLResponse)
 async def social_partners_page(db: DBWrapper = Depends(get_db)):
