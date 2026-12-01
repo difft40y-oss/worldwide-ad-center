@@ -1804,7 +1804,47 @@ async function saveVid(){{const r=await fetch('/api/v1/guide/set-video',{{method
         <button onclick="saveVid()" style="width:100%;padding:10px;background:#38bdf8;color:#0f172a;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:12px;margin-top:4px;">EMBED / UPDATE DEMO VIDEO</button>
         <p id="vres" style="color:#22c55e;font-size:12px;margin:4px 0 0 0;"></p>
       </div>
-    </div><div class="box"><h3>Official Moderation Standards</h3>
+    </div><script>
+let dIdx=0, dRun=true;
+const gScenes=[
+  {{b:'SCENE 1 / 8 • GLOBAL SETUP',box:'b0',txt:'t0',val:'11 Languages • $0.019 / 2.50 NPR',cap:'1. Switch between 11 global languages & 4 currencies (NPR, USD, INR, EUR) in 0 ms.'}},
+  {{b:'SCENE 2 / 8 • AD STUDIO',box:'b1',txt:'t1',val:'AI Copy + Custom Region Live!',cap:'2. Design banners in /advertise with AI copy, Banner Size, Region & Daily Cap.'}},
+  {{b:'SCENE 3 / 8 • GLOBAL DEPOSIT',box:'b2',txt:'t2',val:'PayPal / Wise / eSewa Verified!',cap:'3. Fund credits via PayPal, Wise, Western Union, Card/SWIFT or eSewa QR.'}},
+  {{b:'SCENE 4 / 8 • PUBLISHER TAG',box:'b3',txt:'t3',val:'+2.50 NPR Credited (Guarded)',cap:'4. Embed 1-line JS tag or social link to earn 2.50 NPR per verified click.'}},
+  {{b:'SCENE 5 / 8 • GLOBAL TENDERS',box:'b4',txt:'t4',val:'BID-98001 Inquiry Opened',cap:'5. Filter worldwide & 7-province Nepal tenders with 1-Tap Bid Inquiry.'}},
+  {{b:'SCENE 6 / 8 • MAIL & SECTORS',box:'b5',txt:'t5',val:'Outreach Logged to Sent!',cap:'6. Select organizations across 35 global sectors & send 1-tap templates.'}},
+  {{b:'SCENE 7 / 8 • ADVERTISER PORTAL',box:'b6',txt:'t6',val:'PAN 123413983 Signed PDF Ready',cap:'7. Pause/resume ads in /advertiser-portal & download signed Tax PDFs.'}},
+  {{b:'SCENE 8 / 8 • ADMIN & TREE',box:'b7',txt:'t7',val:'1-Tap Backup & Tree Synced',cap:'8. Manage platform in /admin-desk, export CSV & inspect /roadmap Tree.'}}
+];
+function runScene(i){{
+  dIdx=(i+8)%8;
+  const s=gScenes.at(dIdx);
+  const cur=document.getElementById('simCursor'),ring=document.getElementById('simRing'),tgt=document.getElementById(s.box);
+  if(cur&&tgt){{
+    cur.style.left=(tgt.offsetLeft+tgt.offsetWidth*0.6)+'px';
+    cur.style.top=(tgt.offsetTop+tgt.offsetHeight*0.5)+'px';
+    if(ring){{ring.style.opacity='1';setTimeout(()=>ring.style.opacity='0',450);}}
+  }}
+  for(let k=0;k<8;k++){{const el=document.getElementById('b'+k);if(el)el.style.borderColor='#334155';}}
+  if(tgt)tgt.style.borderColor='#22c55e';
+  const bdg=document.getElementById('dBadge');if(bdg)bdg.innerText=s.b;
+  const tEl=document.getElementById(s.txt);if(tEl)tEl.innerText=s.val;
+  const cap=document.getElementById('dCaption');if(cap)cap.innerText=s.cap;
+  const lb=document.getElementById('dLaunchBtn');
+  if(lb&&tgt){{lb.href=tgt.getAttribute('href');lb.innerText='Open Step '+(dIdx+1)+' →';}}
+}}
+function nextScene(){{runScene(dIdx+1);}}
+function prevScene(){{runScene(dIdx-1);}}
+function toggleDemo(){{dRun=!dRun;const btn=document.getElementById('dPlayBtn');if(btn)btn.innerText=dRun?'Pause':'Play';}}
+setInterval(()=>{{if(dRun)nextScene();}},2600);
+runScene(0);
+async function saveVid(){{
+  const u=document.getElementById('vurl').value.trim(),p=document.getElementById('vpin').value.trim();
+  const r=await fetch('/api/v1/save-demo-video',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{url:u,pin:p}})}});
+  const d=await r.json();document.getElementById('vres').innerText=d.message||d.detail;if(r.ok)setTimeout(()=>location.reload(),900);
+}}
+</script>
+<div class="box"><h3>Official Moderation Standards</h3>
     <div class="step" style="border-left-color:#22c55e;"><b>&#128591; Grateful Acceptance:</b> "Thank you for partnering with Worldwide Ad Center! We are grateful for your submission—your campaign is now live."</div>
     <div class="step" style="border-left-color:#f59e0b;"><b>&#129309; Humble Apology / Rejection:</b> "We sincerely apologize, but we cannot approve this submission under our safety/clarity rules. Please edit and resubmit anytime."</div>
     <div class="step" style="border-left-color:#a855f7;"><b>&#129529; System Scanner &amp; Cache Cleaner:</b><button class="btn" onclick="localStorage.clear();sessionStorage.clear();document.getElementById('cln').innerText='Scan Complete: Cache cleared, 0 spam trackers, mobile controls healthy.';">RUN SCANNER &amp; CLEANER</button><p id="cln" style="color:#22c55e;font-size:12px;margin:6px 0 0 0;"></p></div></div>{FOOTER}<div id="bidModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.85);z-index:9999;align-items:center;justify-content:center;padding:16px;">
