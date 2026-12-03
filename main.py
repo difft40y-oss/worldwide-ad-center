@@ -70,6 +70,28 @@ def get_live_proof(db):
         except Exception: pass
     return '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0;"><div style="background:#0f172a;padding:10px;border-radius:8px;text-align:center;"><b style="font-size:18px;color:#38bdf8;">' + str(imp) + '</b><div style="font-size:10px;color:#94a3b8;">VERIFIED IMPRESSIONS</div></div><div style="background:#0f172a;padding:10px;border-radius:8px;text-align:center;"><b style="font-size:18px;color:#22c55e;">' + str(clk) + '</b><div style="font-size:10px;color:#94a3b8;">HUMAN CLICKS (GUARDED)</div></div><div style="background:#0f172a;padding:10px;border-radius:8px;text-align:center;"><b style="font-size:18px;color:#f59e0b;">' + str(cmp) + '</b><div style="font-size:10px;color:#94a3b8;">ACTIVE AD CAMPAIGNS</div></div><div style="background:#0f172a;padding:10px;border-radius:8px;text-align:center;"><b style="font-size:18px;color:#c084fc;">' + str(tnd) + '</b><div style="font-size:10px;color:#94a3b8;">LIVE GLOBAL TENDERS &amp; RFPS</div></div></div>'
 
+def sync_original_global_records(db):
+    try:
+        db.execute("UPDATE ad_campaigns SET headline='Publish Global Tenders & RFPs Worldwide', body='Reach verified contractors, suppliers & institutions across all global regions.' WHERE CAST(id AS TEXT)='99736' OR headline LIKE '%Nepal%'")
+        real_tenders = [
+            ("BID-97217", "UNGM — United Nations Global Marketplace Open Tenders", "Global / International (UN & Multilateral)", "UN Agencies & Multilateral Supply", "United Nations Secretariat (UNGM)", "Open Daily", "https://ungm.org"),
+            ("BID-97218", "World Bank Global Operational Procurement & Consulting", "Global / International (UN & Multilateral)", "Infrastructure, Energy & Consulting", "The World Bank Group", "Open Daily", "https://worldbank.org"),
+            ("BID-97219", "ADB CMS — Asian Development Bank Works & Consulting Notices", "Asia-Pacific (India, Japan, Korea, ASEAN)", "Regional Infrastructure & Clean Energy", "Asian Development Bank (ADB)", "Open Daily", "https://adb.org"),
+            ("BID-97220", "EU TED — Tenders Electronic Daily European Public Tenders", "Europe & North America", "EU Public Sector Works & Digital", "Publications Office of the European Union", "Open Daily", "https://europa.eu"),
+            ("BID-97221", "AfDB — African Development Bank Group Procurement Notices", "Africa & Oceania", "Energy, Water & Transport Infrastructure", "African Development Bank Group", "Open Daily", "https://afdb.org"),
+            ("BID-97222", "IDB — Inter-American Development Bank Project Procurement", "Europe & North America", "Americas Infrastructure & Digital Transformation", "Inter-American Development Bank (IDB)", "Open Daily", "https://iadb.org"),
+            ("BID-98001", "SAM.gov — U.S. Federal & International Contract Opportunities", "Europe & North America", "Global Supply, Defense & Civilian Contracts", "U.S. General Services Administration", "Open Daily", "https://sam.gov"),
+            ("BID-98002", "UK Find a Tender — High-Value Public Sector Procurement", "Europe & North America", "UK & International Public Sector RFPs", "UK Cabinet Office Procurement", "Open Daily", "https://service.gov.uk"),
+            ("BID-98003", "IsDB — Islamic Development Bank International Procurement", "Middle East & GCC", "MENA & Global Development Projects", "Islamic Development Bank Group", "Open Daily", "https://isdb.org"),
+            ("BID-98004", "UNDP — United Nations Development Programme Global RFPs", "Global / International (UN & Multilateral)", "Climate, Health, Digital & Governance", "United Nations Development Programme", "Open Daily", "https://undp.org")
+        ]
+        for tid, ttl, reg, cat, iss, dead, url in real_tenders:
+            db.execute("UPDATE tenders SET title=?, region=?, category=?, issuer=?, province=?, deadline=?, contact=?, contact_url=? WHERE tender_id=? OR id=?", (ttl, reg, cat, iss, reg, dead, url, url, tid, tid))
+        db.commit()
+    except Exception:
+        try: db.rollback()
+        except Exception: pass
+
 def ensure_all_tables(db):
     try: db.rollback()
     except Exception: pass
@@ -1411,6 +1433,7 @@ async def project_roadmap(db: DBWrapper = Depends(get_db)):
 @app.get("/admin-desk", response_class=HTMLResponse)
 async def admin_command_center(db: DBWrapper = Depends(get_db)):
     ensure_all_tables(db)
+    sync_original_global_records(db)
     try:
         ads = db.execute("SELECT id, headline, active FROM ad_campaigns ORDER BY id DESC").fetchall()
     except Exception:
@@ -2438,6 +2461,8 @@ function copyBidCnt(){{
 
 @app.get("/tenders", response_class=HTMLResponse)
 async def tenders_portal(db: DBWrapper = Depends(get_db)):
+    ensure_all_tables(db)
+    sync_original_global_records(db)
     for tid, cnt in [
         ("BID-98001", "procurement@ungm.org | UN Global Marketplace Desk"),
         ("BID-98002", "asean.logistics@adb.org | Asia-Pacific Trade Desk"),
