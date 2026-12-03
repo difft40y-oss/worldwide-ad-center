@@ -73,24 +73,29 @@ def get_live_proof(db):
 def sync_original_global_records(db):
     try:
         db.execute("UPDATE ad_campaigns SET headline='Publish Global Tenders & RFPs Worldwide', body='Reach verified contractors, suppliers & institutions across all global regions.' WHERE CAST(id AS TEXT)='99736' OR headline LIKE '%Nepal%'")
-        real_tenders = [
-            ("BID-97217", "UNGM — United Nations Global Marketplace Open Tenders", "Global / International (UN & Multilateral)", "UN Agencies & Multilateral Supply", "United Nations Secretariat (UNGM)", "Open Daily", "https://ungm.org"),
-            ("BID-97218", "World Bank Global Operational Procurement & Consulting", "Global / International (UN & Multilateral)", "Infrastructure, Energy & Consulting", "The World Bank Group", "Open Daily", "https://worldbank.org"),
-            ("BID-97219", "ADB CMS — Asian Development Bank Works & Consulting Notices", "Asia-Pacific (India, Japan, Korea, ASEAN)", "Regional Infrastructure & Clean Energy", "Asian Development Bank (ADB)", "Open Daily", "https://adb.org"),
-            ("BID-97220", "EU TED — Tenders Electronic Daily European Public Tenders", "Europe & North America", "EU Public Sector Works & Digital", "Publications Office of the European Union", "Open Daily", "https://europa.eu"),
-            ("BID-97221", "AfDB — African Development Bank Group Procurement Notices", "Africa & Oceania", "Energy, Water & Transport Infrastructure", "African Development Bank Group", "Open Daily", "https://afdb.org"),
-            ("BID-97222", "IDB — Inter-American Development Bank Project Procurement", "Europe & North America", "Americas Infrastructure & Digital Transformation", "Inter-American Development Bank (IDB)", "Open Daily", "https://iadb.org"),
-            ("BID-98001", "SAM.gov — U.S. Federal & International Contract Opportunities", "Europe & North America", "Global Supply, Defense & Civilian Contracts", "U.S. General Services Administration", "Open Daily", "https://sam.gov"),
-            ("BID-98002", "UK Find a Tender — High-Value Public Sector Procurement", "Europe & North America", "UK & International Public Sector RFPs", "UK Cabinet Office Procurement", "Open Daily", "https://service.gov.uk"),
-            ("BID-98003", "IsDB — Islamic Development Bank International Procurement", "Middle East & GCC", "MENA & Global Development Projects", "Islamic Development Bank Group", "Open Daily", "https://isdb.org"),
-            ("BID-98004", "UNDP — United Nations Development Programme Global RFPs", "Global / International (UN & Multilateral)", "Climate, Health, Digital & Governance", "United Nations Development Programme", "Open Daily", "https://undp.org")
-        ]
-        for tid, ttl, reg, cat, iss, dead, url in real_tenders:
-            db.execute("UPDATE tenders SET title=?, region=?, category=?, issuer=?, province=?, deadline=?, contact=?, contact_url=? WHERE tender_id=? OR id=?", (ttl, reg, cat, iss, reg, dead, url, url, tid, tid))
         db.commit()
     except Exception:
         try: db.rollback()
         except Exception: pass
+    real_tenders = [
+        ("BID-97217", "UNGM — United Nations Global Marketplace Open Tenders", "Global / International (UN & Multilateral)", "UN Agencies & Multilateral Supply", "United Nations Secretariat (UNGM)", "Open Daily", "https://ungm.org"),
+        ("BID-97218", "World Bank Global Operational Procurement & Consulting", "Global / International (UN & Multilateral)", "Infrastructure, Energy & Consulting", "The World Bank Group", "Open Daily", "https://worldbank.org"),
+        ("BID-97219", "ADB CMS — Asian Development Bank Works & Consulting Notices", "Asia-Pacific (India, Japan, Korea, ASEAN)", "Regional Infrastructure & Clean Energy", "Asian Development Bank (ADB)", "Open Daily", "https://adb.org"),
+        ("BID-97220", "EU TED — Tenders Electronic Daily European Public Tenders", "Europe & North America", "EU Public Sector Works & Digital", "Publications Office of the European Union", "Open Daily", "https://europa.eu"),
+        ("BID-97221", "AfDB — African Development Bank Group Procurement Notices", "Africa & Oceania", "Energy, Water & Transport Infrastructure", "African Development Bank Group", "Open Daily", "https://afdb.org"),
+        ("BID-97222", "IDB — Inter-American Development Bank Project Procurement", "Europe & North America", "Americas Infrastructure & Digital Transformation", "Inter-American Development Bank (IDB)", "Open Daily", "https://iadb.org"),
+        ("BID-98001", "SAM.gov — U.S. Federal & International Contract Opportunities", "Europe & North America", "Global Supply, Defense & Civilian Contracts", "U.S. General Services Administration", "Open Daily", "https://sam.gov"),
+        ("BID-98002", "UK Find a Tender — High-Value Public Sector Procurement", "Europe & North America", "UK & International Public Sector RFPs", "UK Cabinet Office Procurement", "Open Daily", "https://service.gov.uk"),
+        ("BID-98003", "IsDB — Islamic Development Bank International Procurement", "Middle East & GCC", "MENA & Global Development Projects", "Islamic Development Bank Group", "Open Daily", "https://isdb.org"),
+        ("BID-98004", "UNDP — United Nations Development Programme Global RFPs", "Global / International (UN & Multilateral)", "Climate, Health, Digital & Governance", "United Nations Development Programme", "Open Daily", "https://undp.org")
+    ]
+    for tid, ttl, reg, cat, iss, dead, url in real_tenders:
+        try:
+            db.execute("UPDATE tenders SET title=?, region=?, category=?, issuer=?, province=?, deadline=?, contact=?, contact_url=? WHERE CAST(tender_id AS TEXT)=?", (ttl, reg, cat, iss, reg, dead, url, url, tid))
+            db.commit()
+        except Exception:
+            try: db.rollback()
+            except Exception: pass
 
 def ensure_all_tables(db):
     try: db.rollback()
