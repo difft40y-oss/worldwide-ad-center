@@ -416,43 +416,7 @@ async def root_hub(db: DBWrapper = Depends(get_db)):
         <button onclick="tgHealth()" style="display:flex;align-items:center;justify-content:center;min-height:46px;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;padding:10px 8px;border-radius:10px;font-weight:bold;font-size:12px;cursor:pointer;">10. SEND TELEGRAM HEALTH REPORT</button>
       </div>
       <a href="/admin-desk" style="display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:8px;background:#0f172a;border:1px solid #ef4444;color:#fca5a5;padding:10px 8px;border-radius:10px;text-align:center;font-weight:bold;text-decoration:none;font-size:12px;">11. ONE-TAP ADMIN COMMAND CENTER</a>
-    </div>{FOOTER}<div class="box" style="border:1px solid #38bdf8;margin-top:14px;">
-      <span style="background:#38bdf8;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">UNIVERSAL GLOBAL PROCUREMENT DESK</span>
-      <h3 style="margin-top:8px;">Publish a Verified Global Tender / RFP</h3>
-      <p style="font-size:12px;color:#cbd5e1;">Procurement officers, NGOs, and enterprises worldwide can submit open tenders &amp; RFPs for instant directory listing:</p>
-      <input id="ntTitle" placeholder="Tender / RFP Title (e.g. UN Clean Water Solar Pump Supply)" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#fff;box-sizing:border-box;">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <select id="ntReg" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;">
-          <option>Global / International (UN &amp; Multilateral)</option>
-          <option>Asia-Pacific (India, Japan, Korea, ASEAN)</option>
-          <option>Middle East &amp; GCC</option>
-          <option>Europe &amp; North America</option>
-          <option>Africa &amp; Oceania</option>
-        </select>
-        <select id="ntCat" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;">
-          <option>Consultancy &amp; Engineering</option>
-          <option>Civil &amp; Road Construction</option>
-          <option>Building &amp; Structural Works</option>
-          <option>Sealed Quotation / Supply</option>
-          <option>IT, Media &amp; Digital Services</option>
-        </select>
-      </div>
-      <input id="ntIss" placeholder="Issuing Organization / Ministry / Company" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box;">
-      <input id="ntDead" placeholder="Submission Deadline (e.g. 2027-02-15, 04:00 PM UTC)" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box;">
-      <input id="ntCont" placeholder="Official Procurement Email or Portal URL" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box;">
-      <button type="button" onclick="pubTender()" style="width:100%;padding:12px;margin-top:6px;background:#22c55e;color:#0f172a;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">PUBLISH GLOBAL / REGIONAL TENDER NOTICE</button>
-      <p id="ntRes" style="color:#22c55e;font-size:12px;margin-top:6px;"></p>
-    </div>
-    <script>
-    async function pubTender(){{
-      const t=document.getElementById('ntTitle').value.trim(), reg=document.getElementById('ntReg').value, cat=document.getElementById('ntCat').value, iss=document.getElementById('ntIss').value.trim(), dead=document.getElementById('ntDead').value.trim(), cont=document.getElementById('ntCont').value.trim();
-      if(!t||!iss||!cont){{document.getElementById('ntRes').innerText='Please fill Title, Issuing Organization, and Contact.';return;}}
-      const r=await fetch('/api/v1/tenders/submit',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{title:t,region:reg,category:cat,issuer:iss,deadline:dead||'Open Until Filled',contact:cont}})}});
-      const d=await r.json();
-      document.getElementById('ntRes').innerText=d.message||d.detail||'Published!';
-      if(r.ok)setTimeout(()=>location.reload(),1100);
-    }}
-    </script><div id="bidModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.85);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+    </div>{FOOTER}<div id="bidModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.85);z-index:9999;align-items:center;justify-content:center;padding:16px;">
   <div style="background:#1e293b;border:1px solid #38bdf8;border-radius:14px;padding:18px;max-width:400px;width:100%;box-shadow:0 12px 30px rgba(0,0,0,0.7);">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
       <span style="background:#38bdf8;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">PROCUREMENT &amp; BID DESK</span>
@@ -2504,7 +2468,44 @@ async def tenders_portal(db: DBWrapper = Depends(get_db)):
     <input id="url" placeholder="Notice Link, Phone, or Email (https://... or tel:...)">
     <input id="pin" type="password" placeholder="Admin PIN (Optional - leave blank for review)">
     <button class="btn" onclick="postTender()">SUBMIT / PUBLISH BIDDER NOTICE</button>
-    <p id="res" style="color:#22c55e;font-size:13px;"></p></div>{FOOTER}
+    <p id="res" style="color:#22c55e;font-size:13px;"></p></div><div class="box" style="border:1px solid #38bdf8;margin-top:14px;">
+      <span style="background:#38bdf8;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">UNIVERSAL GLOBAL PROCUREMENT DESK</span>
+      <h3 style="margin-top:8px;">Publish a Verified Global Tender / RFP</h3>
+      <p style="font-size:12px;color:#cbd5e1;">Procurement officers, NGOs, and enterprises worldwide can submit open tenders &amp; RFPs for instant directory listing:</p>
+      <input id="ntTitle" placeholder="Tender / RFP Title (e.g. UN Clean Water Solar Pump Supply)" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#fff;box-sizing:border-box;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <select id="ntReg" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;">
+          <option>Global / International (UN &amp; Multilateral)</option>
+          <option>Asia-Pacific (India, Japan, Korea, ASEAN)</option>
+          <option>Middle East &amp; GCC</option>
+          <option>Europe &amp; North America</option>
+          <option>Africa &amp; Oceania</option>
+        </select>
+        <select id="ntCat" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;">
+          <option>Consultancy &amp; Engineering</option>
+          <option>Civil &amp; Road Construction</option>
+          <option>Building &amp; Structural Works</option>
+          <option>Sealed Quotation / Supply</option>
+          <option>IT, Media &amp; Digital Services</option>
+        </select>
+      </div>
+      <input id="ntIss" placeholder="Issuing Organization / Ministry / Company" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box;">
+      <input id="ntDead" placeholder="Submission Deadline (e.g. 2027-02-15, 04:00 PM UTC)" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box;">
+      <input id="ntCont" placeholder="Official Procurement Email or Portal URL" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box;">
+      <button type="button" onclick="pubTender()" style="width:100%;padding:12px;margin-top:6px;background:#22c55e;color:#0f172a;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">PUBLISH GLOBAL / REGIONAL TENDER NOTICE</button>
+      <p id="ntRes" style="color:#22c55e;font-size:12px;margin-top:6px;"></p>
+    </div>
+    <script>
+    async function pubTender(){{
+      const t=document.getElementById('ntTitle').value.trim(), reg=document.getElementById('ntReg').value, cat=document.getElementById('ntCat').value, iss=document.getElementById('ntIss').value.trim(), dead=document.getElementById('ntDead').value.trim(), cont=document.getElementById('ntCont').value.trim();
+      if(!t||!iss||!cont){{document.getElementById('ntRes').innerText='Please fill Title, Issuing Organization, and Contact.';return;}}
+      const r=await fetch('/api/v1/tenders/submit',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{title:t,region:reg,category:cat,issuer:iss,deadline:dead||'Open Until Filled',contact:cont}})}});
+      const d=await r.json();
+      document.getElementById('ntRes').innerText=d.message||d.detail||'Published!';
+      if(r.ok)setTimeout(()=>location.reload(),1100);
+    }}
+    </script>
+    {FOOTER}
 
     <script>
     async function postTender(){{
