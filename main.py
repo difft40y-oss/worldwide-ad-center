@@ -48,6 +48,31 @@ def get_db():
     finally:
         db.close()
 
+def ensure_all_tables(db):
+    ddls = [
+        "CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY, cpc_rate REAL DEFAULT 2.5, perm_sig TEXT)",
+        "CREATE TABLE IF NOT EXISTS ad_campaigns (id TEXT PRIMARY KEY, title TEXT, body TEXT, cta TEXT, url TEXT, active INTEGER DEFAULT 1)",
+        "CREATE TABLE IF NOT EXISTS impressions (id TEXT PRIMARY KEY, pub_id TEXT, ts TEXT)",
+        "CREATE TABLE IF NOT EXISTS clicks (id TEXT PRIMARY KEY, pub_id TEXT, amount REAL, status TEXT)",
+        "CREATE TABLE IF NOT EXISTS tenders (id TEXT PRIMARY KEY, title TEXT, region TEXT, category TEXT, issuer TEXT, deadline TEXT, contact TEXT, active INTEGER DEFAULT 1)",
+        "CREATE TABLE IF NOT EXISTS deposits (id TEXT PRIMARY KEY, campaign_id TEXT, amount REAL, txn_ref TEXT, status TEXT)",
+        "CREATE TABLE IF NOT EXISTS careers (id TEXT PRIMARY KEY, name TEXT, role TEXT, contact TEXT, status TEXT)",
+        "CREATE TABLE IF NOT EXISTS editorial (id TEXT PRIMARY KEY, title TEXT, body TEXT, status TEXT)",
+        "CREATE TABLE IF NOT EXISTS wac_mail (id TEXT PRIMARY KEY, sender TEXT, recipient TEXT, subject TEXT, body TEXT, folder TEXT, ts TEXT)"
+    ]
+    for q in ddls:
+        try:
+            db.execute(q)
+        except Exception:
+            try:
+                db.rollback()
+            except Exception:
+                pass
+    try:
+        db.commit()
+    except Exception:
+        pass
+
 def init_db():
     db = DBWrapper()
     db.execute("CREATE TABLE IF NOT EXISTS impressions (impression_id TEXT PRIMARY KEY, publisher_id TEXT, timestamp TEXT);")
@@ -277,6 +302,7 @@ async def seo_sitemap():
 
 @app.get("/", response_class=HTMLResponse)
 async def root_hub(db: DBWrapper = Depends(get_db)):
+    ensure_all_tables(db)
     imp = db.execute("SELECT COUNT(*) FROM impressions").fetchone()[0] or 0
     row = db.execute("SELECT COUNT(*), COALESCE(SUM(payout_credited_npr), 0) FROM clicks WHERE escrow_status='locked'").fetchone()
     clk, earn = row[0], round(float(row[1]), 2)
