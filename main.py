@@ -2139,6 +2139,7 @@ function copyBidCnt(){{
 
 @app.get("/directory", response_class=HTMLResponse)
 async def universal_directory(q: str = "", db: DBWrapper = Depends(get_db)):
+    ensure_all_tables(db)
     for sd in [
         ("BID-97217", "Butwal-Bhairahawa Industrial Corridor Sub-Station", "Lumbini Province", "Lumbini Infrastructure Development Office", "Building & Structural Works", "2026-12-15, 02:00 PM", "info@bolpatra.gov.np | Nepal PPMO e-GP Portal"),
         ("BID-97218", "Kathmandu Valley Smart Streetlight & Solar Supply", "Bagmati Province", "Bagmati Urban Works Division", "Sealed Quotation / Supply", "2026-12-18, 12:00 PM", "info@bolpatra.gov.np | Nepal PPMO e-GP Portal"),
