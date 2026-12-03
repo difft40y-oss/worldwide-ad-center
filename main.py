@@ -2034,6 +2034,9 @@ async def payout_hub():
     }}
     </script></body></html>"""
 
+
+
+
 @app.exception_handler(404)
 async def not_found_redirect(request, exc):
     return HTMLResponse("<script>window.location.href='/';</script>")
