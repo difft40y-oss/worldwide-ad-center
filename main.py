@@ -50,10 +50,15 @@ def get_db():
 
 def ensure_all_tables(db):
     ddls = [
-        "CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY, cpc_rate REAL DEFAULT 2.5, perm_sig TEXT)",
+        "CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY, default_wallet TEXT DEFAULT '9717831225', cpc_rate REAL DEFAULT 2.5, qr_img TEXT DEFAULT '', perm_sig TEXT DEFAULT '')",
+        "ALTER TABLE settings ADD COLUMN IF NOT EXISTS default_wallet TEXT DEFAULT '9717831225'",
+        "ALTER TABLE settings ADD COLUMN IF NOT EXISTS qr_img TEXT DEFAULT ''",
+        "ALTER TABLE settings ADD COLUMN IF NOT EXISTS perm_sig TEXT DEFAULT ''",
         "CREATE TABLE IF NOT EXISTS ad_campaigns (id TEXT PRIMARY KEY, title TEXT, body TEXT, cta TEXT, url TEXT, active INTEGER DEFAULT 1)",
         "CREATE TABLE IF NOT EXISTS impressions (id TEXT PRIMARY KEY, pub_id TEXT, ts TEXT)",
-        "CREATE TABLE IF NOT EXISTS clicks (id TEXT PRIMARY KEY, pub_id TEXT, amount REAL, status TEXT)",
+        "CREATE TABLE IF NOT EXISTS clicks (id TEXT PRIMARY KEY, pub_id TEXT, payout_credited_npr REAL DEFAULT 2.5, escrow_status TEXT DEFAULT 'locked')",
+        "ALTER TABLE clicks ADD COLUMN IF NOT EXISTS payout_credited_npr REAL DEFAULT 2.5",
+        "ALTER TABLE clicks ADD COLUMN IF NOT EXISTS escrow_status TEXT DEFAULT 'locked'",
         "CREATE TABLE IF NOT EXISTS tenders (id TEXT PRIMARY KEY, title TEXT, region TEXT, category TEXT, issuer TEXT, deadline TEXT, contact TEXT, active INTEGER DEFAULT 1)",
         "CREATE TABLE IF NOT EXISTS deposits (id TEXT PRIMARY KEY, campaign_id TEXT, amount REAL, txn_ref TEXT, status TEXT)",
         "CREATE TABLE IF NOT EXISTS careers (id TEXT PRIMARY KEY, name TEXT, role TEXT, contact TEXT, status TEXT)",
