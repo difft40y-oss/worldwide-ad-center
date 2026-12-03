@@ -68,6 +68,7 @@ def ensure_all_tables(db):
         "ALTER TABLE careers ADD COLUMN IF NOT EXISTS app_id TEXT",
         "ALTER TABLE careers ADD COLUMN IF NOT EXISTS ts INTEGER DEFAULT 0",
         "CREATE TABLE IF NOT EXISTS editorial (id TEXT PRIMARY KEY, title TEXT, body TEXT, status TEXT)",
+        "ALTER TABLE editorial ADD COLUMN IF NOT EXISTS ed_id TEXT",
         "CREATE TABLE IF NOT EXISTS wac_mail (id TEXT PRIMARY KEY, sender TEXT, recipient TEXT, subject TEXT, body TEXT, folder TEXT, ts TEXT)",
         "CREATE TABLE IF NOT EXISTS saved_banners (draft_id TEXT PRIMARY KEY, headline TEXT, subtext TEXT, cta TEXT, target_url TEXT, img_data TEXT, expires_at INTEGER)"
     ]
