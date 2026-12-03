@@ -81,6 +81,7 @@ def ensure_all_tables(db):
         "ALTER TABLE tenders ADD COLUMN IF NOT EXISTS approved INTEGER DEFAULT 1",
         "ALTER TABLE tenders ADD COLUMN IF NOT EXISTS province TEXT DEFAULT ''",
         "ALTER TABLE tenders ADD COLUMN IF NOT EXISTS contact_url TEXT DEFAULT ''",
+        "ALTER TABLE tenders ALTER COLUMN id DROP NOT NULL",
         "CREATE TABLE IF NOT EXISTS deposits (id TEXT PRIMARY KEY, campaign_id TEXT, amount REAL, txn_ref TEXT, status TEXT)",
         "CREATE TABLE IF NOT EXISTS careers (app_id TEXT PRIMARY KEY, role TEXT, name TEXT, region TEXT, contact TEXT, pitch TEXT, ts INTEGER)",
         "ALTER TABLE careers ADD COLUMN IF NOT EXISTS app_id TEXT",
