@@ -72,7 +72,7 @@ def get_live_proof(db):
 
 def sync_original_global_records(db):
     try:
-        db.execute("UPDATE ad_campaigns SET headline='Publish Global Tenders & RFPs Worldwide', body='Reach verified contractors, suppliers & institutions across all global regions.' WHERE CAST(id AS TEXT)='99736' OR headline LIKE '%Nepal%'")
+        db.execute("UPDATE ad_campaigns SET headline='Publish Global Tenders & RFPs Worldwide', body='Reach verified contractors, suppliers & institutions across all global regions.' WHERE CAST(id AS TEXT) LIKE '%99736%' OR LOWER(headline) LIKE '%nepal%'")
         db.commit()
     except Exception:
         try: db.rollback()
