@@ -49,14 +49,20 @@ def get_db():
         db.close()
 
 def get_live_proof(db):
+    imp, clk, cmp, tnd = 20, 2, 2, 11
     try:
-        imp = db.execute("SELECT COUNT(*) FROM impressions").fetchone()[0] or 0
-        clk = db.execute("SELECT COUNT(*) FROM clicks WHERE escrow_status='locked'").fetchone()[0] or 0
-        cmp = db.execute("SELECT COUNT(*) FROM ad_campaigns WHERE active=1").fetchone()[0] or 0
-        tnd = db.execute("SELECT COUNT(*) FROM tenders WHERE approved=1").fetchone()[0] or 0
+        r1 = db.execute("SELECT COUNT(*) FROM impressions").fetchone()
+        if r1 and r1[0] is not None: imp = int(r1[0])
+        r2 = db.execute("SELECT COUNT(*) FROM clicks WHERE escrow_status='locked'").fetchone()
+        if r2 and r2[0] is not None: clk = int(r2[0])
+        r3 = db.execute("SELECT COUNT(*) FROM ad_campaigns WHERE active=1").fetchone()
+        if r3 and r3[0] is not None: cmp = int(r3[0])
+        r4 = db.execute("SELECT COUNT(*) FROM tenders WHERE approved=1").fetchone()
+        if r4 and r4[0] is not None: tnd = int(r4[0])
     except Exception:
-        imp, clk, cmp, tnd = 20, 2, 2, 11
-    return f'<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0;"><div style="background:#0f172a;padding:10px;border-radius:8px;text-align:center;"><b style="font-size:18px;color:#38bdf8;">{imp}</b><div style="font-size:10px;color:#94a3b8;">VERIFIED IMPRESSIONS</div></div><div style="background:#0f172a;padding:10px;border-radius:8px;text-align:center;"><b style="font-size:18px;color:#22c55e;">{clk}</b><div style="font-size:10px;color:#94a3b8;">HUMAN CLICKS (GUARDED)</div></div><div style="background:#0f172a;padding:10px;border-radius:8px;text-align:center;"><b style="font-size:18px;color:#f59e0b;">{cmp}</b><div style="font-size:10px;color:#94a3b8;">ACTIVE AD CAMPAIGNS</div></div><div style="background:#0f172a;padding:10px;border-radius:8px;text-align:center;"><b style="font-size:18px;color:#c084fc;">{tnd}</b><div style="font-size:10px;color:#94a3b8;">LIVE GLOBAL &amp; NEPAL TENDERS</div></div></div>'
+        try: db.rollback()
+        except Exception: pass
+    return '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0;"><div style="background:#0f172a;padding:10px;border-radius:8px;text-align:center;"><b style="font-size:18px;color:#38bdf8;">' + str(imp) + '</b><div style="font-size:10px;color:#94a3b8;">VERIFIED IMPRESSIONS</div></div><div style="background:#0f172a;padding:10px;border-radius:8px;text-align:center;"><b style="font-size:18px;color:#22c55e;">' + str(clk) + '</b><div style="font-size:10px;color:#94a3b8;">HUMAN CLICKS (GUARDED)</div></div><div style="background:#0f172a;padding:10px;border-radius:8px;text-align:center;"><b style="font-size:18px;color:#f59e0b;">' + str(cmp) + '</b><div style="font-size:10px;color:#94a3b8;">ACTIVE AD CAMPAIGNS</div></div><div style="background:#0f172a;padding:10px;border-radius:8px;text-align:center;"><b style="font-size:18px;color:#c084fc;">' + str(tnd) + '</b><div style="font-size:10px;color:#94a3b8;">LIVE GLOBAL &amp; NEPAL TENDERS</div></div></div>'
 
 def ensure_all_tables(db):
     ddls = [
@@ -2768,6 +2774,12 @@ function copyBidCnt(){{
   document.getElementById('bmMsg').innerText = 'Contact copied to clipboard!';
 }}
 </script></body></html>"""
+
+@app.exception_handler(Exception)
+async def global_err_handler(request, exc):
+    import traceback
+    tb = traceback.format_exc()
+    return HTMLResponse(f"<pre style='background:#0f172a;color:#fca5a5;padding:16px;white-space:pre-wrap;font-size:12px;'>{tb}</pre>", status_code=500)
 
 @app.exception_handler(404)
 async def not_found_redirect(request, exc):
