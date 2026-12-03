@@ -68,6 +68,21 @@ def init_db():
         db.commit()
     except Exception:
         db.conn.rollback()
+    for ddl in [
+        "CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY, cpc_rate REAL DEFAULT 2.5, perm_sig TEXT)",
+        "CREATE TABLE IF NOT EXISTS ad_campaigns (id TEXT PRIMARY KEY, title TEXT, body TEXT, cta TEXT, url TEXT, active INTEGER DEFAULT 1)",
+        "CREATE TABLE IF NOT EXISTS impressions (id TEXT PRIMARY KEY, pub_id TEXT, ts TEXT)",
+        "CREATE TABLE IF NOT EXISTS clicks (id TEXT PRIMARY KEY, pub_id TEXT, amount REAL, status TEXT)",
+        "CREATE TABLE IF NOT EXISTS tenders (id TEXT PRIMARY KEY, title TEXT, region TEXT, category TEXT, issuer TEXT, deadline TEXT, contact TEXT, active INTEGER DEFAULT 1)",
+        "CREATE TABLE IF NOT EXISTS deposits (id TEXT PRIMARY KEY, campaign_id TEXT, amount REAL, txn_ref TEXT, status TEXT)",
+        "CREATE TABLE IF NOT EXISTS careers (id TEXT PRIMARY KEY, name TEXT, role TEXT, contact TEXT, status TEXT)",
+        "CREATE TABLE IF NOT EXISTS editorial (id TEXT PRIMARY KEY, title TEXT, body TEXT, status TEXT)",
+        "CREATE TABLE IF NOT EXISTS wac_mail (id TEXT PRIMARY KEY, sender TEXT, recipient TEXT, subject TEXT, body TEXT, folder TEXT, ts TEXT)"
+    ]:
+        try:
+            db.execute(ddl)
+        except Exception:
+            pass
     if not db.execute("SELECT id FROM settings WHERE id=1").fetchone():
         db.execute("INSERT INTO settings (id, default_wallet, cpc_rate, qr_img) VALUES (1, '9717831225', 2.50, '');")
     db.execute("UPDATE settings SET default_wallet='9717831225' WHERE default_wallet='9703544008';")
