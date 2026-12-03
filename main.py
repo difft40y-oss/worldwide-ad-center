@@ -1135,27 +1135,43 @@ async def export_full_backup(pin: str = "", db: DBWrapper = Depends(get_db)):
 @app.post("/api/v1/restore-backup")
 async def restore_full_backup(req: dict, db: DBWrapper = Depends(get_db)):
     valid_pin = str(os.environ.get("ADMIN_PIN", "1234")).strip()
-    if req.get("pin") != valid_pin:
+    if str(req.get("pin", "")).strip() != valid_pin:
         raise HTTPException(status_code=403, detail="Invalid Admin PIN")
+    ensure_all_tables(db)
     tables = req.get("tables", {})
     restored = 0
+    col_map = {
+        "ad_campaigns": "(id, headline, body, cta, url, active)",
+        "tenders": "(tender_id, title, region, category, issuer, deadline, contact, approved)",
+        "impressions": "(id, pub_id, ts)",
+        "clicks": "(id, pub_id, payout_credited_npr, escrow_status)",
+        "settings": "(id, default_wallet, cpc_rate, qr_img, perm_sig)"
+    }
     for tb, rows in tables.items():
-        if not rows or tb not in ["ad_campaigns", "tenders", "deposits", "careers", "editorial", "wac_mail"]:
+        if not rows or tb not in ["ad_campaigns", "tenders", "impressions", "clicks", "deposits", "careers", "editorial", "wac_mail", "settings"]:
             continue
+        cols = col_map.get(tb, "")
         for r in rows:
+            vals = list(r)
+            if tb == "ad_campaigns" and len(vals) >= 6:
+                vals = [str(vals[0]), str(vals[1]), str(vals[2]), str(vals[3]), str(vals[4]), int(vals[5] or 1)]
+            elif tb == "tenders" and len(vals) >= 8:
+                vals = [str(vals[0]), str(vals[1]), str(vals[2] or ""), str(vals[3] or ""), str(vals[4] or ""), str(vals[5] or ""), str(vals[6] or ""), int(vals[7] or 1)]
+            elif tb == "clicks" and len(vals) >= 4:
+                vals = [str(vals[0]), str(vals[1]), float(vals[2] or 2.5), str(vals[3] or "locked")]
+            elif tb == "settings" and len(vals) >= 5:
+                vals = [int(vals[0] or 1), str(vals[1] or "9717831225"), float(vals[2] or 2.5), str(vals[3] or ""), str(vals[4] or "")]
             try:
-                ph = ",".join(["?"] * len(r))
-                db.execute(f"INSERT OR IGNORE INTO {tb} VALUES ({ph})", tuple(r))
+                ph = ",".join(["?"] * len(vals))
+                db.execute(f"INSERT INTO {tb} {cols} VALUES ({ph}) ON CONFLICT DO NOTHING", tuple(vals))
+                db.commit()
                 restored += 1
             except Exception:
                 try:
-                    ph = ",".join(["?"] * len(r))
-                    db.execute(f"INSERT INTO {tb} VALUES ({ph}) ON CONFLICT DO NOTHING", tuple(r))
-                    restored += 1
+                    db.rollback()
                 except Exception:
                     pass
-    db.commit()
-    return {"message": f"Restored {restored} records safely into database!"}
+    return {"message": f"Restored {restored} records permanently into Neon PostgreSQL!"}
 
 @app.post("/api/v1/admin-action")
 async def admin_action(req: AdminActionReq, db: DBWrapper = Depends(get_db)):
