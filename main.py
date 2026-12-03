@@ -1394,13 +1394,31 @@ async def project_roadmap(db: DBWrapper = Depends(get_db)):
 @app.get("/admin-desk", response_class=HTMLResponse)
 async def admin_command_center(db: DBWrapper = Depends(get_db)):
     ensure_all_tables(db)
-    db.execute("CREATE TABLE IF NOT EXISTS careers (app_id TEXT PRIMARY KEY, role TEXT, name TEXT, region TEXT, contact TEXT, pitch TEXT, ts INTEGER);")
-    ads = db.execute("SELECT id, headline, active FROM ad_campaigns ORDER BY id DESC").fetchall()
-    tnds = db.execute("SELECT tender_id, title, approved FROM tenders ORDER BY tender_id DESC").fetchall()
-    apps = db.execute("SELECT app_id, role, name, contact FROM careers ORDER BY ts DESC").fetchall()
+    try:
+        ads = db.execute("SELECT id, headline, active FROM ad_campaigns ORDER BY id DESC").fetchall()
+    except Exception:
+        try: db.rollback()
+        except Exception: pass
+        ads = []
+    try:
+        tnds = db.execute("SELECT tender_id, title, approved FROM tenders ORDER BY tender_id DESC").fetchall()
+    except Exception:
+        try: db.rollback()
+        except Exception: pass
+        tnds = []
+    try:
+        apps = db.execute("SELECT app_id, role, name, contact FROM careers ORDER BY ts DESC").fetchall()
+    except Exception:
+        try: db.rollback()
+        except Exception: pass
+        apps = []
     try:
         deps = db.execute("SELECT * FROM deposits LIMIT 10").fetchall()
     except Exception:
+        try:
+            db.rollback()
+        except Exception:
+            pass
         deps = []
     dep_rows = "".join([f'<div style="background:#0f172a;padding:10px;border-radius:8px;margin-bottom:8px;border-left:4px solid #22c55e;"><div style="font-size:12px;color:#fff;font-weight:bold;">{d[0] if len(d)>0 else ""} &bull; {d[1] if len(d)>1 else ""} &bull; {d[2] if len(d)>2 else ""}</div><div style="font-size:11px;color:#38bdf8;">Ref: {d[3] if len(d)>3 else "Recorded"} (Verified)</div></div>' for d in deps]) or '<p style="font-size:12px;color:#94a3b8;">No deposit receipts submitted yet.</p>' 
     ad_rows = "".join([f'<div style="background:#0f172a;padding:10px;border-radius:8px;margin-bottom:8px;border-left:4px solid {"#22c55e" if a.__getitem__(2)==1 else "#f59e0b"};"><div style="font-size:12px;color:#fff;font-weight:bold;">#AD-{a.__getitem__(0)} • {a.__getitem__(1)}</div><div style="margin-top:6px;display:flex;gap:6px;"><button onclick="act(\'ad\',\'{a.__getitem__(0)}\',\'approve\')" style="background:#22c55e;color:#0f172a;border:none;padding:6px 10px;border-radius:6px;font-size:11px;font-weight:bold;">Approve / Live</button><button onclick="act(\'ad\',\'{a.__getitem__(0)}\',\'pause\')" style="background:#f59e0b;color:#0f172a;border:none;padding:6px 10px;border-radius:6px;font-size:11px;font-weight:bold;">Pause</button><button onclick="act(\'ad\',\'{a.__getitem__(0)}\',\'delete\')" style="background:#ef4444;color:#fff;border:none;padding:6px 10px;border-radius:6px;font-size:11px;font-weight:bold;">Delete</button></div></div>' for a in ads])
