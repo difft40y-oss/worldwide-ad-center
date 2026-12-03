@@ -18,24 +18,28 @@ if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
 
 class DBWrapper:
-    def __init__(self):
-        self.err = ""
-        if DATABASE_URL:
-            try:
-                import psycopg2
-                self.conn = psycopg2.connect(DATABASE_URL)
-                self.is_pg = True
-                return
-            except Exception as e:
-                self.err = str(e)
-        self.conn = sqlite3.connect(DB_PATH, check_same_thread=False)
-        self.is_pg = False
+    def __init__(self, conn, is_pg=False):
+        self.conn = conn
+        self.is_pg = is_pg
     def execute(self, q, params=()):
         if self.is_pg:
-            q = q.replace("?", "%s")
+            q = q.replace("?", "%s").replace("INSERT OR IGNORE", "INSERT")
         cur = self.conn.cursor()
-        cur.execute(q, params)
-        return cur
+        try:
+            cur.execute(q, params)
+            return cur
+        except Exception as ex:
+            if self.is_pg:
+                try:
+                    self.conn.rollback()
+                except Exception:
+                    pass
+            raise ex
+    def rollback(self):
+        try:
+            self.conn.rollback()
+        except Exception:
+            pass
     def commit(self):
         self.conn.commit()
     def close(self):
