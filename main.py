@@ -65,6 +65,8 @@ def get_live_proof(db):
     return '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0;"><div style="background:#0f172a;padding:10px;border-radius:8px;text-align:center;"><b style="font-size:18px;color:#38bdf8;">' + str(imp) + '</b><div style="font-size:10px;color:#94a3b8;">VERIFIED IMPRESSIONS</div></div><div style="background:#0f172a;padding:10px;border-radius:8px;text-align:center;"><b style="font-size:18px;color:#22c55e;">' + str(clk) + '</b><div style="font-size:10px;color:#94a3b8;">HUMAN CLICKS (GUARDED)</div></div><div style="background:#0f172a;padding:10px;border-radius:8px;text-align:center;"><b style="font-size:18px;color:#f59e0b;">' + str(cmp) + '</b><div style="font-size:10px;color:#94a3b8;">ACTIVE AD CAMPAIGNS</div></div><div style="background:#0f172a;padding:10px;border-radius:8px;text-align:center;"><b style="font-size:18px;color:#c084fc;">' + str(tnd) + '</b><div style="font-size:10px;color:#94a3b8;">LIVE GLOBAL TENDERS &amp; RFPS</div></div></div>'
 
 def ensure_all_tables(db):
+    try: db.rollback()
+    except Exception: pass
     ddls = [
         "CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY, default_wallet TEXT DEFAULT '9717831225', cpc_rate REAL DEFAULT 2.5, qr_img TEXT DEFAULT '', perm_sig TEXT DEFAULT '')",
         "ALTER TABLE settings ADD COLUMN IF NOT EXISTS default_wallet TEXT DEFAULT '9717831225'",
@@ -160,7 +162,7 @@ def init_db():
         db.execute("INSERT INTO settings (id, default_wallet, cpc_rate, qr_img) VALUES (1, '9717831225', 2.50, '');")
     db.execute("UPDATE settings SET default_wallet='9717831225' WHERE default_wallet='9703544008';")
     db.execute("CREATE TABLE IF NOT EXISTS tenders (tender_id TEXT PRIMARY KEY, title TEXT, issuer TEXT, category TEXT, deadline TEXT, contact_url TEXT, approved INTEGER);")
-    if not db.execute("SELECT id FROM ad_campaigns WHERE id=1").fetchone():
+    if not db.execute("SELECT id FROM ad_campaigns WHERE CAST(id AS TEXT)='1'").fetchone():
         db.execute("INSERT INTO ad_campaigns (id, headline, subtext, btn_text, target_url, active) VALUES (1, 'Worldwide Ad Center Network', 'Monetize your global website & app traffic with PayPal, Wise, SWIFT & eSewa payouts.', 'Join Now', 'https://worldwide-ad-center-1.onrender.com', 1);")
     db.commit()
     db.close()
