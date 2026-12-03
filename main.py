@@ -442,7 +442,7 @@ function copyBidCnt(){{
 
 @app.get("/campaigns", response_class=HTMLResponse)
 async def campaigns_page(db: DBWrapper = Depends(get_db)):
-    rows = db.execute("SELECT id, headline, subtext, btn_text, target_url FROM ad_campaigns ORDER BY id DESC").fetchall()
+    rows = db.execute("SELECT id, headline, body, cta, url FROM ad_campaigns ORDER BY id DESC").fetchall()
     items = ""
     for r in rows:
         cid, hl, sub, btn, url = r
@@ -2152,7 +2152,7 @@ async def universal_directory(q: str = "", db: DBWrapper = Depends(get_db)):
             db.execute("INSERT INTO tenders (id, tender_id, title, issuer, category, province, deadline, contact_url, approved) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1) ON CONFLICT DO NOTHING", (sd[0], sd[0], sd[1], sd[2], sd[3], sd[4], sd[5], sd[6]))
     db.commit()
     like_q = f"%{q}%"
-    ads = db.execute("SELECT id, headline, subtext, btn_text, target_url FROM ad_campaigns WHERE active=1 AND (headline LIKE ? OR subtext LIKE ?) ORDER BY id DESC", (like_q, like_q)).fetchall()
+    ads = db.execute("SELECT id, headline, body, cta, url FROM ad_campaigns WHERE active=1 AND (headline LIKE ? OR subtext LIKE ?) ORDER BY id DESC", (like_q, like_q)).fetchall()
     tnds = db.execute("SELECT tender_id, title, issuer, province, deadline, contact_url FROM tenders WHERE approved=1 AND (title LIKE ? OR issuer LIKE ? OR province LIKE ?) ORDER BY tender_id DESC", (like_q, like_q, like_q)).fetchall()
 
     ad_html = ""
@@ -2253,7 +2253,7 @@ function copyBidCnt(){{
 
 @app.get("/gallery", response_class=HTMLResponse)
 async def gallery_page(db: DBWrapper = Depends(get_db)):
-    camps = db.execute("SELECT id, headline, subtext, btn_text, target_url FROM ad_campaigns WHERE active=1 ORDER BY id DESC").fetchall()
+    camps = db.execute("SELECT id, headline, body, cta, url FROM ad_campaigns WHERE active=1 ORDER BY id DESC").fetchall()
     drafts = db.execute("SELECT headline, subtext, btn_text, img_data FROM saved_banners WHERE img_data != '' ORDER BY expires_at DESC LIMIT 8").fetchall()
     cards = ""
     for c in camps:
