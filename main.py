@@ -826,7 +826,10 @@ function copyBidCnt(){{
 async def feedback_page():
     return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta property="og:title" content="Worldwide Ad Center | Global & Nepal Ad Network"><meta property="og:description" content="Direct CPC advertising, 35 global sectors, all-Nepal construction tenders, and instant eSewa payouts."><meta property="og:type" content="website"><meta property="og:url" content="https://worldwide-ad-center-1.onrender.com"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:16px}}.box{{background:#1e293b;padding:18px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2{{color:#fff;margin-top:0}}input,select,textarea{{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box;font-size:14px}}.btn{{width:100%;padding:13px;background:#f59e0b;color:#0f172a;border:none;border-radius:8px;font-weight:bold;margin-top:8px;cursor:pointer;font-size:14px}}</style></head>
     <body>{render_nav("Complaints, Suggestions & Preferences", "Home / User Feedback")}
-    <div class="box"><h2>Complaints, Suggestions &amp; Email Preference</h2>
+    <div style="background:#0f172a;border:1px solid #f59e0b;border-left:4px solid #f59e0b;border-radius:10px;padding:12px;margin-bottom:14px;">
+      <div style="font-size:11px;font-weight:bold;color:#f59e0b;">&#128204; Key Compliance &amp; Tax Record Note</div>
+      <p style="font-size:12px;color:#e2e8f0;margin:4px 0 0 0;">Archive monthly statements from <b>PayPal, Wise, Western Union, or SWIFT Bank Wires</b> alongside exported PDFs in a dedicated monthly folder (e.g., <code>WAC_Tax_Records_2026_12</code>). Every generated document includes a <b>Digital Signature Audit Trail</b> (Signatory, IRD PAN 123413983, UTC Timestamp &amp; Verification Hash).</p>
+    </div><div class="box"><h2>Complaints, Suggestions &amp; Email Preference</h2>
     <select id="fk"><option>Suggestion / Feature Request</option><option>Complaint / Honest Issue Report</option><option>Email Preference Update</option></select>
     <input id="fs" placeholder="Your Name"><input id="fe" placeholder="Email or Telegram/WhatsApp"><textarea id="fm" rows="3" placeholder="Write honest, clear message..."></textarea>
     <button class="btn" onclick="sFb()">SEND FEEDBACK</button><p id="fr" style="color:#22c55e;font-size:13px;"></p></div>{FOOTER}
@@ -2026,7 +2029,10 @@ async def payout_hub():
     avail_npr = 2.5
     return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#1e293b;padding:18px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2,h3{{color:#fff;margin-top:0}}input,select{{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#fff;box-sizing:border-box;font-size:13px}}.btn{{width:100%;padding:13px;background:#22c55e;color:#0f172a;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:13px}}</style></head>
     <body>{render_nav("Global Payout Hub", "Home / Payout Hub")}
-    <div class="box" style="border:1px solid #22c55e;">
+    <div style="background:#0f172a;border:1px solid #38bdf8;border-left:4px solid #38bdf8;border-radius:10px;padding:12px;margin-bottom:14px;">
+      <div style="font-size:11px;font-weight:bold;color:#38bdf8;">&#128204; Key Settlement &amp; Verification Note</div>
+      <p style="font-size:12px;color:#e2e8f0;margin:4px 0 0 0;"><b>PayPal, Wise, and eSewa</b> requests are processed after click-guard verification. <b>Western Union (MTCN) &amp; SWIFT Bank Wires</b> undergo manual admin receipt verification before settlement release.</p>
+    </div><div class="box" style="border:1px solid #22c55e;">
       <span style="background:#22c55e;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">WORLDWIDE PUBLISHER &amp; CREATOR SETTLEMENTS</span>
       <h2 style="margin-top:8px;">Global &amp; Instant Wallet Withdrawals</h2>
       <div style="background:#0f172a;padding:12px;border-radius:8px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
