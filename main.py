@@ -120,7 +120,7 @@ def init_db():
     db.execute("CREATE TABLE IF NOT EXISTS careers (app_id TEXT PRIMARY KEY, role TEXT, name TEXT, region TEXT, contact TEXT, pitch TEXT, ts INTEGER);")
     db.execute("DELETE FROM editorial WHERE ed_id='ED-101'")
     if db.execute("SELECT COUNT(*) FROM editorial").fetchone().__getitem__(0) == 0:
-        db.execute("INSERT INTO editorial VALUES (?, ?, ?, ?, ?, ?)", ("ED-102", "Advertising Strategies", "Multi-Language & Cross-Border Outreach Playbook for Institutions & Brands", "Combining localized landing pages, verified trust badges, and multi-currency billing (NPR, USD, INR, EUR) to convert international audiences.", "WAC Strategy Desk", 1732203600))
+        db.execute("INSERT INTO editorial (id, ed_id, title, body, status) VALUES ('ED-102', ?, ?, ?, 'published') ON CONFLICT DO NOTHING", ("ED-102", "Multi-Language & Cross-Border Outreach Playbook for Institutions & Brands", "Combining localized landing pages, verified trust badges, and multi-currency billing (NPR, USD, INR, EUR) to convert international audiences."))
     db.execute("CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY, default_wallet TEXT, cpc_rate REAL, qr_img TEXT);")
     try:
         db.execute("ALTER TABLE settings ADD COLUMN qr_img TEXT;")
@@ -955,7 +955,7 @@ async def editorial_hub(db: DBWrapper = Depends(get_db)):
     db.execute("CREATE TABLE IF NOT EXISTS editorial (ed_id TEXT PRIMARY KEY, category TEXT, title TEXT, summary TEXT, author TEXT, ts INTEGER);")
     db.execute("DELETE FROM editorial WHERE ed_id='ED-101'")
     if db.execute("SELECT COUNT(*) FROM editorial").fetchone().__getitem__(0) == 0:
-        db.execute("INSERT INTO editorial VALUES (?, ?, ?, ?, ?, ?)", ("ED-102", "Advertising Strategies", "Multi-Language & Cross-Border Outreach Playbook for Institutions & Brands", "Combining localized landing pages, verified trust badges, and multi-currency billing (NPR, USD, INR, EUR) to convert international audiences.", "WAC Strategy Desk", 1732203600))
+        db.execute("INSERT INTO editorial (id, ed_id, title, body, status) VALUES ('ED-102', ?, ?, ?, 'published') ON CONFLICT DO NOTHING", ("ED-102", "Multi-Language & Cross-Border Outreach Playbook for Institutions & Brands", "Combining localized landing pages, verified trust badges, and multi-currency billing (NPR, USD, INR, EUR) to convert international audiences."))
         db.commit()
     rows = db.execute("SELECT ed_id, category, title, summary, author FROM editorial ORDER BY ts DESC").fetchall()
     items = ""
@@ -1123,7 +1123,7 @@ async def publish_editorial(req: EditorialReq, db: DBWrapper = Depends(get_db)):
     if req.pin != valid_pin:
         raise HTTPException(status_code=403, detail="Invalid Admin PIN")
     eid = f"ED-{int(time.time()) % 100000}"
-    db.execute("INSERT INTO editorial VALUES (?, ?, ?, ?, ?, ?)", (eid, req.category, req.title, req.summary, req.author, int(time.time())))
+    db.execute("INSERT INTO editorial (id, ed_id, title, body, status) VALUES ('ED-102', ?, ?, ?, 'published') ON CONFLICT DO NOTHING", (eid, req.category, req.title, req.summary, req.author, int(time.time())))
     db.commit()
     send_telegram_alert(f"✍️ NEW EDITORIAL PUBLISHED ({eid})!\n• Category: {req.category}\n• Title: {req.title}")
     return {"message": f"Published {eid} live on /editorial!"}
@@ -2152,7 +2152,7 @@ async def universal_directory(q: str = "", db: DBWrapper = Depends(get_db)):
             db.execute("INSERT INTO tenders (id, tender_id, title, issuer, category, province, deadline, contact_url, approved) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1) ON CONFLICT DO NOTHING", (sd[0], sd[0], sd[1], sd[2], sd[3], sd[4], sd[5], sd[6]))
     db.commit()
     like_q = f"%{q}%"
-    ads = db.execute("SELECT id, headline, body, cta, url FROM ad_campaigns WHERE active=1 AND (headline LIKE ? OR subtext LIKE ?) ORDER BY id DESC", (like_q, like_q)).fetchall()
+    ads = db.execute("SELECT id, headline, body, cta, url FROM ad_campaigns WHERE active=1 AND (headline LIKE ? OR body LIKE ?) ORDER BY id DESC", (like_q, like_q)).fetchall()
     tnds = db.execute("SELECT tender_id, title, issuer, province, deadline, contact_url FROM tenders WHERE approved=1 AND (title LIKE ? OR issuer LIKE ? OR province LIKE ?) ORDER BY tender_id DESC", (like_q, like_q, like_q)).fetchall()
 
     ad_html = ""
