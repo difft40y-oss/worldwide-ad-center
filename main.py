@@ -2790,7 +2790,7 @@ function copyBidCnt(){{
 async def global_err_handler(request, exc):
     import traceback
     tb = traceback.format_exc()
-    return HTMLResponse(f"<pre style='background:#0f172a;color:#fca5a5;padding:16px;white-space:pre-wrap;font-size:12px;'>{tb}</pre>", status_code=500)
+    return HTMLResponse("<div style='font-family:sans-serif;background:#0f172a;color:#e2e8f0;padding:24px;text-align:center;'><h2>Temporary Service Notice</h2><p>Please refresh or return to the Main Control Hub.</p><a href='/' style='color:#38bdf8;font-weight:bold;'>Return to Main Hub (Back / Exit)</a></div>", status_code=500)
 
 @app.exception_handler(404)
 async def not_found_redirect(request, exc):
