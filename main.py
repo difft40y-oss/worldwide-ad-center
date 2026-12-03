@@ -54,17 +54,19 @@ def ensure_all_tables(db):
         "ALTER TABLE settings ADD COLUMN IF NOT EXISTS default_wallet TEXT DEFAULT '9717831225'",
         "ALTER TABLE settings ADD COLUMN IF NOT EXISTS qr_img TEXT DEFAULT ''",
         "ALTER TABLE settings ADD COLUMN IF NOT EXISTS perm_sig TEXT DEFAULT ''",
-        "CREATE TABLE IF NOT EXISTS ad_campaigns (id TEXT PRIMARY KEY, title TEXT, body TEXT, cta TEXT, url TEXT, active INTEGER DEFAULT 1)",
+        "CREATE TABLE IF NOT EXISTS ad_campaigns (id TEXT PRIMARY KEY, headline TEXT, title TEXT, body TEXT, cta TEXT, url TEXT, active INTEGER DEFAULT 1)",
+        "ALTER TABLE ad_campaigns ADD COLUMN IF NOT EXISTS headline TEXT",
         "CREATE TABLE IF NOT EXISTS impressions (id TEXT PRIMARY KEY, pub_id TEXT, ts TEXT)",
         "CREATE TABLE IF NOT EXISTS clicks (id TEXT PRIMARY KEY, pub_id TEXT, payout_credited_npr REAL DEFAULT 2.5, escrow_status TEXT DEFAULT 'locked')",
         "ALTER TABLE clicks ADD COLUMN IF NOT EXISTS payout_credited_npr REAL DEFAULT 2.5",
         "ALTER TABLE clicks ADD COLUMN IF NOT EXISTS escrow_status TEXT DEFAULT 'locked'",
-        "CREATE TABLE IF NOT EXISTS tenders (id TEXT PRIMARY KEY, title TEXT, region TEXT, category TEXT, issuer TEXT, deadline TEXT, contact TEXT, active INTEGER DEFAULT 1)",
-        "ALTER TABLE ad_campaigns ADD COLUMN IF NOT EXISTS headline TEXT",
+        "CREATE TABLE IF NOT EXISTS tenders (tender_id TEXT PRIMARY KEY, id TEXT, title TEXT, region TEXT, category TEXT, issuer TEXT, deadline TEXT, contact TEXT, approved INTEGER DEFAULT 1, active INTEGER DEFAULT 1)",
         "ALTER TABLE tenders ADD COLUMN IF NOT EXISTS tender_id TEXT",
         "ALTER TABLE tenders ADD COLUMN IF NOT EXISTS approved INTEGER DEFAULT 1",
         "CREATE TABLE IF NOT EXISTS deposits (id TEXT PRIMARY KEY, campaign_id TEXT, amount REAL, txn_ref TEXT, status TEXT)",
-        "CREATE TABLE IF NOT EXISTS careers (id TEXT PRIMARY KEY, name TEXT, role TEXT, contact TEXT, status TEXT)",
+        "CREATE TABLE IF NOT EXISTS careers (app_id TEXT PRIMARY KEY, role TEXT, name TEXT, region TEXT, contact TEXT, pitch TEXT, ts INTEGER)",
+        "ALTER TABLE careers ADD COLUMN IF NOT EXISTS app_id TEXT",
+        "ALTER TABLE careers ADD COLUMN IF NOT EXISTS ts INTEGER DEFAULT 0",
         "CREATE TABLE IF NOT EXISTS editorial (id TEXT PRIMARY KEY, title TEXT, body TEXT, status TEXT)",
         "CREATE TABLE IF NOT EXISTS wac_mail (id TEXT PRIMARY KEY, sender TEXT, recipient TEXT, subject TEXT, body TEXT, folder TEXT, ts TEXT)"
     ]
@@ -1275,6 +1277,7 @@ async def project_roadmap(db: DBWrapper = Depends(get_db)):
 
 @app.get("/admin-desk", response_class=HTMLResponse)
 async def admin_command_center(db: DBWrapper = Depends(get_db)):
+    ensure_all_tables(db)
     db.execute("CREATE TABLE IF NOT EXISTS careers (app_id TEXT PRIMARY KEY, role TEXT, name TEXT, region TEXT, contact TEXT, pitch TEXT, ts INTEGER);")
     ads = db.execute("SELECT id, headline, active FROM ad_campaigns ORDER BY id DESC").fetchall()
     tnds = db.execute("SELECT tender_id, title, approved FROM tenders ORDER BY tender_id DESC").fetchall()
