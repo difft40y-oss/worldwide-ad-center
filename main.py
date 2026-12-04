@@ -70,6 +70,33 @@ def get_live_proof(db):
         except Exception: pass
     return '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0;"><div style="background:#0f172a;padding:10px;border-radius:8px;text-align:center;"><b style="font-size:18px;color:#38bdf8;">' + str(imp) + '</b><div style="font-size:10px;color:#94a3b8;">VERIFIED IMPRESSIONS</div></div><div style="background:#0f172a;padding:10px;border-radius:8px;text-align:center;"><b style="font-size:18px;color:#22c55e;">' + str(clk) + '</b><div style="font-size:10px;color:#94a3b8;">HUMAN CLICKS (GUARDED)</div></div><div style="background:#0f172a;padding:10px;border-radius:8px;text-align:center;"><b style="font-size:18px;color:#f59e0b;">' + str(cmp) + '</b><div style="font-size:10px;color:#94a3b8;">ACTIVE AD CAMPAIGNS</div></div><div style="background:#0f172a;padding:10px;border-radius:8px;text-align:center;"><b style="font-size:18px;color:#c084fc;">' + str(tnd) + '</b><div style="font-size:10px;color:#94a3b8;">LIVE GLOBAL TENDERS &amp; RFPS</div></div></div>'
 
+def send_email_notice(db, recipient: str, subject: str, body: str):
+    import uuid, datetime, smtplib
+    from email.message import EmailMessage
+    mid = "EML-" + uuid.uuid4().hex[:6].upper()
+    ts = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+    try:
+        db.execute("INSERT INTO wac_mail (id, sender, recipient, subject, body, folder, ts) VALUES (?, ?, ?, ?, ?, ?, ?)", (mid, "noreply@worldwideadcenter.com", recipient or "difft40y@gmail.com", subject, body, "sent", ts))
+        db.commit()
+    except Exception:
+        try: db.rollback()
+        except Exception: pass
+    smtp_host = os.environ.get("SMTP_HOST", "").strip()
+    smtp_user = os.environ.get("SMTP_USER", "").strip()
+    smtp_pass = os.environ.get("SMTP_PASS", "").strip()
+    if smtp_host and smtp_user and smtp_pass and recipient and "@" in recipient:
+        try:
+            msg = EmailMessage()
+            msg["Subject"] = subject
+            msg["From"] = smtp_user
+            msg["To"] = recipient
+            msg.set_content(body)
+            with smtplib.SMTP_SSL(smtp_host, 465, timeout=8) as srv:
+                srv.login(smtp_user, smtp_pass)
+                srv.send_message(msg)
+        except Exception:
+            pass
+
 def sync_original_global_records(db):
     try:
         db.execute("UPDATE ad_campaigns SET headline='Publish Global Tenders & RFPs Worldwide', body='Reach verified contractors, suppliers & institutions across all global regions.' WHERE CAST(id AS TEXT) LIKE '%99736%' OR LOWER(headline) LIKE '%nepal%'")
@@ -2973,7 +3000,7 @@ async def submit_public_tender(req: dict, db: DBWrapper = Depends(get_db)):
     db.execute("INSERT INTO tenders (id, tender_id, title, region, category, issuer, province, deadline, contact, contact_url, approved, active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1)", (tid, tid, title, reg, cat, iss, reg, dead, cont, cont))
     db.commit()
     try:
-        send_tg(f"🏗️ NEW GLOBAL TENDER SUBMITTED: {tid} | {title} ({reg}) | Issuer: {iss} | Contact: {cont}")
+        send_email_notice(db, cont, f"Tender {tid} Published — Worldwide Ad Center", f"Your tender {title} ({tid}) is now live on Worldwide Ad Center."); send_tg(f"🏗️ NEW GLOBAL TENDER SUBMITTED: {tid} | {title} ({reg}) | Issuer: {iss} | Contact: {cont}")
     except Exception:
         pass
     return {"message": f"Tender {tid} published live to Global & Nepal Procurement Directory!"}
