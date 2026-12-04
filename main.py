@@ -2939,6 +2939,28 @@ async def submit_public_tender(req: dict, db: DBWrapper = Depends(get_db)):
         pass
     return {"message": f"Tender {tid} published live to Global & Nepal Procurement Directory!"}
 
+@app.get("/api/v1/export-ledger.csv")
+async def export_ledger_csv(pin: str = "", db: DBWrapper = Depends(get_db)):
+    valid_pin = str(os.environ.get("ADMIN_PIN", "1234")).strip()
+    if str(pin).strip() != valid_pin:
+        raise HTTPException(status_code=403, detail="Invalid or missing Admin PIN")
+    ensure_all_tables(db)
+    import io, csv
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["Record_Type", "ID", "Title_or_Campaign", "Amount_or_Metric", "Status_or_Ref"])
+    for r in db.execute("SELECT id, headline, active FROM ad_campaigns").fetchall():
+        w.writerow(["AD_CAMPAIGN", r[0], r[1], "2.50 NPR/click", "Active" if r[2] == 1 else "Paused"])
+    for r in db.execute("SELECT tender_id, title, region, approved FROM tenders").fetchall():
+        w.writerow(["GLOBAL_TENDER", r[0], r[1], r[2], "Published" if r[3] == 1 else "Pending"])
+    try:
+        for r in db.execute("SELECT * FROM deposits").fetchall():
+            w.writerow(["DEPOSIT_RECEIPT", r[0] if len(r)>0 else "", r[1] if len(r)>1 else "", r[2] if len(r)>2 else "", r[3] if len(r)>3 else "Recorded"])
+    except Exception:
+        try: db.rollback()
+        except Exception: pass
+    return Response(content=buf.getvalue(), media_type="text/csv", headers={"Content-Disposition": "attachment; filename=wac_accounting_ledger.csv"})
+
 @app.exception_handler(Exception)
 async def global_err_handler(request, exc):
     import traceback
