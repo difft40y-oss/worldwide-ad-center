@@ -876,7 +876,46 @@ async def documents_hub(db: DBWrapper = Depends(get_db)):
         <div style="background:#f1f5f9;padding:10px;border-radius:8px;font-size:13px;">Base: <b id="pB">1000.00 NPR</b> | Tax: <b id="pX">0.00 NPR</b><br>Total Verified: <b id="pTot" style="font-size:15px;">1000.00 NPR</b></div>
         <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:flex-end;"><small style="color:#15803d;font-weight:bold;">&#9989; CLEARANCE VERIFIED</small><div style="border-top:1px dashed #000;padding-top:3px;text-align:right;"><b style="font-family:cursive;color:#003893;">WAC Authorized Desk &bull; IRD Nepal PAN: 123413983</b><br><small id="pS" id="sigSlot"><span style="font-family:cursive;font-size:16px;color:#0f172a;">Hari Prasad Parajuli</span><br><span style="font-size:10px;color:#475569;">Digitally Signed &bull; PAN: 123413983</span></small></div></div>
     </div>
-    <div class="box no-print" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button class="btn" style="background:#38bdf8;margin:0;" onclick="window.print()">PRINT / SAVE PDF</button><button class="btn" style="background:#f59e0b;margin:0;" onclick="dlH()">SAVE AS HTML</button></div><div class="no-print">{FOOTER}</div>
+    <div class="box no-print" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button class="btn" style="background:#38bdf8;margin:0;" onclick="window.print()">PRINT / SAVE PDF</button><button class="btn" style="background:#f59e0b;margin:0;" onclick="dlH()">SAVE AS HTML</button></div><div class="no-print"><div class="box" style="border:1px solid #38bdf8;">
+      <span style="background:#38bdf8;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">DOCUMENT WORKSPACE (PHASE 2)</span>
+      <h3 style="margin-top:8px;">Interactive Document Editor, Save As &amp; Print</h3>
+      <p style="font-size:12px;color:#cbd5e1;">Edit invoice/contract details, copy formatted text, save custom drafts, or print directly:</p>
+      <input id="docTitle" value="Official Service Invoice &amp; Tax Receipt — WAC" placeholder="Document Title" style="width:100%;padding:10px;margin:5px 0;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#fff;box-sizing:border-box;">
+      <textarea id="docBody" rows="5" style="width:100%;padding:10px;margin:5px 0;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box;font-family:monospace;font-size:12px;">Issuer: Worldwide Ad Center (Hari Prasad Parajuli)
+IRD PAN: 123413983 | Location: Gandaki Province, Nepal
+Client / Campaign: #AD-1 Verified Global Placement
+Gross Amount: 1,000.00 NPR | VAT/Tax (13%): 130.00 NPR | Total: 1,130.00 NPR
+Audit Trail: Digitally Signed &amp; Cloud Verified</textarea>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px;">
+        <button type="button" onclick="copyDoc()" style="background:#38bdf8;color:#0f172a;border:none;padding:10px 6px;border-radius:8px;font-weight:bold;font-size:11px;cursor:pointer;">📋 Copy Text</button>
+        <button type="button" onclick="saveAsDoc()" style="background:#22c55e;color:#0f172a;border:none;padding:10px 6px;border-radius:8px;font-weight:bold;font-size:11px;cursor:pointer;">💾 Save As (.TXT)</button>
+        <button type="button" onclick="printDoc()" style="background:#f59e0b;color:#0f172a;border:none;padding:10px 6px;border-radius:8px;font-weight:bold;font-size:11px;cursor:pointer;">🖨️ Print / PDF</button>
+      </div>
+      <p id="docMsg" style="color:#22c55e;font-size:12px;margin-top:6px;"></p>
+      <script>
+      function copyDoc(){{
+        const txt=document.getElementById('docTitle').value+'\n\n'+document.getElementById('docBody').value;
+        navigator.clipboard.writeText(txt);
+        document.getElementById('docMsg').innerText='Copied formatted document to clipboard!';
+      }}
+      function saveAsDoc(){{
+        const fn=(document.getElementById('docTitle').value||'wac_document').replace(/[^a-z0-9]/gi,'_').toLowerCase()+'.txt';
+        const txt=document.getElementById('docTitle').value+'\n====================================\n'+document.getElementById('docBody').value;
+        const a=document.createElement('a');
+        a.href=URL.createObjectURL(new Blob([txt],{{type:'text/plain'}}));
+        a.download=fn;
+        a.click();
+        document.getElementById('docMsg').innerText='Saved file as '+fn;
+      }}
+      function printDoc(){{
+        const w=window.open('','_blank');
+        w.document.write('<pre style="font-family:sans-serif;padding:24px;line-height:1.6;"><h2>'+document.getElementById('docTitle').value+'</h2>'+document.getElementById('docBody').value+'</pre>');
+        w.document.close();
+        w.print();
+      }}
+      </script>
+    </div>
+    {FOOTER}</div>
     <script>document.getElementById('pD').innerText=new Date().toLocaleString('en-US',{{timeZone:'Asia/Kathmandu'}})+' NPT';function mkDoc(){{const b=parseFloat(document.getElementById('cam').value)||0,t=parseFloat(document.getElementById('ctx').value)||0,tx=b*(t/100),rf=document.getElementById('crf').value||'WAC-2026';document.getElementById('pT').innerText=document.getElementById('dtp').value;document.getElementById('pC').innerText=document.getElementById('cnm').value||'Partner';document.getElementById('pP').innerText=document.getElementById('cpn').value||'N/A';document.getElementById('pR').innerText=rf;document.getElementById('pB').innerText=b.toFixed(2)+' NPR';document.getElementById('pX').innerText=tx.toFixed(2)+' NPR';document.getElementById('pTot').innerText=(b+tx).toFixed(2)+' NPR';if(!localStorage.getItem('wac_sig_img'))document.getElementById('pS').innerText='SIG-'+btoa(rf).slice(0,8).toUpperCase();else renderSigImg(localStorage.getItem('wac_sig_img'));}}function dlH(){{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.getElementById('paper').outerHTML],{{type:'text/html'}}));a.download='WAC_Receipt.html';a.click();}}</script><div id="bidModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.85);z-index:9999;align-items:center;justify-content:center;padding:16px;">
   <div style="background:#1e293b;border:1px solid #38bdf8;border-radius:14px;padding:18px;max-width:400px;width:100%;box-shadow:0 12px 30px rgba(0,0,0,0.7);">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
