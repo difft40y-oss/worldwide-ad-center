@@ -3000,6 +3000,60 @@ async def export_ledger_csv(pin: str = "", db: DBWrapper = Depends(get_db)):
         except Exception: pass
     return Response(content=buf.getvalue(), media_type="text/csv", headers={"Content-Disposition": "attachment; filename=wac_accounting_ledger.csv"})
 
+@app.post("/api/v1/ai-ask")
+async def ai_smart_assistant(req: dict, db: DBWrapper = Depends(get_db)):
+    ensure_all_tables(db)
+    q = str(req.get("q", "")).strip()
+    if not q:
+        return {"answer": "Ask me anything about ad campaigns, global tenders, CPC pricing, payment gateways, or tax invoices!"}
+    ql = q.lower()
+    ads = db.execute("SELECT id, headline, body FROM ad_campaigns WHERE active=1").fetchall()
+    tnds = db.execute("SELECT tender_id, title, region, contact FROM tenders WHERE approved=1").fetchall()
+    matches = []
+    for a in ads:
+        if any(w in (str(a[1]) + " " + str(a[2])).lower() for w in ql.split() if len(w) > 2):
+            matches.append(f"• Campaign #AD-{a[0]}: {a[1]} — {a[2]}")
+    for t in tnds:
+        if any(w in (str(t[1]) + " " + str(t[2])).lower() for w in ql.split() if len(w) > 2):
+            matches.append(f"• Tender {t[0]} ({t[2]}): {t[1]} — Contact: {t[3]}")
+    if matches:
+        return {"answer": "Live Database Matches Found:\n" + "\n".join(matches[:6])}
+    if any(k in ql for k in ["price", "cost", "cpc", "rate", "budget", "pay"]):
+        return {"answer": "Pricing & Settlement: Verified human clicks cost 2.50 NPR (~$0.019 USD) with unlimited free impressions and a 60-second anti-spam guard. Fund or withdraw via PayPal, Wise, Western Union, SWIFT, or eSewa (9717831225)."}
+    if any(k in ql for k in ["tax", "invoice", "pan", "vat", "receipt"]):
+        return {"answer": "Tax & Invoicing: Generate digitally signed IRD PAN 123413983 tax invoices, calculate VAT/TDS, and export TXT/PDF/HTML records anytime at /documents."}
+    if any(k in ql for k in ["tender", "bid", "rfp", "procurement", "un", "world bank"]):
+        return {"answer": f"Global Procurement Hub: We currently index {len(tnds)} verified international procurement portals (UNGM, World Bank, ADB, EU TED, AfDB, IDB, SAM.gov, UK Find a Tender, IsDB, UNDP). Browse or submit notices at /tenders."}
+    return {"answer": f"Worldwide Ad Center Assistant: Currently tracking {len(ads)} active campaigns and {len(tnds)} global procurement portals across 11 languages. Try searching a keyword like 'UN', 'Europe', 'pricing', 'invoice', or 'eSewa'."}
+
+@app.get("/ai-assistant", response_class=HTMLResponse)
+async def ai_assistant_page():
+    return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#1e293b;padding:18px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2{{color:#fff;margin-top:0}}input{{width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px solid #c084fc;background:#0f172a;color:#fff;box-sizing:border-box;font-size:14px}}.btn{{width:100%;padding:12px;background:#c084fc;color:#0f172a;border:none;border-radius:8px;font-weight:bold;cursor:pointer}}.chip{{background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;padding:6px 10px;border-radius:6px;font-size:11px;margin:3px;cursor:pointer}}</style></head>
+    <body>{render_nav("AI Smart Search & Assistant", "Home / AI Assistant")}
+    <div class="box" style="border:1px solid #c084fc;">
+      <span style="background:#c084fc;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">AI SMART SEARCH &amp; ASSISTANT (PHASE 5)</span>
+      <h2 style="margin-top:8px;">Ask Anything or Search Live Campaigns &amp; Tenders</h2>
+      <div style="margin-bottom:8px;">
+        <button type="button" class="chip" onclick="askPreset('UN & World Bank tenders')">UN &amp; World Bank Tenders</button>
+        <button type="button" class="chip" onclick="askPreset('CPC pricing & payment gateways')">CPC Pricing &amp; Gateways</button>
+        <button type="button" class="chip" onclick="askPreset('PAN 123413983 tax invoice')">PAN Tax Invoices</button>
+      </div>
+      <input id="aiQ" placeholder="Type a question or search keyword (e.g. Europe, UNGM, pricing)...">
+      <button type="button" class="btn" onclick="runAi()">ASK AI ASSISTANT</button>
+      <div id="aiOut" style="background:#0f172a;border-left:4px solid #c084fc;padding:12px;border-radius:8px;margin-top:12px;font-size:13px;color:#e2e8f0;white-space:pre-wrap;">Ready! Ask a question or tap a quick topic above.</div>
+    </div>
+    <script>
+    function askPreset(t){{document.getElementById('aiQ').value=t;runAi();}}
+    async function runAi(){{
+      const q=document.getElementById('aiQ').value.trim();
+      const out=document.getElementById('aiOut');
+      out.innerText='Searching live database...';
+      const r=await fetch('/api/v1/ai-ask',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{q:q}})}});
+      const d=await r.json();
+      out.innerText=d.answer||'No response';
+    }}
+    </script>{FOOTER}</body></html>"""
+
 @app.exception_handler(Exception)
 async def global_err_handler(request, exc):
     import traceback
