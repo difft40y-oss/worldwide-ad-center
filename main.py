@@ -1667,208 +1667,52 @@ async def save_mail(req: MailReq, db: DBWrapper = Depends(get_db)):
     return {"message": f"Saved to {req.folder.upper()} ({mid})!", "mail_id": mid}
 
 @app.get("/mail", response_class=HTMLResponse)
-async def mail_center(tab: str = "inbox", db: DBWrapper = Depends(get_db)):
+async def mail_center(to: str = "", subject: str = "", body: str = "", db: DBWrapper = Depends(get_db)):
     ensure_all_tables(db)
-    db.execute("CREATE TABLE IF NOT EXISTS wac_contacts (cid TEXT PRIMARY KEY, sector TEXT, org_name TEXT, email TEXT, tpl_key TEXT, ts INTEGER);")
-    seeds = [
-        ("C-01", "1. UN, WTO, IMF & Global Bodies", "World Trade Organization (WTO)", "enquiries@wto.org", "ngo"),
-        ("C-02", "1. UN, WTO, IMF & Global Bodies", "International Monetary Fund (IMF)", "media@imf.org", "ngo"),
-        ("C-03", "1. UN, WTO, IMF & Global Bodies", "UN Resident Coordinator Nepal", "rcs-info-nepal@un.org", "ngo"),
-        ("C-04", "1. UN, WTO, IMF & Global Bodies", "UNICEF Nepal", "kathmandu@unicef.org", "ngo"),
-        ("C-05", "1. UN, WTO, IMF & Global Bodies", "WHO Nepal", "gocotanoa@who.int", "ngo"),
-        ("C-06", "1. UN, WTO, IMF & Global Bodies", "UNESCO Nepal", "j.dutoit@unesco.org", "ngo"),
-        ("C-07", "2. Commercial Banks & Finance", "Everest Bank Limited", "marketing@ebl.com.np", "bank"),
-        ("C-08", "2. Commercial Banks & Finance", "Nepal Bank Limited", "info@nepalbank.com.np", "bank"),
-        ("C-09", "2. Commercial Banks & Finance", "Nepal Investment Mega Bank (NIMB)", "helpdesk@nimb.com.np", "bank"),
-        ("C-10", "2. Commercial Banks & Finance", "Nepal SBI Bank Limited", "corporate@nsbl.com.np", "bank"),
-        ("C-11", "2. Commercial Banks & Finance", "Agricultural Development Bank (ADBL)", "info@adbl.gov.np", "bank"),
-        ("C-12", "3. Airlines & Aviation", "Nepal Airlines Sales Desk", "sales@nac.com.np", "bank"),
-        ("C-13", "3. Airlines & Aviation", "Nepal Airlines Corporate", "spokesperson@nac.com.np", "bank"),
-        ("C-14", "3. Airlines & Aviation", "Nepal Airlines Pokhara", "pkr@nac.com.np", "bank"),
-        ("C-15", "3. Airlines & Aviation", "Nepal Airlines Bhairahawa", "bwa@nac.com.np", "bank"),
-        ("C-16", "4. Universities & Education", "Pokhara University", "info@pu.edu.np", "edu"),
-        ("C-17", "4. Universities & Education", "Purbanchal University", "info@purbuniv.edu.np", "edu"),
-        ("C-18", "4. Universities & Education", "Tribhuvan University", "tuexam@tribhuvan-university.edu.np", "edu"),
-        ("C-19", "5. Global Sports & Media", "International Cricket Council (ICC)", "enquiries@icc-cricket.com", "media")
-    ]
-    for s_id, s_sec, s_org, s_em, s_tk in seeds:
-        if db.execute("SELECT COUNT(*) FROM wac_contacts WHERE cid=?", (s_id,)).fetchone().__getitem__(0) == 0:
-            db.execute("INSERT INTO wac_contacts VALUES (?, ?, ?, ?, ?, ?)", (s_id, s_sec, s_org, s_em, s_tk, 1732200000))
-    db.commit()
-    all_cnts = db.execute("SELECT sector, org_name, email, tpl_key FROM wac_contacts ORDER BY sector ASC, org_name ASC").fetchall()
-    grouped = {}
-    for row in all_cnts:
-        grouped.setdefault(row.__getitem__(0), []).append(row)
-    dir_opts = ""
-    for sec_lbl, clist in grouped.items():
-        opts = "".join([f'<option value="{c.__getitem__(2)}|{c.__getitem__(3)}|{c.__getitem__(1)}">{c.__getitem__(1)} ({c.__getitem__(2)})</option>' for c in clist])
-        dir_opts += f'<optgroup label="{sec_lbl}">{opts}</optgroup>' 
-    db.execute("CREATE TABLE IF NOT EXISTS wac_mail (mail_id TEXT PRIMARY KEY, folder TEXT, recipient TEXT, sector TEXT, subject TEXT, body TEXT, ts INTEGER);")
-    if db.execute("SELECT COUNT(*) FROM wac_mail").fetchone().__getitem__(0) == 0:
-        db.execute("INSERT INTO wac_mail VALUES (?, ?, ?, ?, ?, ?, ?)", ("MSG-101", "inbox", "difft40y@gmail.com", "System Desk", "Welcome to Worldwide Ad Center Mail Hub", "Your unified Compose, Inbox, Outbox, Sent, Drafts, and Directory Outreach desk is active.", 1732200000))
-        db.commit()
-    rows = db.execute("SELECT mail_id, recipient, sector, subject, body FROM wac_mail WHERE folder=? ORDER BY ts DESC", (tab,)).fetchall()
-    items = ""
-    for r in rows:
-        mid, rec, sec, sub, bdy = r.__getitem__(0), r.__getitem__(1), r.__getitem__(2), r.__getitem__(3), r.__getitem__(4)
-        items += f'<div style="background:#0f172a;padding:12px;border-radius:8px;margin-bottom:8px;border-left:4px solid #38bdf8;"><div style="font-size:11px;color:#38bdf8;font-weight:bold;">{mid} &bull; {sec} &bull; To/From: {rec}</div><div style="color:#fff;font-size:13px;font-weight:bold;margin:4px 0;">{sub}</div><div style="font-size:12px;color:#cbd5e1;white-space:pre-line;">{bdy}</div></div>'
-    if not items:
-        items = f'<p style="font-size:12px;color:#94a3b8;">No messages in <b>{tab.upper()}</b> yet.</p>'
-    return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#1e293b;padding:16px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2,h3{{color:#fff;margin-top:0}}input,select,textarea{{width:100%;padding:11px;margin:6px 0;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box;font-size:13px}}.tabs{{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}}.tab{{padding:8px 11px;border-radius:8px;font-size:11px;font-weight:bold;text-decoration:none;background:#0f172a;color:#38bdf8;border:1px solid #334155}}.btn{{padding:11px 14px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:12px;margin-top:6px}}</style></head>
-    <body>{render_nav("Mail & Directory Outreach Center", "Home / Mail Center")}
-    <div class="box"><h2>Unified Mail &amp; Directory Outreach</h2>
-    <div class="tabs">
-        <a class="tab" href="/mail?tab=inbox">&#128229; Inbox</a>
-        <a class="tab" href="/mail?tab=outbox">&#128228; Outbox</a>
-        <a class="tab" href="/mail?tab=sent">&#9989; Sent</a>
-        <a class="tab" href="/mail?tab=draft">&#128221; Drafts</a>
-        <a class="tab" href="#compose" style="background:#22c55e;color:#0f172a;">&#9997;&#65039; Compose / Directory</a>
-        <a class="tab" href="#prefs" style="background:#f59e0b;color:#0f172a;">&#9881;&#65039; Email Preferences</a>
-    </div>
-    <h3>{tab.upper()}</h3>{items}</div>
-    <div id="compose" class="box"><h3>Compose &amp; Compose to Directory</h3>
-    <select id="mdir" onchange="pickOrg(this)" style="border:1px solid #38bdf8;"><option value="">-- Select Verified Organization From Worldwide Directory ({len(all_cnts)} Contacts) --</option>{dir_opts}</select>
-    <select id="mtpl" onchange="loadTpl(this.value)" style="border:1px solid #22c55e;">
-        <option value="">-- Load 1-Tap Outreach Template --</option>
-        <option value="bank">Template 1: Banks, Airlines &amp; Commercial Brands</option>
-        <option value="edu">Template 2: Universities, Colleges &amp; AI Research Labs</option>
-        <option value="ngo">Template 3: UN, WHO, ADB, NGOs &amp; Public Governance</option>
-        <option value="media">Template 4: Media Houses, TV Channels &amp; Influencers</option>
-    </select>
-    <select id="msec" onchange="fillDir(this.value)">
-        <option value="Direct Contact">Direct Recipient (Custom Email)</option>
-        <option value="UN / WHO / UNESCO / ADB / IMF">Directory: International Bodies (UN, WHO, ADB, IMF)</option>
-        <option value="Universities / Colleges / AI Labs">Directory: Education, Universities &amp; AI Labs</option>
-        <option value="Banks / Stock Markets / Commerce">Directory: Banks, Finance &amp; Supermarkets</option>
-        <option value="Airlines / Railways / Tour & Travels">Directory: Airlines, Transit &amp; Tourism</option>
-        <option value="Media Houses / TV / Influencers">Directory: Media Houses, TV &amp; Influencers</option>
-        <option value="FIFA / Cricket Boards / Sports">Directory: Global Sports &amp; Federations</option>
-        <option value="Nepal Construction & Tenders">Directory: All-Nepal Construction &amp; Bidders</option>
-    </select>
-    <input id="mrec" placeholder="Recipient Email (e.g. info@organization.org)">
-    <input id="msub" placeholder="Subject Line">
-    <div style="background:#0f172a;border:1px solid #38bdf8;border-radius:8px;padding:10px;margin:8px 0;">
-          <div style="font-size:11px;font-weight:bold;color:#38bdf8;margin-bottom:6px;">Quick-Response Official Notice Templates (1-Tap Fill):</div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;">
-            <button type="button" onclick="fillMail('Official Approval & Campaign Activation Notice','Dear Partner,\n\nWe are pleased to confirm that your submission on Worldwide Ad Center has been reviewed, verified, and approved for live global rotation. You may track live metrics and download signed PAN 123413983 tax receipts anytime via /advertiser-portal and /documents.\n\nWarm regards,\nWorldwide Ad Center Desk')" style="background:#22c55e;color:#0f172a;border:none;padding:6px 10px;border-radius:6px;font-size:11px;font-weight:bold;cursor:pointer;">✅ Polite Acceptance</button>
-            <button type="button" onclick="fillMail('Submission Review Update — Revision Requested','Dear Applicant,\n\nThank you for submitting your proposal to Worldwide Ad Center. After careful review under our Global Quality & Compliance Standards, we are unable to approve the submission in its current form. Please update your documentation or target URL and resubmit anytime for priority re-evaluation.\n\nRespectfully,\nWorldwide Ad Center Review Team')" style="background:#f59e0b;color:#0f172a;border:none;padding:6px 10px;border-radius:6px;font-size:11px;font-weight:bold;cursor:pointer;">🤝 Humble Rejection</button>
-            <button type="button" onclick="fillMail('Escrow Deposit & Settlement Confirmation','Dear Client,\n\nYour payment receipt has been verified and credited to your Worldwide Ad Center escrow ledger. Please retain your signed PDF invoice from /documents alongside your payment statement for accounting records.\n\nBest regards,\nGlobal Settlement Desk')" style="background:#38bdf8;color:#0f172a;border:none;padding:6px 10px;border-radius:6px;font-size:11px;font-weight:bold;cursor:pointer;">💳 Settlement Notice</button>
-          </div>
-          <script>
-          function fillMail(sub,msg){{
-            const box=document.querySelector('textarea');
-            const inps=document.querySelectorAll('input');
-            inps.forEach(i=>{{if((i.placeholder||'').toLowerCase().includes('subject'))i.value=sub;}});
-            if(box)box.value=msg;
-          }}
-          </script>
+    for col_sql in [
+        "CREATE TABLE IF NOT EXISTS wac_mail (id TEXT PRIMARY KEY, sender TEXT, recipient TEXT, subject TEXT, body TEXT, folder TEXT, ts TEXT)",
+        "ALTER TABLE wac_mail ADD COLUMN IF NOT EXISTS folder TEXT DEFAULT 'inbox'",
+        "ALTER TABLE wac_mail ADD COLUMN IF NOT EXISTS ts TEXT DEFAULT ''"
+    ]:
+        try:
+            db.execute(col_sql)
+            db.commit()
+        except Exception:
+            try: db.rollback()
+            except Exception: pass
+    try:
+        msgs = db.execute("SELECT id, sender, recipient, subject, body, folder, ts FROM wac_mail ORDER BY id DESC LIMIT 25").fetchall()
+    except Exception:
+        try: db.rollback()
+        except Exception: pass
+        msgs = []
+    rows = "".join([f'<div style="background:#0f172a;padding:10px;border-radius:8px;margin-bottom:8px;border-left:4px solid #38bdf8;"><div style="font-size:11px;color:#38bdf8;">{(m[5] or "INBOX").upper()} &bull; {m[6] or ""}</div><div style="font-size:13px;color:#fff;font-weight:bold;">{m[3] or ""}</div><div style="font-size:11px;color:#94a3b8;">From: {m[1] or ""} &rarr; To: {m[2] or ""}</div><p style="font-size:12px;color:#e2e8f0;margin:4px 0 0 0;">{m[4] or ""}</p></div>' for m in msgs]) or '<p style="font-size:12px;color:#94a3b8;">No messages in Mail Center yet.</p>'
+    return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#1e293b;padding:16px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2,h3{{color:#fff;margin-top:0}}input,textarea{{width:100%;padding:11px;margin:5px 0 10px 0;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#fff;box-sizing:border-box;font-size:13px}}.btn{{width:100%;padding:12px;background:#22c55e;color:#0f172a;border:none;border-radius:8px;font-weight:bold;cursor:pointer}}</style></head>
+    <body>{render_nav("Global Mail & Inquiry Center", "Home / Mail Center")}
+    <div class="box" style="border:1px solid #38bdf8;">
+      <h2>Send Official Inquiry / Notice</h2>
+      <div style="background:#0f172a;border:1px solid #38bdf8;border-radius:8px;padding:10px;margin:8px 0;">
+        <div style="font-size:11px;font-weight:bold;color:#38bdf8;margin-bottom:6px;">Quick-Response Official Notice Templates (1-Tap Fill):</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button type="button" onclick="fillMail('Official Approval & Campaign Activation Notice','Dear Partner,\n\nWe confirm that your submission on Worldwide Ad Center is verified and live. Track metrics anytime via /advertiser-portal and /documents.\n\nWarm regards,\nWorldwide Ad Center Desk')" style="background:#22c55e;color:#0f172a;border:none;padding:6px 10px;border-radius:6px;font-size:11px;font-weight:bold;cursor:pointer;">✅ Polite Acceptance</button>
+          <button type="button" onclick="fillMail('Submission Review Update — Revision Requested','Dear Applicant,\n\nThank you for your submission. Please update your documentation or target URL and resubmit anytime for priority re-evaluation.\n\nRespectfully,\nWorldwide Ad Center Review Team')" style="background:#f59e0b;color:#0f172a;border:none;padding:6px 10px;border-radius:6px;font-size:11px;font-weight:bold;cursor:pointer;">🤝 Humble Rejection</button>
         </div>
-        <textarea id="mbdy" rows="5" placeholder="Write your message or select a Directory sector above to auto-fill...">Hello Team,
-
-We invite your organization to partner with Worldwide Ad Center (https://worldwide-ad-center-1.onrender.com) for direct, cookie-free digital outreach at 2.50 NPR per verified click.
-
-Best regards,
-Hari Prasad Parajuli • Worldwide Ad Center (difft40y@gmail.com | +977-9717831225)</textarea>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
-        <button class="btn" style="background:#22c55e;color:#0f172a;" onclick="sendM('sent')">SEND &amp; LOG TO SENT</button>
-        <button class="btn" style="background:#38bdf8;color:#0f172a;" onclick="sendM('outbox')">QUEUE IN OUTBOX</button>
-        <button class="btn" style="background:#475569;color:#fff;" onclick="sendM('draft')">SAVE DRAFT</button>
-        <button class="btn" style="background:#f59e0b;color:#0f172a;" onclick="openGmail()">DISPATCH VIA GMAIL</button>
-    </div><p id="mres" style="color:#22c55e;font-size:12px;"></p></div>
-    <div id="add-dir" class="box"><h3>+ Gradually Add Organization to Worldwide Directory</h3>
-    <select id="dsec">
-        <option>1. UN, WTO, IMF &amp; Global Bodies</option>
-        <option>2. Commercial Banks &amp; Finance</option>
-        <option>3. Airlines &amp; Aviation</option>
-        <option>4. Universities &amp; Education</option>
-        <option>5. Global Sports &amp; Media</option>
-        <option>6. Global Construction &amp; Tenders</option>
-    </select>
-    <input id="dorg" placeholder="Organization Name (e.g. Asian Development Bank)">
-    <input id="dem" placeholder="Official Email (e.g. contact@organization.org)">
-    <select id="dtpl"><option value="ngo">Template: UN / NGO / Public Governance</option><option value="bank">Template: Banks / Airlines / Brands</option><option value="edu">Template: Universities / Research Labs</option><option value="media">Template: Sports / Media / Influencers</option></select>
-    <input id="dpin" type="password" placeholder="Admin PIN (Default: 1234)">
-    <button class="btn" style="background:#38bdf8;color:#0f172a;width:100%;" onclick="addDirCnt()">+ SAVE TO WORLDWIDE DIRECTORY MENU</button>
-    <p id="dres" style="color:#22c55e;font-size:12px;"></p></div>
-    <div id="prefs" class="box"><h3>Email &amp; Notification Preferences</h3>
-    <p style="font-size:12px;margin:4px 0;">Primary Desk Email: <b>difft40y@gmail.com</b> &bull; Telegram Alerts: <b>@raj_parajuli1 (@WorldwideAdCenterNotificationBot)</b></p>
-    <select id="pnotif"><option>Instant Telegram + Mail Hub Sync (Recommended)</option><option>Daily Summary Digest Only</option><option>Quiet Mode (Log in Inbox Only)</option></select>
-    <input id="psig" value="Hari Prasad Parajuli • Founder, Worldwide Ad Center | difft40y@gmail.com | +977-9717831225" placeholder="Default Email Signature">
-    <button class="btn" style="background:#38bdf8;color:#0f172a;" onclick="document.getElementById('pres').innerText='Email preferences & signature saved!';">SAVE EMAIL PREFERENCES</button>
-    <p id="pres" style="color:#22c55e;font-size:12px;"></p></div>{FOOTER}
+      </div>
+      <input id="mTo" value="{to}" placeholder="Recipient Email / Portal Contact">
+      <input id="mSub" value="{subject}" placeholder="Subject">
+      <textarea id="mBody" rows="4" placeholder="Write your message or bid inquiry...">{body}</textarea>
+      <button type="button" class="btn" onclick="sendMail()">SEND MESSAGE &amp; LOG RECEIPT</button>
+      <p id="mRes" style="color:#22c55e;font-size:12px;margin-top:6px;"></p>
+    </div>
+    <div class="box"><h3>Recent Sent &amp; Inbox Messages ({len(msgs)})</h3>{rows}</div>{FOOTER}
     <script>
-    async function addDirCnt(){{const r=await fetch('/api/v1/mail/add-contact',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{pin:document.getElementById('dpin').value,sector:document.getElementById('dsec').value,org_name:document.getElementById('dorg').value,email:document.getElementById('dem').value,tpl_key:document.getElementById('dtpl').value}})}});const d=await r.json();document.getElementById('dres').innerText=d.message||d.detail;if(r.ok)setTimeout(()=>location.reload(),900);}}
-    function pickOrg(sel){{
-        if(!sel.value) return;
-        const parts = sel.value.split('|');
-        document.getElementById('mrec').value = parts[0];
-        document.getElementById('mtpl').value = parts[1];
-        loadTpl(parts[1]);
-        document.getElementById('msub').value = 'Partnership & Digital Outreach for ' + parts[2] + ' — Worldwide Ad Center';
+    function fillMail(sub,msg){{document.getElementById('mSub').value=sub;document.getElementById('mBody').value=msg;}}
+    async function sendMail(){{
+      const r=await fetch('/api/v1/mail/send',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{to:document.getElementById('mTo').value,subject:document.getElementById('mSub').value,body:document.getElementById('mBody').value}})}});
+      const d=await r.json();document.getElementById('mRes').innerText=d.message||d.detail||'Sent!';
+      if(r.ok)setTimeout(()=>location.reload(),900);
     }}
-    function loadTpl(t){{
-        const sig = '\n\nWarm regards,\nHari Prasad Parajuli • Founder, Worldwide Ad Center\nWebsite: https://worldwide-ad-center-1.onrender.com\nEmail: difft40y@gmail.com | Phone / WhatsApp: +977-9717831225';
-        if(t==='bank'){{document.getElementById('msub').value='High-Conversion CPC Brand Outreach — Worldwide Ad Center';document.getElementById('mbdy').value='Dear Marketing & Brand Partnerships Team,\n\nPromote your seasonal offers and digital services across Nepal (all 7 provinces) and global web traffic at a flat 2.50 NPR per verified human click (all impressions free, multi-currency NPR/USD/INR/EUR).' + sig;}}
-        else if(t==='edu'){{document.getElementById('msub').value='Student Admissions & Academic Symposium Outreach — Worldwide Ad Center';document.getElementById('mbdy').value='Dear Admissions & Communications Desk,\n\nReach prospective students, researchers, and global delegates through targeted campaigns across our Education & AI network at 2.50 NPR per verified click.' + sig;}}
-        else if(t==='ngo'){{document.getElementById('msub').value='Cookie-Free Public Awareness & Tender Syndication — Worldwide Ad Center';document.getElementById('mbdy').value='Dear Public Information & Procurement Unit,\n\nWorldwide Ad Center provides privacy-first, multi-language public awareness campaigns (6 languages) and instant tender publication across all 7 Nepal provinces and international regions.' + sig;}}
-        else if(t==='media'){{document.getElementById('msub').value='Traffic Monetization & Creator Partnership — Worldwide Ad Center';document.getElementById('mbdy').value='Dear Digital & Monetization Lead,\n\nMonetize your website or social audience immediately using our lightweight ad tag or tracked creator links with transparent eSewa payouts (2.50 NPR per verified click).' + sig;}}
-    }}
-    function fillDir(v){{if(v!=='Direct Contact'){{document.getElementById('msub').value='Partnership & Digital Outreach — ' + v;}}}}
-    const qp = new URLSearchParams(window.location.search);
-    if(qp.get('to')) document.getElementById('mrec').value = qp.get('to');
-    if(qp.get('sub')){{
-        document.getElementById('msub').value = qp.get('sub');
-        if(qp.get('sub').startsWith('Bid Inquiry:')){{
-            document.getElementById('mbdy').value = 'Dear Procurement Desk,\n\nWe are interested in submitting a formal bid / quotation for: ' + qp.get('sub').replace('Bid Inquiry: ', '') + '. Please share tender documents and submission guidelines.\n\nBest regards,\nHari Prasad Parajuli • Worldwide Ad Center (difft40y@gmail.com | +977-9717831225)';
-        }}
-    }}
-    async function sendM(folder){{const r=await fetch('/api/v1/mail/save',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{folder:folder,recipient:document.getElementById('mrec').value||'Directory Outreach',sector:document.getElementById('msec').value,subject:document.getElementById('msub').value,body:document.getElementById('mbdy').value}})}});const d=await r.json();document.getElementById('mres').innerText=d.message;}}
-    function openGmail(){{const to=encodeURIComponent(document.getElementById('mrec').value);const su=encodeURIComponent(document.getElementById('msub').value);const bd=encodeURIComponent(document.getElementById('mbdy').value);window.open('https://mail.google.com/mail/?view=cm&to=' + to + '&su=' + su + '&body=' + bd, '_blank');}}
-    </script><div id="bidModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.85);z-index:9999;align-items:center;justify-content:center;padding:16px;">
-  <div style="background:#1e293b;border:1px solid #38bdf8;border-radius:14px;padding:18px;max-width:400px;width:100%;box-shadow:0 12px 30px rgba(0,0,0,0.7);">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <span style="background:#38bdf8;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">PROCUREMENT &amp; BID DESK</span>
-      <button onclick="document.getElementById('bidModal').style.display='none'" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">&times;</button>
-    </div>
-    <h3 id="bmTitle" style="color:#fff;margin:4px 0 8px 0;font-size:15px;">Tender Inquiry</h3>
-    <div id="bmContact" style="background:#0f172a;padding:10px;border-radius:8px;border:1px solid #334155;color:#22c55e;font-size:12px;font-weight:bold;word-break:break-all;margin-bottom:10px;"></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-      <button onclick="copyBidCnt()" style="background:#38bdf8;color:#0f172a;border:none;padding:10px;border-radius:8px;font-weight:bold;font-size:12px;cursor:pointer;">&#128203; Copy Contact</button>
-      <a id="bmMail" href="/mail#compose" style="display:flex;align-items:center;justify-content:center;background:#22c55e;color:#0f172a;padding:10px;border-radius:8px;font-weight:bold;font-size:12px;text-decoration:none;">&#9993;&#65039; 1-Tap Bid Inquiry</a>
-    </div>
-    <p id="bmMsg" style="color:#f59e0b;font-size:11px;margin:4px 0 0 0;text-align:center;"></p>
-  </div>
-</div>
-<script>
-function openBidModal(el){{
-  const card = el.closest('div');
-  const h = card ? card.querySelector('h3,h4') : null;
-  const title = h ? h.innerText.trim() : 'Tender & Procurement Notice';
-  const cnt = el.dataset.cnt || 'difft40y@gmail.com | +977-9717831225';
-  const email = cnt.includes('@') ? cnt.split('|')[0].trim() : 'difft40y@gmail.com';
-  document.getElementById('bmTitle').innerText = title;
-  document.getElementById('bmContact').innerText = cnt;
-  document.getElementById('bmMsg').innerText = '';
-  document.getElementById('bmMail').href = '/mail?to=' + encodeURIComponent(email) + '&sub=' + encodeURIComponent('Bid Inquiry: ' + title) + '#compose';
-  document.getElementById('bidModal').style.display = 'flex';
-}}
-function copyBidCnt(){{
-  navigator.clipboard.writeText(document.getElementById('bmContact').innerText);
-  document.getElementById('bmMsg').innerText = 'Contact copied to clipboard!';
-}}
-</script></body></html>"""
-
-@app.post("/api/v1/advertiser/toggle")
-async def advertiser_toggle_campaign(req: dict, db: DBWrapper = Depends(get_db)):
-    cid = str(req.get("cid", "")).strip().upper().replace("AD-", "")
-    if not cid.isdigit():
-        raise HTTPException(status_code=400, detail="Valid numeric Campaign ID required")
-    row = db.execute("SELECT active FROM ad_campaigns WHERE CAST(id AS TEXT)=?", (cid,)).fetchone()
-    if not row:
-        raise HTTPException(status_code=404, detail="Campaign not found")
-    new_state = 0 if row.__getitem__(0) == 1 else 1
-    db.execute("UPDATE ad_campaigns SET active=? WHERE CAST(id AS TEXT)=?", (new_state, cid))
-    return {"message": f"Campaign #AD-{cid} is now {'ACTIVE & ROTATING' if new_state == 1 else 'PAUSED'}!"}
+    </script></body></html>"""
 
 @app.get("/advertiser-portal", response_class=HTMLResponse)
 async def advertiser_portal(cid: str = "", dep: str = "", db: DBWrapper = Depends(get_db)):
