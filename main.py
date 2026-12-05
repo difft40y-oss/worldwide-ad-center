@@ -1668,6 +1668,7 @@ async def save_mail(req: MailReq, db: DBWrapper = Depends(get_db)):
 
 @app.get("/mail", response_class=HTMLResponse)
 async def mail_center(tab: str = "inbox", db: DBWrapper = Depends(get_db)):
+    ensure_all_tables(db)
     db.execute("CREATE TABLE IF NOT EXISTS wac_contacts (cid TEXT PRIMARY KEY, sector TEXT, org_name TEXT, email TEXT, tpl_key TEXT, ts INTEGER);")
     seeds = [
         ("C-01", "1. UN, WTO, IMF & Global Bodies", "World Trade Organization (WTO)", "enquiries@wto.org", "ngo"),
