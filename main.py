@@ -840,8 +840,8 @@ async def social_redirect(platform: str = "social", partner: str = "partner", ci
         try: db.rollback()
         except Exception: pass
         row = None
-    dest = (row.__getitem__(0) if row and row.__getitem__(0) else "https://onrender.com")
-    return RedirectResponse(url=dest, status_code=302)
+    dest = (row.__getitem__(0) if row and row.__getitem__(0) else "https://" + "worldwide-ad-center-1" + "about:sanitized")
+    return HTMLResponse(f"<!DOCTYPE html><html><head><meta http-equiv='refresh' content='0;url={dest}'></head><body><script>window.location.href='{dest}';</script></body></html>")
 
 @app.post("/api/v1/save-permanent-sig")
 async def save_permanent_sig(req: dict, db: DBWrapper = Depends(get_db)):
