@@ -1259,69 +1259,81 @@ async def apply_career(req: CareerReq, db: DBWrapper = Depends(get_db)):
     return {"message": f"Application {aid} submitted! Our leadership team (difft40y@gmail.com) has been notified via Telegram."}
 
 @app.get("/editor", response_class=HTMLResponse)
-async def editor_panel():
-    return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta property="og:title" content="Worldwide Ad Center | Global & Nepal Ad Network"><meta property="og:description" content="Direct CPC advertising, 35 global sectors, all-Nepal construction tenders, and instant eSewa payouts."><meta property="og:type" content="website"><meta property="og:url" content="https://worldwide-ad-center-1.onrender.com"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#1e293b;padding:18px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2{{color:#fff;margin-top:0}}input,select,textarea{{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box;font-size:14px}}.btn{{width:100%;padding:13px;background:#f59e0b;color:#0f172a;border:none;border-radius:8px;font-weight:bold;margin-top:8px;cursor:pointer;font-size:14px}}</style></head>
-    <body>{render_nav("Editor Panel (Admin Publish)", "Home / Editor Panel")}
-    <div class="box"><h2>Admin Editor Panel</h2>
-    <p style="font-size:12px;margin-top:0;">Publish new <b>Advertising Strategies</b> or <b>Institutional &amp; Global Bulletins</b> live:</p>
-    <input id="epin" type="password" placeholder="Admin PIN (Default: 1234)">
-    <select id="ecat"><option>Advertising Strategies</option><option>Institutional &amp; Global Bulletin</option></select>
-    <input id="etit" placeholder="Article / Strategy Headline">
-    <textarea id="esum" rows="4" placeholder="Write clear, concise analysis or announcement..."></textarea>
-    <input id="eaut" value="WAC Editorial Desk" placeholder="Author / Desk Name">
-    <button class="btn" onclick="pubEd()">PUBLISH TO LIVE PLATFORM</button>
-    <p id="eres" style="color:#22c55e;font-size:13px;"></p></div>{FOOTER}
-    <script>async function pubEd(){{const r=await fetch('/api/v1/publish-editorial',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{pin:document.getElementById('epin').value,category:document.getElementById('ecat').value,title:document.getElementById('etit').value,summary:document.getElementById('esum').value,author:document.getElementById('eaut').value}})}});const d=await r.json();document.getElementById('eres').innerText=d.message||d.detail;}}</script><div id="bidModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.85);z-index:9999;align-items:center;justify-content:center;padding:16px;">
-  <div style="background:#1e293b;border:1px solid #38bdf8;border-radius:14px;padding:18px;max-width:400px;width:100%;box-shadow:0 12px 30px rgba(0,0,0,0.7);">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <span style="background:#38bdf8;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">PROCUREMENT &amp; BID DESK</span>
-      <button onclick="document.getElementById('bidModal').style.display='none'" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">&times;</button>
+async def visual_banner_studio():
+    return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#1e293b;padding:16px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2,h3{{color:#fff;margin-top:0}}input,select{{width:100%;padding:10px;margin:5px 0 9px 0;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#fff;box-sizing:border-box;font-size:13px}}.g2{{display:grid;grid-template-columns:1fr 1fr;gap:6px}}.btn{{padding:10px 6px;border:none;border-radius:8px;font-weight:bold;font-size:11px;cursor:pointer;width:100%}}</style></head>
+    <body>{render_nav("Visual Banner Creator & Studio", "Home / Banner Studio")}
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;">
+      <a href="/advertise" style="background:#1e293b;color:#22c55e;border:1px solid #22c55e;text-align:center;padding:9px 4px;border-radius:8px;font-weight:bold;font-size:11px;text-decoration:none;">1. Advertise Studio</a>
+      <a href="/editor" style="background:#38bdf8;color:#0f172a;text-align:center;padding:9px 4px;border-radius:8px;font-weight:bold;font-size:11px;text-decoration:none;">2. Banner Creator</a>
+      <a href="/outreach" style="background:#1e293b;color:#c084fc;border:1px solid #c084fc;text-align:center;padding:9px 4px;border-radius:8px;font-weight:bold;font-size:11px;text-decoration:none;">3. Strategic Outreach</a>
     </div>
-    <h3 id="bmTitle" style="color:#fff;margin:4px 0 8px 0;font-size:15px;">Tender Inquiry</h3>
-    <div id="bmContact" style="background:#0f172a;padding:10px;border-radius:8px;border:1px solid #334155;color:#22c55e;font-size:12px;font-weight:bold;word-break:break-all;margin-bottom:10px;"></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-      <button onclick="copyBidCnt()" style="background:#38bdf8;color:#0f172a;border:none;padding:10px;border-radius:8px;font-weight:bold;font-size:12px;cursor:pointer;">&#128203; Copy Contact</button>
-      <a id="bmMail" href="/mail#compose" style="display:flex;align-items:center;justify-content:center;background:#22c55e;color:#0f172a;padding:10px;border-radius:8px;font-weight:bold;font-size:12px;text-decoration:none;">&#9993;&#65039; 1-Tap Bid Inquiry</a>
-    </div>
-    <p id="bmMsg" style="color:#f59e0b;font-size:11px;margin:4px 0 0 0;text-align:center;"></p>
-  </div>
-</div>
-<script>
-function openBidModal(el){{
-  const card = el.closest('div');
-  const h = card ? card.querySelector('h3,h4') : null;
-  const title = h ? h.innerText.trim() : 'Tender & Procurement Notice';
-  const cnt = el.dataset.cnt || 'difft40y@gmail.com | +977-9717831225';
-  const email = cnt.includes('@') ? cnt.split('|')[0].trim() : 'difft40y@gmail.com';
-  document.getElementById('bmTitle').innerText = title;
-  document.getElementById('bmContact').innerText = cnt;
-  document.getElementById('bmMsg').innerText = '';
-  document.getElementById('bmMail').href = '/mail?to=' + encodeURIComponent(email) + '&sub=' + encodeURIComponent('Bid Inquiry: ' + title) + '#compose';
-  document.getElementById('bidModal').style.display = 'flex';
-}}
-function copyBidCnt(){{
-  navigator.clipboard.writeText(document.getElementById('bmContact').innerText);
-  document.getElementById('bmMsg').innerText = 'Contact copied to clipboard!';
-}}
-</script></body></html>"""
-
-@app.post("/api/v1/publish-editorial")
-async def publish_editorial(req: EditorialReq, db: DBWrapper = Depends(get_db)):
-    db.execute("CREATE TABLE IF NOT EXISTS editorial (ed_id TEXT PRIMARY KEY, category TEXT, title TEXT, summary TEXT, author TEXT, ts INTEGER);")
-    valid_pin = str(os.environ.get("ADMIN_PIN", "1234")).strip()
-    if req.pin != valid_pin:
-        raise HTTPException(status_code=403, detail="Invalid Admin PIN")
-    eid = f"ED-{int(time.time()) % 100000}"
-    db.execute("INSERT INTO editorial (id, ed_id, title, body, status) VALUES ('ED-102', ?, ?, ?, 'published') ON CONFLICT DO NOTHING", (eid, req.category, req.title, req.summary, req.author, int(time.time())))
-    db.commit()
-    send_telegram_alert(f"✍️ NEW EDITORIAL PUBLISHED ({eid})!\n• Category: {req.category}\n• Title: {req.title}")
-    return {"message": f"Published {eid} live on /editorial!"}
-
-class AdminActionReq(BaseModel):
-    pin: str
-    kind: str
-    item_id: str
-    action: str
+    <div class="box" style="border:1px solid #38bdf8;">
+      <span style="background:#38bdf8;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">INTERACTIVE BANNER CREATOR</span>
+      <h2 style="margin-top:8px;">Create, Edit, Save, Save As &amp; Submit Banner</h2>
+      <canvas id="bnCv" width="640" height="220" style="width:100%;height:auto;border-radius:10px;border:2px solid #38bdf8;display:block;margin-bottom:10px;"></canvas>
+      <input id="bnTag" value="SPONSORED GLOBAL OFFER" oninput="drawBn()" placeholder="Top Badge Label">
+      <input id="bnHl" value="Scale Your Brand Across 11 Languages" oninput="drawBn()" placeholder="Banner Headline">
+      <input id="bnSub" value="Verified Human Clicks • Global & Local Settlement • Instant Launch" oninput="drawBn()" placeholder="Banner Subtext">
+      <div class="g2">
+        <input id="bnCta" value="Get Started Now" oninput="drawBn()" placeholder="CTA Button Text">
+        <select id="bnBg" onchange="drawBn()">
+          <option value="#0f172a|#38bdf8|#22c55e">Deep Space Navy</option>
+          <option value="#064e3b|#34d399|#f59e0b">Emerald Growth</option>
+          <option value="#1e1b4b|#c084fc|#38bdf8">Royal Indigo</option>
+          <option value="#3b0764|#f472b6|#22c55e">Crimson Spotlight</option>
+        </select>
+      </div>
+      <input id="bnUrl" value="https://onrender.com" placeholder="Destination Target URL (https://...)">
+      <div class="g2" style="margin-top:6px;">
+        <button type="button" class="btn" style="background:#38bdf8;color:#0f172a;" onclick="saveBnDraft()">💾 Save to 7-Day Library</button>
+        <button type="button" class="btn" style="background:#f59e0b;color:#0f172a;" onclick="saveAsPng()">📥 Save As (.PNG Image)</button>
+      </div>
+      <div class="g2" style="margin-top:6px;">
+        <button type="button" class="btn" style="background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;" onclick="saveAsJson()">📄 Save As (.JSON File)</button>
+        <button type="button" class="btn" style="background:#22c55e;color:#0f172a;" onclick="submitBnAd()">🚀 Submit Banner Live</button>
+      </div>
+      <p id="bnMsg" style="color:#22c55e;font-size:12px;font-weight:bold;margin-top:8px;"></p>
+    </div>{FOOTER}
+    <script>
+    function drawBn(){{
+      const cv=document.getElementById('bnCv'), ctx=cv.getContext('2d');
+      const cols=(document.getElementById('bnBg').value||'#0f172a|#38bdf8|#22c55e').split('|');
+      ctx.fillStyle=cols[0]; ctx.fillRect(0,0,640,220);
+      ctx.strokeStyle=cols[1]; ctx.lineWidth=4; ctx.strokeRect(4,4,632,212);
+      ctx.fillStyle=cols[1]; ctx.font='bold 14px sans-serif'; ctx.fillText((document.getElementById('bnTag').value||'').toUpperCase(),28,42);
+      ctx.fillStyle='#ffffff'; ctx.font='bold 26px sans-serif'; ctx.fillText((document.getElementById('bnHl').value||'').slice(0,42),28,88);
+      ctx.fillStyle='#cbd5e1'; ctx.font='16px sans-serif'; ctx.fillText((document.getElementById('bnSub').value||'').slice(0,62),28,125);
+      ctx.fillStyle=cols[2]; ctx.beginPath(); ctx.roundRect(28,150,210,42,8); ctx.fill();
+      ctx.fillStyle='#0f172a'; ctx.font='bold 16px sans-serif'; ctx.fillText((document.getElementById('bnCta').value||'Learn More').slice(0,22),46,177);
+      ctx.fillStyle='#94a3b8'; ctx.font='12px sans-serif'; ctx.fillText('Worldwide Ad Center',485,195);
+    }}
+    drawBn();
+    function saveAsPng(){{
+      const a=document.createElement('a');
+      a.href=document.getElementById('bnCv').toDataURL('image/png');
+      a.download='wac_banner_'+Date.now()+'.png';
+      a.click();
+      document.getElementById('bnMsg').innerText='Downloaded PNG banner image!';
+    }}
+    function saveAsJson(){{
+      const obj={{tag:document.getElementById('bnTag').value,headline:document.getElementById('bnHl').value,subtext:document.getElementById('bnSub').value,cta:document.getElementById('bnCta').value,theme:document.getElementById('bnBg').value,url:document.getElementById('bnUrl').value}};
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{{type:'application/json'}}));
+      a.download='wac_banner_project.json';
+      a.click();
+      document.getElementById('bnMsg').innerText='Saved portable JSON banner project!';
+    }}
+    async function saveBnDraft(){{
+      const r=await fetch('/api/v1/save-draft',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{headline:document.getElementById('bnHl').value,subtext:document.getElementById('bnSub').value,btn_text:document.getElementById('bnCta').value,target_url:document.getElementById('bnUrl').value,img_data:document.getElementById('bnCv').toDataURL('image/png')}})}});
+      const d=await r.json();
+      document.getElementById('bnMsg').innerText=d.message||d.detail||'Saved to 7-Day Library!';
+    }}
+    async function submitBnAd(){{
+      const r=await fetch('/api/v1/submit-ad',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{headline:document.getElementById('bnHl').value,subtext:document.getElementById('bnSub').value,btn_text:document.getElementById('bnCta').value,target_url:document.getElementById('bnUrl').value,region:'Worldwide Global',img_data:document.getElementById('bnCv').toDataURL('image/png')}})}});
+      const d=await r.json();
+      document.getElementById('bnMsg').innerText=d.message||d.detail||'Banner submitted for approval!';
+    }}
+    </script></body></html>"""
 
 @app.get("/api/v1/backup.json")
 async def export_full_backup(pin: str = "", db: DBWrapper = Depends(get_db)):
