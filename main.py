@@ -449,7 +449,7 @@ Sitemap: https://onrender.com
 @app.get("/sitemap.xml")
 async def dynamic_sitemap(db: DBWrapper = Depends(get_db)):
     base = "https://worldwide-ad-center-1.onrender.com"
-    pages = ["/", "/advertise", "/directory", "/tenders", "/agencies", "/sectors", "/deposit", "/payout-hub", "/advertiser-portal", "/documents", "/status", "/guide", "/about", "/faq", "/privacy", "/terms"]
+    pages = ["/", "/advertise", "/directory", "/tenders", "/agencies", "/outreach", "/sectors", "/deposit", "/payout-hub", "/advertiser-portal", "/documents", "/status", "/guide", "/about", "/faq", "/privacy", "/terms"]
     urls = "".join([f"<url><loc>{base}{p}</loc><changefreq>daily</changefreq><priority>{'1.0' if p=='/' else '0.8'}</priority></url>" for p in pages])
     try:
         t_rows = db.execute("SELECT tender_id FROM tenders WHERE approved=1 LIMIT 50").fetchall()
@@ -508,7 +508,7 @@ async def root_hub(db: DBWrapper = Depends(get_db)):
     }}
     </script>
     <div class="card"><div class="grid"><div class="stat"><div>IMPRESSIONS</div><div class="val">{imp}</div></div><div class="stat"><div>LOCKED CLICKS</div><div class="val">{clk}</div></div><div class="stat"><div>CTR %</div><div class="val">{ctr}%</div></div><div class="stat"><div>AVAILABLE</div><div id="balVal" class="val" style="color:#38bdf8;">{round(clk * 2.5, 2)} NPR</div></div></div><div style="margin-top:12px;">
-      <a href="/guide" style="display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:10px 0 4px 0;background:linear-gradient(90deg,#1e293b,#0f172a);border:1px solid #38bdf8;color:#38bdf8;border-radius:10px;font-weight:bold;font-size:12px;text-decoration:none;">&#128216; BEGINNER GUIDE &amp; INTERACTIVE DEMO TOUR &rarr;</a><div style="font-size:11px;font-weight:bold;color:#38bdf8;margin:10px 0 4px 0;text-transform:uppercase;letter-spacing:0.5px;">Pillar 1: Advertise &amp; Campaign Growth</div>
+      <a href="/guide" style="display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:10px 0 4px 0;background:linear-gradient(90deg,#1e293b,#0f172a);border:1px solid #38bdf8;color:#38bdf8;border-radius:10px;font-weight:bold;font-size:12px;text-decoration:none;">&#128216; BEGINNER GUIDE &amp; INTERACTIVE PLATFORM TOUR &rarr;</a><div style="font-size:11px;font-weight:bold;color:#38bdf8;margin:10px 0 4px 0;text-transform:uppercase;letter-spacing:0.5px;">Pillar 1: Advertise &amp; Campaign Growth</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <a href="/advertise" style="display:flex;align-items:center;justify-content:center;min-height:46px;background:#22c55e;color:#0f172a;padding:10px 8px;border-radius:10px;text-align:center;font-weight:bold;text-decoration:none;font-size:12px;">1. ADVERTISE WITH US (SUBMIT AD)</a>
         <a href="/advertiser-portal" style="display:flex;align-items:center;justify-content:center;min-height:46px;background:#38bdf8;color:#0f172a;padding:10px 8px;border-radius:10px;text-align:center;font-weight:bold;text-decoration:none;font-size:12px;">2. MANAGE &amp; ROTATE CAMPAIGNS</a>
@@ -1700,7 +1700,11 @@ async def advertiser_portal(cid: str = "", dep: str = "", db: DBWrapper = Depend
         else:
             dep_card = f'<p style="color:#f59e0b;font-size:12px;margin-top:8px;">No deposit record found for <b>{clean_dep}</b>.</p>'
     return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#1e293b;padding:18px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2{{color:#fff;margin-top:0}}input{{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#fff;box-sizing:border-box;font-size:14px}}.btn{{width:100%;padding:12px;background:#38bdf8;color:#0f172a;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:13px}}</style></head>
-    <body>{render_nav("Regular Advertiser Portal", "Home / Advertiser Portal")}
+    <body>{render_nav("Regular Advertiser Portal", "Home / Advertiser Portal")}<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;">
+      <a href="/advertise" style="background:#22c55e;color:#0f172a;text-align:center;padding:9px 4px;border-radius:8px;font-weight:bold;font-size:11px;text-decoration:none;">1. Advertise With Us</a>
+      <a href="/advertiser-portal" style="background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;text-align:center;padding:9px 4px;border-radius:8px;font-weight:bold;font-size:11px;text-decoration:none;">2. Regular Advertiser</a>
+      <a href="/outreach" style="background:#1e293b;color:#c084fc;border:1px solid #c084fc;text-align:center;padding:9px 4px;border-radius:8px;font-weight:bold;font-size:11px;text-decoration:none;">3. Strategic Outreach</a>
+    </div>
     <div class="box"><h2>Worldwide Advertiser Self-Service Portal</h2><p style="font-size:12px;">Manage active campaigns, pause/resume rotation, check deposit receipts, top up credits, and download signed tax invoices:</p>
     <form method="get" action="/advertiser-portal">
       <input name="cid" value="{clean_id}" placeholder="Campaign ID (e.g. AD-1 or 99736)">
@@ -1796,128 +1800,7 @@ async def beginner_guide(db: DBWrapper = Depends(get_db)):
     <span id="simRing" style="position:absolute;top:-4px;left:-4px;width:22px;height:22px;border-radius:50%;border:2px solid #38bdf8;opacity:0;transition:all 0.4s;"></span>
   </div>
 </div>'''
-    demo_box = f"""<div class="box" style="border:1px solid #22c55e;"><span style="background:#22c55e;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">INTERACTIVE DEMO TOUR</span><h2 style="margin-top:6px;">How Global Users Operate Worldwide Ad Center</h2>{player}
-    <div style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px;">
-        <div style="background:#0f172a;padding:10px;border-radius:8px;border-left:4px solid #38bdf8;"><b style="color:#38bdf8;font-size:12px;">STEP 1: Global Language &amp; Currency Setup (/)</b><p style="font-size:12px;margin:4px 0 0 0;">Choose any of 11 global languages (0 ms instant switching) and convert CPC rates across NPR, USD, INR, and EUR.</p></div>
-        <div style="background:#0f172a;padding:10px;border-radius:8px;border-left:4px solid #22c55e;"><b style="color:#22c55e;font-size:12px;">STEP 2: Ad Banner Studio &amp; AI Copy (/advertise)</b><p style="font-size:12px;margin:4px 0 0 0;">Generate AI ad copy, choose Banner Size, Target Region, and Daily Click Cap, preview live, and submit for approval.</p></div>
-        <div style="background:#0f172a;padding:10px;border-radius:8px;border-left:4px solid #f59e0b;"><b style="color:#f59e0b;font-size:12px;">STEP 3: Global &amp; eSewa Escrow Deposit (/deposit)</b><p style="font-size:12px;margin:4px 0 0 0;">Fund campaign credits via PayPal, Wise, Western Union, International Card/SWIFT, or eSewa QR (9717831225).</p></div>
-        <div style="background:#0f172a;padding:10px;border-radius:8px;border-left:4px solid #38bdf8;"><b style="color:#38bdf8;font-size:12px;">STEP 4: Publisher Ad Tag &amp; Global Payouts (/payout-hub)</b><p style="font-size:12px;margin:4px 0 0 0;">Embed the 1-line &lt;script&gt; tag or social partner link to earn 2.50 NPR ($0.019 USD) per verified click (60s anti-spam).</p></div>
-        <div style="background:#0f172a;padding:10px;border-radius:8px;border-left:4px solid #c084fc;"><b style="color:#c084fc;font-size:12px;">STEP 5: Global Procurement Tenders &amp; RFPs (/tenders)</b><p style="font-size:12px;margin:4px 0 0 0;">Browse verified international procurement tenders &amp; RFPs and send a 1-Tap Bid Inquiry directly to procurement desks.</p></div>
-        <div style="background:#0f172a;padding:10px;border-radius:8px;border-left:4px solid #22c55e;"><b style="color:#22c55e;font-size:12px;">STEP 6: Mail Center &amp; 35 Global Sectors (/mail &bull; /sectors)</b><p style="font-size:12px;margin:4px 0 0 0;">Reach universities, NGOs, banks, airlines, and enterprises worldwide using 1-tap outreach templates.</p></div>
-        <div style="background:#0f172a;padding:10px;border-radius:8px;border-left:4px solid #f59e0b;"><b style="color:#f59e0b;font-size:12px;">STEP 7: Advertiser Portal &amp; Signed Tax PDF (/advertiser-portal &bull; /documents)</b><p style="font-size:12px;margin:4px 0 0 0;">Pause/resume campaigns, verify deposits, and download PAN 123413983 Tax Invoices with permanent digital signature.</p></div>
-        <div style="background:#0f172a;padding:10px;border-radius:8px;border-left:4px solid #ef4444;"><b style="color:#ef4444;font-size:12px;">STEP 8: Admin Command Center &amp; Project Tree (/admin-desk &bull; /roadmap)</b><p style="font-size:12px;margin:4px 0 0 0;">Approve ads/payouts, export CSV accounting ledgers, download 1-Tap JSON backups, and inspect the Project Tree.</p></div>
-    </div>
-    <div style="margin-top:12px;padding-top:10px;border-top:1px solid #334155;">
-        <div style="font-size:11px;color:#94a3b8;margin-bottom:4px;">Admin Control: Paste YouTube Demo Video Link to Embed Live:</div>
-        <input id="vurl" placeholder="https://youtube.com..." style="width:100%;padding:10px;margin:4px 0;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box;font-size:12px;">
-        <div style="position:relative;display:flex;align-items:center;margin:4px 0;">
-          <input id="vpin" type="password" placeholder="Admin PIN" style="width:100%;padding:10px 38px 10px 10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box;font-size:12px;">
-          <button type="button" onclick="const p=document.getElementById('vpin');p.type=p.type==='password'?'text':'password';this.innerText=p.type==='password'?'👁️':'🙈';" style="position:absolute;right:10px;background:none;border:none;color:#38bdf8;font-size:16px;cursor:pointer;">👁️</button>
-        </div>
-        <button onclick="saveVid()" style="width:100%;padding:10px;background:#38bdf8;color:#0f172a;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:12px;margin-top:4px;">EMBED / UPDATE DEMO VIDEO</button>
-        <p id="vres" style="color:#22c55e;font-size:12px;margin:4px 0 0 0;"></p>
-    </div></div>
-    <script>
-let dIdx=0, dRun=true;
-const scenes=[
-  {{b:'SCENE 1 / 8 • GLOBAL SETUP',x:60,y:58,box:'b0',txt:'t0',val:'中文 / Español • $0.019 USD',cap:'1. Visitors switch between 11 global languages & 4 currencies in 0 ms. (Tap card to open)'}},
-  {{b:'SCENE 2 / 8 • AD STUDIO',x:215,y:58,box:'b1',txt:'t1',val:'Banner #AD-2 Preview Live!',cap:'2. Advertisers design banners in /advertise with 7-day draft vault.'}},
-  {{b:'SCENE 3 / 8 • ESEWA ESCROW',x:60,y:108,box:'b2',txt:'t2',val:'Deposit DEP-884 Verified!',cap:'3. Fund balance via PayPal, Wise, Western Union, Card/SWIFT or eSewa QR.'}},
-  {{b:'SCENE 4 / 8 • PUBLISHER TAG',x:215,y:108,box:'b3',txt:'t3',val:'+2.50 NPR Credited (Guarded)',cap:'4. Embed 1-line JS tag or social link to earn 2.50 NPR per verified click.'}},
-  {{b:'SCENE 5 / 8 • GLOBAL TENDERS',x:60,y:158,box:'b4',txt:'t4',val:'BID-98001 Inquiry Opened',cap:'5. Filter worldwide procurement tenders & RFPs with 1-Tap Bid Inquiry.'}},
-  {{b:'SCENE 6 / 8 • MAIL & SECTORS',x:215,y:158,box:'b5',txt:'t5',val:'Outreach Logged to Sent!',cap:'6. Select organizations from Worldwide Directory & send 1-tap templates.'}},
-  {{b:'SCENE 7 / 8 • ANALYTICS & PDF',x:60,y:208,box:'b6',txt:'t6',val:'Media Kit & Tax PDF Ready',cap:'7. Manage campaigns in /advertiser-portal & download signed Tax PDF.'}},
-  {{b:'SCENE 8 / 8 • ADMIN & TREE',x:215,y:208,box:'b7',txt:'t7',val:'CSV Ledger & Tree Synced',cap:'8. Manage campaigns in /admin-desk & expand /roadmap Project Tree.'}}
-];
-function runScene(i){{
-  const s=scenes[i];
-  const cur=document.getElementById('simCursor'), ring=document.getElementById('simRing');
-  if(!cur) return;
-  const tgt=document.getElementById(s.box);const lb=document.getElementById('dLaunchBtn');if(lb&&tgt){{lb.href=tgt.getAttribute('href');lb.innerText='Open Step '+(i+1)+' \u2192';}}if(tgt){{cur.style.left=(tgt.offsetLeft+tgt.offsetWidth*0.65)+'px';cur.style.top=(tgt.offsetTop+tgt.offsetHeight*0.55)+'px';}}
-  for(let k=0;k<8;k++){{const el=document.getElementById('b'+k);if(el)el.style.borderColor='#334155';}}
-  setTimeout(()=>{{
-    const target=document.getElementById(s.box);
-    if(target) target.style.borderColor='#22c55e';
-    const tEl=document.getElementById(s.txt);
-    if(tEl) tEl.innerText=s.val;
-    document.getElementById('dBadge').innerText=s.b;
-    document.getElementById('dCaption').innerText=s.cap;
-    ring.style.opacity='1'; ring.style.transform='scale(1.6)';
-    setTimeout(()=>{{ring.style.opacity='0'; ring.style.transform='scale(0.8)';}},400);
-  }},600);
-}}
-function nextScene(){{dIdx=(dIdx+1)%scenes.length;runScene(dIdx);}}
-function prevScene(){{dIdx=(dIdx-1+scenes.length)%scenes.length;runScene(dIdx);}}
-function toggleDemo(){{dRun=!dRun;document.getElementById('dPlayBtn').innerText=dRun?'Pause':'Play';}}
-setInterval(()=>{{if(dRun) nextScene();}},3000);
-setTimeout(()=>runScene(0),400);
-async function saveVid(){{const r=await fetch('/api/v1/guide/set-video',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{pin:document.getElementById('vpin').value,video_url:document.getElementById('vurl').value}})}});const d=await r.json();document.getElementById('vres').innerText=d.message||d.detail;if(r.ok)setTimeout(()=>location.reload(),900);}}</script>""" 
-    return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta property="og:title" content="Worldwide Ad Center | Global & Nepal Ad Network"><meta property="og:description" content="Direct CPC advertising, 35 global sectors, all-Nepal construction tenders, and instant eSewa payouts."><meta property="og:type" content="website"><meta property="og:url" content="https://worldwide-ad-center-1.onrender.com"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:16px;line-height:1.6}}.box{{background:#1e293b;padding:18px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2,h3{{color:#fff;margin-top:0}}.step{{background:#0f172a;padding:12px;border-radius:8px;margin-bottom:8px;border-left:4px solid #38bdf8;font-size:13px}}.btn{{display:block;width:100%;padding:13px;background:#a855f7;color:#fff;border:none;border-radius:8px;font-weight:bold;margin-top:8px;cursor:pointer}}</style></head>
-    <body>{render_nav("Beginner Guide & Rules", "Home / Beginner Guide (English Subtitles)")}<div class="box" style="border:1px solid #22c55e;">
-      <span style="background:#22c55e;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">INTERACTIVE DEMO TOUR</span>
-      <h2 style="margin-top:6px;">How Global Users Operate Worldwide Ad Center</h2>
-      {player}
-      <div style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px;">
-        <div style="background:#0f172a;padding:10px;border-radius:8px;border-left:4px solid #38bdf8;"><b style="color:#38bdf8;font-size:12px;">STEP 1: Global Language &amp; Currency Setup (/)</b><p style="font-size:12px;margin:4px 0 0 0;">Choose any of 11 global languages (0 ms instant switching) and convert CPC rates across NPR, USD, INR, and EUR.</p></div>
-        <div style="background:#0f172a;padding:10px;border-radius:8px;border-left:4px solid #22c55e;"><b style="color:#22c55e;font-size:12px;">STEP 2: Ad Banner Studio &amp; AI Copy (/advertise)</b><p style="font-size:12px;margin:4px 0 0 0;">Generate AI ad copy, choose Banner Size, Target Region, and Daily Click Cap, preview live, and submit for approval.</p></div>
-        <div style="background:#0f172a;padding:10px;border-radius:8px;border-left:4px solid #f59e0b;"><b style="color:#f59e0b;font-size:12px;">STEP 3: Global &amp; eSewa Escrow Deposit (/deposit)</b><p style="font-size:12px;margin:4px 0 0 0;">Fund campaign credits via PayPal, Wise, Western Union, International Card/SWIFT, or eSewa QR (9717831225).</p></div>
-        <div style="background:#0f172a;padding:10px;border-radius:8px;border-left:4px solid #38bdf8;"><b style="color:#38bdf8;font-size:12px;">STEP 4: Publisher Ad Tag &amp; Global Payouts (/payout-hub)</b><p style="font-size:12px;margin:4px 0 0 0;">Embed the 1-line &lt;script&gt; tag or social partner link to earn 2.50 NPR ($0.019 USD) per verified click (60s anti-spam).</p></div>
-        <div style="background:#0f172a;padding:10px;border-radius:8px;border-left:4px solid #c084fc;"><b style="color:#c084fc;font-size:12px;">STEP 5: Global Procurement Tenders &amp; RFPs (/tenders)</b><p style="font-size:12px;margin:4px 0 0 0;">Browse verified international procurement tenders &amp; RFPs and send a 1-Tap Bid Inquiry directly to procurement desks.</p></div>
-        <div style="background:#0f172a;padding:10px;border-radius:8px;border-left:4px solid #22c55e;"><b style="color:#22c55e;font-size:12px;">STEP 6: Mail Center &amp; 35 Global Sectors (/mail &bull; /sectors)</b><p style="font-size:12px;margin:4px 0 0 0;">Reach universities, NGOs, banks, airlines, and enterprises worldwide using 1-tap outreach templates.</p></div>
-        <div style="background:#0f172a;padding:10px;border-radius:8px;border-left:4px solid #f59e0b;"><b style="color:#f59e0b;font-size:12px;">STEP 7: Advertiser Portal &amp; Signed Tax PDF (/advertiser-portal &bull; /documents)</b><p style="font-size:12px;margin:4px 0 0 0;">Pause/resume campaigns, verify deposits, and download PAN 123413983 Tax Invoices with permanent digital signature.</p></div>
-        <div style="background:#0f172a;padding:10px;border-radius:8px;border-left:4px solid #ef4444;"><b style="color:#ef4444;font-size:12px;">STEP 8: Admin Command Center &amp; Project Tree (/admin-desk &bull; /roadmap)</b><p style="font-size:12px;margin:4px 0 0 0;">Approve ads/payouts, export CSV accounting ledgers, download 1-Tap JSON backups, and inspect the Project Tree.</p></div>
-      </div>
-      <div style="margin-top:12px;padding-top:10px;border-top:1px solid #334155;">
-        <div style="font-size:11px;color:#94a3b8;margin-bottom:4px;">Admin Control: Paste YouTube Demo Video Link to Embed Live:</div>
-        <input id="vurl" placeholder="https://youtube.com..." style="width:100%;padding:10px;margin:4px 0;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box;font-size:12px;">
-        <div style="position:relative;display:flex;align-items:center;margin:4px 0;">
-          <input id="vpin" type="password" placeholder="Admin PIN" style="width:100%;padding:10px 38px 10px 10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box;font-size:12px;">
-          <button type="button" onclick="const p=document.getElementById('vpin');p.type=p.type==='password'?'text':'password';this.innerText=p.type==='password'?'👁️':'🙈';" style="position:absolute;right:10px;background:none;border:none;color:#38bdf8;font-size:16px;cursor:pointer;">👁️</button>
-        </div>
-        <button onclick="saveVid()" style="width:100%;padding:10px;background:#38bdf8;color:#0f172a;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:12px;margin-top:4px;">EMBED / UPDATE DEMO VIDEO</button>
-        <p id="vres" style="color:#22c55e;font-size:12px;margin:4px 0 0 0;"></p>
-      </div>
-    </div><script>
-let dIdx=0, dRun=true;
-const gScenes=[
-  {{b:'SCENE 1 / 8 • GLOBAL SETUP',box:'b0',txt:'t0',val:'11 Languages • $0.019 / 2.50 NPR',cap:'1. Switch between 11 global languages & 4 currencies (NPR, USD, INR, EUR) in 0 ms.'}},
-  {{b:'SCENE 2 / 8 • AD STUDIO',box:'b1',txt:'t1',val:'AI Copy + Custom Region Live!',cap:'2. Design banners in /advertise with AI copy, Banner Size, Region & Daily Cap.'}},
-  {{b:'SCENE 3 / 8 • GLOBAL DEPOSIT',box:'b2',txt:'t2',val:'PayPal / Wise / eSewa Verified!',cap:'3. Fund credits via PayPal, Wise, Western Union, Card/SWIFT or eSewa QR.'}},
-  {{b:'SCENE 4 / 8 • PUBLISHER TAG',box:'b3',txt:'t3',val:'+2.50 NPR Credited (Guarded)',cap:'4. Embed 1-line JS tag or social link to earn 2.50 NPR per verified click.'}},
-  {{b:'SCENE 5 / 8 • GLOBAL TENDERS',box:'b4',txt:'t4',val:'BID-98001 Inquiry Opened',cap:'5. Filter worldwide procurement tenders & RFPs with 1-Tap Bid Inquiry.'}},
-  {{b:'SCENE 6 / 8 • MAIL & SECTORS',box:'b5',txt:'t5',val:'Outreach Logged to Sent!',cap:'6. Select organizations across 35 global sectors & send 1-tap templates.'}},
-  {{b:'SCENE 7 / 8 • ADVERTISER PORTAL',box:'b6',txt:'t6',val:'PAN 123413983 Signed PDF Ready',cap:'7. Pause/resume ads in /advertiser-portal & download signed Tax PDFs.'}},
-  {{b:'SCENE 8 / 8 • ADMIN & TREE',box:'b7',txt:'t7',val:'1-Tap Backup & Tree Synced',cap:'8. Manage platform in /admin-desk, export CSV & inspect /roadmap Tree.'}}
-];
-function runScene(i){{
-  dIdx=(i+8)%8;
-  const s=gScenes.at(dIdx);
-  const cur=document.getElementById('simCursor'),ring=document.getElementById('simRing'),tgt=document.getElementById(s.box);
-  if(cur&&tgt){{
-    cur.style.left=(tgt.offsetLeft+tgt.offsetWidth*0.6)+'px';
-    cur.style.top=(tgt.offsetTop+tgt.offsetHeight*0.5)+'px';
-    if(ring){{ring.style.opacity='1';setTimeout(()=>ring.style.opacity='0',450);}}
-  }}
-  for(let k=0;k<8;k++){{const el=document.getElementById('b'+k);if(el)el.style.borderColor='#334155';}}
-  if(tgt)tgt.style.borderColor='#22c55e';
-  const bdg=document.getElementById('dBadge');if(bdg)bdg.innerText=s.b;
-  const tEl=document.getElementById(s.txt);if(tEl)tEl.innerText=s.val;
-  const cap=document.getElementById('dCaption');if(cap)cap.innerText=s.cap;
-  const lb=document.getElementById('dLaunchBtn');
-  if(lb&&tgt){{lb.href=tgt.getAttribute('href');lb.innerText='Open Step '+(dIdx+1)+' →';}}
-}}
-function nextScene(){{runScene(dIdx+1);}}
-function prevScene(){{runScene(dIdx-1);}}
-function toggleDemo(){{dRun=!dRun;const btn=document.getElementById('dPlayBtn');if(btn)btn.innerText=dRun?'Pause':'Play';}}
-setInterval(()=>{{if(dRun)nextScene();}},2600);
-runScene(0);
-async function saveVid(){{
-  const u=document.getElementById('vurl').value.trim(),p=document.getElementById('vpin').value.trim();
-  const r=await fetch('/api/v1/save-demo-video',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{url:u,pin:p}})}});
-  const d=await r.json();document.getElementById('vres').innerText=d.message||d.detail;if(r.ok)setTimeout(()=>location.reload(),900);
-}}
-</script>
-<div class="box"><h3>Official Moderation Standards</h3>
+    demo_box = f"""<div class="box"><h3>Official Moderation Standards</h3>
     <div class="step" style="border-left-color:#22c55e;"><b>&#128591; Grateful Acceptance:</b> "Thank you for partnering with Worldwide Ad Center! We are grateful for your submission—your campaign is now live."</div>
     <div class="step" style="border-left-color:#f59e0b;"><b>&#129309; Humble Apology / Rejection:</b> "We sincerely apologize, but we cannot approve this submission under our safety/clarity rules. Please edit and resubmit anytime."</div>
     <div class="step" style="border-left-color:#a855f7;"><b>&#129529; System Scanner &amp; Cache Cleaner:</b><button class="btn" onclick="localStorage.clear();sessionStorage.clear();document.getElementById('cln').innerText='Scan Complete: Cache cleared, 0 spam trackers, mobile controls healthy.';">RUN SCANNER &amp; CLEANER</button><p id="cln" style="color:#22c55e;font-size:12px;margin:6px 0 0 0;"></p></div></div>{FOOTER}<div id="bidModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.85);z-index:9999;align-items:center;justify-content:center;padding:16px;">
@@ -2778,6 +2661,41 @@ async def ai_assistant_page():
       out.innerText=d.answer||'No response';
     }}
     </script>{FOOTER}</body></html>"""
+
+@app.get("/outreach", response_class=HTMLResponse)
+async def strategic_outreach_hub():
+    return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#1e293b;padding:16px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2,h3{{color:#fff;margin-top:0}}.card{{background:#0f172a;padding:12px;border-radius:10px;border-left:4px solid #38bdf8;margin-bottom:10px}}</style></head>
+    <body>{render_nav("Advertise, Regular Accounts & Global Outreach", "Home / Advertise & Strategic Outreach")}
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;">
+      <a href="/advertise" style="background:#1e293b;color:#22c55e;border:1px solid #22c55e;text-align:center;padding:9px 4px;border-radius:8px;font-weight:bold;font-size:11px;text-decoration:none;">1. Advertise With Us</a>
+      <a href="/advertiser-portal" style="background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;text-align:center;padding:9px 4px;border-radius:8px;font-weight:bold;font-size:11px;text-decoration:none;">2. Regular Advertiser</a>
+      <a href="/outreach" style="background:#c084fc;color:#0f172a;text-align:center;padding:9px 4px;border-radius:8px;font-weight:bold;font-size:11px;text-decoration:none;">3. Strategic Outreach</a>
+    </div>
+    <div class="box" style="border:1px solid #c084fc;">
+      <span style="background:#c084fc;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">TARGETED INSTITUTIONAL &amp; GLOBAL OUTREACH</span>
+      <h2 style="margin-top:8px;">Global Brands, Investors, Donors, Social Prizes, Grants &amp; Scholarships</h2>
+      <p style="font-size:12px;">Connect legalized global enterprises, philanthropic foundations, social impact awards, and educational grant programs directly with verified international audiences:</p>
+      <div class="card" style="border-left-color:#22c55e;">
+        <b>1. Established &amp; Legalized World Brands:</b> Multi-region brand safety, 11-language localization, and IRD PAN 123413983 tax-compliant invoicing.<br>
+        <a href="/mail?to=difft40y@gmail.com&subject=Established%20World%20Brand%20Partnership" style="color:#22c55e;font-size:11px;font-weight:bold;">Launch Brand Partnership Inquiry &rarr;</a>
+      </div>
+      <div class="card" style="border-left-color:#38bdf8;">
+        <b>2. Global Impact Investors &amp; Institutional Partners:</b> Strategic equity, infrastructure syndication, and cross-border digital expansion.<br>
+        <a href="/mail?to=difft40y@gmail.com&subject=Investor%20%26%20Strategic%20Capital%20Inquiry" style="color:#38bdf8;font-size:11px;font-weight:bold;">Connect With Investor Desk &rarr;</a>
+      </div>
+      <div class="card" style="border-left-color:#f59e0b;">
+        <b>3. Philanthropic Donors &amp; Humanitarian Foundations:</b> Transparent campaign reach and verified impact reporting for NGOs and foundations.<br>
+        <a href="/mail?to=difft40y@gmail.com&subject=Philanthropic%20Donor%20%26%20Foundation%20Outreach" style="color:#f59e0b;font-size:11px;font-weight:bold;">Submit Donor / Foundation Notice &rarr;</a>
+      </div>
+      <div class="card" style="border-left-color:#c084fc;">
+        <b>4. International Social Prizes &amp; Innovation Awards:</b> Promote global sustainability prizes, civic awards, and youth innovation challenges.<br>
+        <a href="/mail?to=difft40y@gmail.com&subject=Social%20Prize%20%26%20Award%20Listing" style="color:#c084fc;font-size:11px;font-weight:bold;">Publish Social Prize Call &rarr;</a>
+      </div>
+      <div class="card" style="border-left-color:#38bdf8;">
+        <b>5. Global Grants &amp; Academic Scholarships:</b> Reach students, researchers, and social enterprises across 11 languages with zero barrier.<br>
+        <a href="/mail?to=difft40y@gmail.com&subject=Global%20Grant%20%26%20Scholarship%20Listing" style="color:#38bdf8;font-size:11px;font-weight:bold;">Publish Grant or Scholarship &rarr;</a>
+      </div>
+    </div>{FOOTER}</body></html>"""
 
 @app.exception_handler(Exception)
 async def global_err_handler(request, exc):
