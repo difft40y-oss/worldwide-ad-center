@@ -125,6 +125,17 @@ def sync_original_global_records(db):
             except Exception: pass
 
 def ensure_all_tables(db):
+    for q in [
+        "CREATE TABLE IF NOT EXISTS wac_payouts (payout_id TEXT PRIMARY KEY, recipient TEXT, gateway TEXT, account_details TEXT, amount_npr REAL, status TEXT, ts TEXT)",
+        "ALTER TABLE deposits ADD COLUMN IF NOT EXISTS handshake_id TEXT DEFAULT ''",
+        "ALTER TABLE deposits ADD COLUMN IF NOT EXISTS gateway TEXT DEFAULT 'Global / Wallet'"
+    ]:
+        try:
+            db.execute(q)
+            db.commit()
+        except Exception:
+            try: db.rollback()
+            except Exception: pass
     try: db.rollback()
     except Exception: pass
     ddls = [
@@ -1944,103 +1955,119 @@ function copyBidCnt(){{
 </script></body></html>"""
 
 @app.get("/deposit", response_class=HTMLResponse)
-async def deposit_page():
-    qr_html = '<div style="background:#fff;color:#0f172a;padding:10px;border-radius:8px;font-weight:bold;font-size:12px;display:inline-block;margin-top:8px;">eSewa ID: 9717831225</div>'
-    try:
-        import io, qrcode, qrcode.image.svg
-        img = qrcode.make("esewa://pay?id=9717831225&name=Hari%20Prasad%20Parajuli", image_factory=qrcode.image.svg.SvgPathImage)
-        buf = io.BytesIO()
-        img.save(buf)
-        svg_str = buf.getvalue().decode("utf-8")
-        qr_html = f'<div style="width:140px;height:140px;background:#fff;padding:6px;border-radius:8px;margin-top:8px;border:2px solid #22c55e;">{svg_str}</div>'
-    except Exception:
-        pass
-    return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#1e293b;padding:18px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2,h3{{color:#fff;margin-top:0}}input,select{{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#fff;box-sizing:border-box;font-size:13px}}.btn{{width:100%;padding:13px;background:#22c55e;color:#0f172a;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:13px}}svg{{width:100%;height:100%;}}</style></head>
-    <body>{render_nav("Global Ad Credits & Funding", "Home / Deposit Credits")}
+async def deposit_hub(db: DBWrapper = Depends(get_db)):
+    ensure_all_tables(db)
+    return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#1e293b;padding:16px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2,h3{{color:#fff;margin-top:0}}.gw{{background:#0f172a;padding:12px;border-radius:10px;border:1px solid #334155;margin-bottom:8px}}input,select{{width:100%;padding:11px;margin:5px 0 10px 0;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#fff;box-sizing:border-box;font-size:13px}}.btn{{width:100%;padding:12px;background:#22c55e;color:#0f172a;border:none;border-radius:8px;font-weight:bold;cursor:pointer}}</style></head>
+    <body>{render_nav("Unified Pay & Receive Settlement Hub", "Home / Deposit & Pay")}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+      <a href="/deposit" style="background:#22c55e;color:#0f172a;text-align:center;padding:10px;border-radius:8px;font-weight:bold;font-size:12px;text-decoration:none;">&#128179; PAY / FUND ESCROW</a>
+      <a href="/payout-hub" style="background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;text-align:center;padding:10px;border-radius:8px;font-weight:bold;font-size:12px;text-decoration:none;">&#128184; RECEIVE / PAYOUTS</a>
+    </div>
     <div class="box" style="border:1px solid #38bdf8;">
-      <span style="background:#38bdf8;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">WORLDWIDE FUNDING GATEWAYS</span>
-      <h2 style="margin-top:8px;">Fund Your Advertising Balance</h2>
-      <p style="font-size:12px;color:#cbd5e1;">Standard Verified CPC Rate: <b style="color:#22c55e;">$0.019 USD / &euro;0.017 EUR / 2.50 NPR</b> per human click (unlimited free impressions).</p>
-      <div style="display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0;">
-        <div style="background:#0f172a;padding:12px;border-radius:8px;border-left:4px solid #38bdf8;">
-          <b style="color:#38bdf8;font-size:12px;">&#127758; Global Gateways (PayPal, Wise, Western Union, Cards &amp; SWIFT)</b>
-          <p style="font-size:12px;margin:4px 0 0 0;">Send international deposits in <b>USD, EUR, GBP, AUD, or JPY</b> via <b>PayPal, Wise, Western Union (MTCN), International Visa/Mastercard, or SWIFT Bank Wire</b> to our verified Global Settlement Desk: <b style="color:#fff;">difft40y@gmail.com</b></p>
+      <span style="background:#38bdf8;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">UNIFIED GLOBAL &amp; LOCAL GATEWAYS</span>
+      <h2 style="margin-top:8px;">Select Any Payment Method &amp; Trigger Instant Handshake</h2>
+      <div class="gw" style="border-left:4px solid #38bdf8;"><b>1. PayPal / Wise / International Card:</b> Send to <code style="color:#38bdf8;">difft40y@gmail.com</code> (USD, EUR, GBP, AUD, CAD, JPY).</div>
+      <div class="gw" style="border-left:4px solid #f59e0b;"><b>2. Western Union / SWIFT Bank Wire:</b> Beneficiary: <b>Hari Prasad Parajuli</b> &bull; Submit MTCN or Wire Ref below.</div>
+      <div class="gw" style="border-left:4px solid #22c55e;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:180px;">
+          <b>3. eSewa Instant Mobile Wallet:</b><br>
+          Merchant ID: <code style="color:#22c55e;font-size:13px;">9717831225</code> (Hari Prasad Parajuli)<br>
+          <small style="color:#94a3b8;">Scan QR or transfer directly, then submit Transaction Code below.</small>
         </div>
-        <div style="background:#0f172a;padding:12px;border-radius:8px;border-left:4px solid #22c55e;">
-          <b style="color:#22c55e;font-size:12px;">&#128241; Digital &amp; Mobile Wallets (eSewa / Regional)</b>
-          <p style="font-size:12px;margin:4px 0 0 0;">Scan our verified merchant QR or transfer directly to eSewa ID: <b style="color:#fff;">9717831225</b> (Hari Prasad Parajuli)</p>
-          {qr_html}
-        </div>
+        <img src="/api/v1/esewa-qr.svg" alt="eSewa QR 9717831225" style="width:92px;height:92px;background:#fff;padding:4px;border-radius:8px;border:2px solid #22c55e;">
       </div>
     </div>
-    <div class="box">
-      <h3>Step 2: Submit Payment Receipt for Instant Activation</h3>
-      <p style="font-size:12px;">Enter your payment method and transaction ID / MTCN / Reference below for instant Telegram alert &amp; escrow credit:</p>
-      <select id="dMethod">
-        <option value="PayPal">PayPal Transfer</option>
-        <option value="Wise">Wise International Transfer</option>
-        <option value="Western Union">Western Union (MTCN)</option>
-        <option value="Card / SWIFT Wire">International Card / SWIFT Wire</option>
-        <option value="eSewa Wallet">eSewa Mobile Wallet (9717831225)</option>
+    <div class="box" style="border:1px solid #22c55e;">
+      <h3>Instant Payment Handshake Verification</h3>
+      <input id="dpCid" value="AD-1" placeholder="Campaign ID (e.g. AD-1)">
+      <select id="dpGw">
+        <option value="PayPal">PayPal</option>
+        <option value="Wise">Wise (TransferWise)</option>
+        <option value="Western Union (MTCN)">Western Union (MTCN)</option>
+        <option value="SWIFT Bank Wire">International SWIFT Bank Wire</option>
+        <option value="eSewa (9717831225)">eSewa Wallet (9717831225)</option>
       </select>
-      <input id="dCamp" placeholder="Campaign ID or Advertiser Email (e.g. AD-1)">
-      <input id="dAmt" type="number" step="0.01" placeholder="Amount Deposited (in NPR equivalent, e.g. 2500)">
-      <input id="dRef" placeholder="Transaction ID / PayPal Ref / Western Union MTCN">
-      <button class="btn" type="button" onclick="subDep()">VERIFY GLOBAL DEPOSIT RECEIPT</button>
-      <p id="dRes" style="color:#22c55e;font-size:12px;margin-top:8px;"></p>
+      <input id="dpAmt" type="number" value="1250" placeholder="Amount (NPR equivalent, e.g. 1250)">
+      <input id="dpRef" placeholder="Transaction ID / MTCN / Wire Reference (Required)">
+      <button type="button" class="btn" onclick="submitHandshake()">GENERATE INSTANT HANDSHAKE &amp; CREDIT ESCROW</button>
+      <div id="dpOut" style="margin-top:10px;font-size:12px;color:#22c55e;font-weight:bold;"></div>
     </div>{FOOTER}
     <script>
-    async function subDep(){{
-      const m=document.getElementById('dMethod').value, cid=document.getElementById('dCamp').value.trim(), amt=document.getElementById('dAmt').value.trim(), ref=document.getElementById('dRef').value.trim();
-      if(!amt||!ref){{document.getElementById('dRes').innerText='Please enter amount and transaction reference.';return;}}
-      const r=await fetch('/api/v1/deposit',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{campaign_id:cid||'AD-1',amount_npr:parseFloat(amt),txn_ref:m+': '+ref}})}});
+    async function submitHandshake(){{
+      const cid=document.getElementById('dpCid').value.trim(), gw=document.getElementById('dpGw').value, amt=parseFloat(document.getElementById('dpAmt').value||'0'), ref=document.getElementById('dpRef').value.trim();
+      if(!ref||amt<=0){{document.getElementById('dpOut').innerText='Please enter a valid Amount and Transaction Reference.';return;}}
+      const r=await fetch('/api/v1/deposit',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{campaign_id:cid,gateway:gw,amount:amt,txn_ref:ref}})}});
       const d=await r.json();
-      document.getElementById('dRes').innerText=d.message||d.detail||'Submitted!';
+      document.getElementById('dpOut').innerHTML=d.message||d.detail||'Handshake recorded!';
     }}
     </script></body></html>"""
+
+@app.post("/api/v1/payout/request")
+async def request_payout_handshake(req: dict, db: DBWrapper = Depends(get_db)):
+    ensure_all_tables(db)
+    import uuid, datetime
+    rec = str(req.get("recipient", "")).strip()
+    gw = str(req.get("gateway", "PayPal")).strip()
+    acct = str(req.get("account_details", "")).strip()
+    amt = float(req.get("amount_npr", 0) or 0)
+    if not rec or not acct or amt <= 0:
+        raise HTTPException(status_code=400, detail="Recipient name, payout destination, and positive amount are required.")
+    pid = "PAY-" + uuid.uuid4().hex[:6].upper()
+    ts = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+    db.execute("INSERT INTO wac_payouts (payout_id, recipient, gateway, account_details, amount_npr, status, ts) VALUES (?, ?, ?, ?, ?, 'Pending Verification', ?)", (pid, rec, gw, acct, amt, ts))
+    db.commit()
+    try:
+        send_tg(f"💸 NEW PAYOUT HANDSHAKE: {pid} | {rec} | {amt} NPR via {gw} ({acct})")
+        send_email_notice(db, acct, f"Payout Handshake {pid} Initiated — Worldwide Ad Center", f"Your payout request {pid} for {amt} NPR via {gw} ({acct}) is logged and queued for settlement.")
+    except Exception:
+        pass
+    return {"message": f"✅ Instant Payout Handshake Created: <b>{pid}</b> ({amt} NPR via {gw}). Track anytime at /status?id={pid}"}
 
 @app.get("/payout-hub", response_class=HTMLResponse)
-async def payout_hub():
-    avail_npr = 2.5
-    return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#1e293b;padding:18px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2,h3{{color:#fff;margin-top:0}}input,select{{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#fff;box-sizing:border-box;font-size:13px}}.btn{{width:100%;padding:13px;background:#22c55e;color:#0f172a;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:13px}}</style></head>
-    <body>{render_nav("Global Payout Hub", "Home / Payout Hub")}
-    <div style="background:#0f172a;border:1px solid #38bdf8;border-left:4px solid #38bdf8;border-radius:10px;padding:12px;margin-bottom:14px;">
-      <div style="font-size:11px;font-weight:bold;color:#38bdf8;">&#128204; Key Settlement &amp; Verification Note</div>
-      <p style="font-size:12px;color:#e2e8f0;margin:4px 0 0 0;"><b>PayPal, Wise, and eSewa</b> requests are processed after click-guard verification. <b>Western Union (MTCN) &amp; SWIFT Bank Wires</b> undergo manual admin receipt verification before settlement release.</p>
-    </div><div class="box" style="border:1px solid #22c55e;">
-      <span style="background:#22c55e;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">WORLDWIDE PUBLISHER &amp; CREATOR SETTLEMENTS</span>
-      <h2 style="margin-top:8px;">Global &amp; Instant Wallet Withdrawals</h2>
-      <div style="background:#0f172a;padding:12px;border-radius:8px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:12px;color:#94a3b8;">Verified Escrow Balance:</span>
-        <b style="font-size:18px;color:#22c55e;">{avail_npr} NPR (~${round(avail_npr/134.0, 2)} USD)</b>
-      </div>
-      <p style="font-size:12px;color:#cbd5e1;">Supported Global &amp; Regional Withdrawal Channels: <b>PayPal, Wise, Western Union, International Visa/Mastercard, SWIFT Bank Wire, and eSewa</b>.</p>
-      <select id="pMethod">
+async def payout_hub_page(db: DBWrapper = Depends(get_db)):
+    ensure_all_tables(db)
+    clk = db.execute("SELECT COUNT(*) FROM clicks WHERE escrow_status='locked'").fetchone()[0] or 0
+    avail = round(float(clk) * 2.50, 2)
+    try:
+        p_rows = db.execute("SELECT payout_id, recipient, gateway, amount_npr, status, ts FROM wac_payouts ORDER BY ts DESC LIMIT 10").fetchall()
+    except Exception:
+        try: db.rollback()
+        except Exception: pass
+        p_rows = []
+    hist = "".join([f'<div style="background:#0f172a;padding:10px;border-radius:8px;margin-bottom:8px;border-left:4px solid #38bdf8;"><b style="color:#fff;">{r[0]} &bull; {r[1]}</b><div style="font-size:11px;color:#38bdf8;">{r[3]} NPR via {r[2]} &bull; {r[4]} ({r[5]})</div></div>' for r in p_rows]) or '<p style="font-size:12px;color:#94a3b8;">No payout requests submitted yet.</p>'
+    return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#1e293b;padding:16px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2,h3{{color:#fff;margin-top:0}}input,select{{width:100%;padding:11px;margin:5px 0 10px 0;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#fff;box-sizing:border-box;font-size:13px}}.btn{{width:100%;padding:12px;background:#38bdf8;color:#0f172a;border:none;border-radius:8px;font-weight:bold;cursor:pointer}}</style></head>
+    <body>{render_nav("Unified Pay & Receive Settlement Hub", "Home / Payout Hub")}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+      <a href="/deposit" style="background:#1e293b;color:#22c55e;border:1px solid #22c55e;text-align:center;padding:10px;border-radius:8px;font-weight:bold;font-size:12px;text-decoration:none;">&#128179; PAY / FUND ESCROW</a>
+      <a href="/payout-hub" style="background:#38bdf8;color:#0f172a;text-align:center;padding:10px;border-radius:8px;font-weight:bold;font-size:12px;text-decoration:none;">&#128184; RECEIVE / PAYOUTS</a>
+    </div>
+    <div class="box" style="border:1px solid #22c55e;">
+      <span style="background:#22c55e;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">VERIFIED ESCROW EARNINGS</span>
+      <h2 style="margin-top:8px;">Available Escrow Pool: {avail} NPR</h2>
+      <p style="font-size:12px;color:#cbd5e1;">Request direct payout to PayPal, Wise, Western Union, SWIFT Bank Wire, or eSewa with an Instant Payout Handshake ID:</p>
+      <input id="poRec" placeholder="Full Legal / Account Holder Name">
+      <select id="poGw">
         <option value="PayPal">PayPal (Global Email)</option>
-        <option value="Wise">Wise (Multi-Currency IBAN / Email)</option>
-        <option value="Western Union">Western Union (Full Name &amp; Country)</option>
-        <option value="Card / SWIFT Wire">International Card / SWIFT Bank Wire</option>
-        <option value="eSewa Wallet">eSewa Mobile Wallet (Nepal)</option>
+        <option value="Wise">Wise (Global Multi-Currency)</option>
+        <option value="Western Union">Western Union Cash Pickup</option>
+        <option value="SWIFT Bank Wire">International SWIFT Bank Wire</option>
+        <option value="eSewa">eSewa Mobile Wallet</option>
       </select>
-      <input id="pPub" value="pub_dev_773x92" placeholder="Publisher ID (e.g. pub_dev_773x92)">
-      <input id="pDest" placeholder="Recipient Email / IBAN / SWIFT / Wallet ID">
-      <input id="pAmt" type="number" step="0.01" value="{avail_npr}" placeholder="Withdrawal Amount (NPR)">
-      <button class="btn" type="button" onclick="reqPay()">REQUEST GLOBAL / WALLET PAYOUT</button>
-      <p id="pRes" style="color:#22c55e;font-size:12px;margin-top:8px;"></p>
-    </div>{FOOTER}
+      <input id="poAcct" placeholder="Payout Email, IBAN/SWIFT, Country/City, or eSewa ID">
+      <input id="poAmt" type="number" value="{avail if avail > 0 else 500}" placeholder="Payout Amount (NPR)">
+      <button type="button" class="btn" onclick="reqPayout()">INITIATE INSTANT PAYOUT HANDSHAKE</button>
+      <div id="poOut" style="margin-top:10px;font-size:12px;color:#22c55e;font-weight:bold;"></div>
+    </div>
+    <div class="box"><h3>Recent Payout Handshakes ({len(p_rows)})</h3>{hist}</div>{FOOTER}
     <script>
-    async function reqPay(){{
-      const m=document.getElementById('pMethod').value, pub=document.getElementById('pPub').value.trim(), dest=document.getElementById('pDest').value.trim(), amt=document.getElementById('pAmt').value.trim();
-      if(!dest||!amt){{document.getElementById('pRes').innerText='Please enter your payout destination and amount.';return;}}
-      const r=await fetch('/api/v1/payout/esewa',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{publisher_id:pub,wallet_phone:m+': '+dest,amount_npr:parseFloat(amt)}})}});
+    async function reqPayout(){{
+      const rec=document.getElementById('poRec').value.trim(), gw=document.getElementById('poGw').value, acct=document.getElementById('poAcct').value.trim(), amt=parseFloat(document.getElementById('poAmt').value||'0');
+      const r=await fetch('/api/v1/payout/request',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{recipient:rec,gateway:gw,account_details:acct,amount_npr:amt}})}});
       const d=await r.json();
-      document.getElementById('pRes').innerText=d.message||d.detail||JSON.stringify(d);
+      document.getElementById('poOut').innerHTML=d.message||d.detail||'Submitted!';
+      if(r.ok)setTimeout(()=>location.reload(),1500);
     }}
     </script></body></html>"""
-
-
-
-
 
 @app.get("/social-partners", response_class=HTMLResponse)
 async def social_partners_page(db: DBWrapper = Depends(get_db)):
