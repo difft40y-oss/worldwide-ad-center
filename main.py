@@ -479,6 +479,22 @@ async def root_hub(db: DBWrapper = Depends(get_db)):
             <button onclick="setCur('EUR',0.0068)" style="background:#0f172a;color:#cbd5e1;border:1px solid #475569;border-radius:4px;padding:3px 6px;font-size:10px;font-weight:bold;cursor:pointer;">EUR</button>
         </div>
     </div>
+    <div style="background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);border:1px solid #38bdf8;border-radius:14px;padding:18px;margin-bottom:14px;">
+      <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:11px;color:#38bdf8;font-weight:bold;margin-bottom:8px;">
+        <span>&#9989; Verified Network</span> &bull; <span>&#128226; Live Campaigns</span> &bull; <span>&#128269; Public Tracker</span> &bull; <span>&#127760; 11 Languages</span>
+      </div>
+      <h1 style="color:#fff;font-size:21px;line-height:1.3;margin:0 0 8px 0;">Reach Global Audiences Across 11 Languages</h1>
+      <p style="color:#cbd5e1;font-size:13px;margin:0 0 14px 0;">Launch verified campaigns, connect with global agencies, and track every submission in real time.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+        <a href="/advertise" style="background:#22c55e;color:#0f172a;text-align:center;padding:12px 8px;border-radius:8px;font-weight:bold;font-size:13px;text-decoration:none;">&#128640; Join Network</a>
+        <a href="/status" style="background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;text-align:center;padding:12px 8px;border-radius:8px;font-weight:bold;font-size:13px;text-decoration:none;">&#128269; Check Status</a>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:11px;background:#0f172a;padding:8px;border-radius:8px;border:1px solid #334155;">
+        <div><b style="color:#22c55e;">1. Join</b><br><span style="color:#94a3b8;">Pick Goal</span></div>
+        <div><b style="color:#38bdf8;">2. Create</b><br><span style="color:#94a3b8;">Design Ad</span></div>
+        <div><b style="color:#c084fc;">3. Track</b><br><span style="color:#94a3b8;">Live Status</span></div>
+      </div>
+    </div>
     <div class="box" style="border:1px solid #38bdf8;background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
         <span style="background:#22c55e;color:#0f172a;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:bold;">LIVE SPONSORED AD SHOWCASE</span>
@@ -530,7 +546,7 @@ async def root_hub(db: DBWrapper = Depends(get_db)):
         <a href="/documents" style="display:flex;align-items:center;justify-content:center;min-height:46px;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;padding:10px 8px;border-radius:10px;text-align:center;font-weight:bold;text-decoration:none;font-size:12px;">9. INVOICE, RECEIPT &amp; TAX PDF</a>
         <button onclick="tgHealth()" style="display:flex;align-items:center;justify-content:center;min-height:46px;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;padding:10px 8px;border-radius:10px;font-weight:bold;font-size:12px;cursor:pointer;">10. SEND TELEGRAM HEALTH REPORT</button>
       </div>
-      <a href="/admin-desk" style="display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:8px;background:#0f172a;border:1px solid #ef4444;color:#fca5a5;padding:10px 8px;border-radius:10px;text-align:center;font-weight:bold;text-decoration:none;font-size:12px;">11. ONE-TAP ADMIN COMMAND CENTER</a>
+      
     </div>{FOOTER}<div id="bidModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.85);z-index:9999;align-items:center;justify-content:center;padding:16px;">
   <div style="background:#1e293b;border:1px solid #38bdf8;border-radius:14px;padding:18px;max-width:400px;width:100%;box-shadow:0 12px 30px rgba(0,0,0,0.7);">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
