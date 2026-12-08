@@ -1341,7 +1341,7 @@ async def export_full_backup(pin: str = "", db: DBWrapper = Depends(get_db)):
         valid_pin = str(os.environ.get("ADMIN_PIN", "1234")).strip()
         if str(pin).strip() != valid_pin:
             return Response(content=json.dumps({"error": "Invalid Admin PIN"}), status_code=403, media_type="application/json")
-        tables = ["ad_campaigns", "impressions", "clicks", "tenders", "deposits", "careers", "editorial", "wac_mail", "settings"]
+        tables = ["ad_campaigns", "impressions", "clicks", "tenders", "deposits", "careers", "editorial", "wac_mail", "wac_payouts", "settings"]
         dump = {"exported_at": int(time.time()), "service": "Worldwide Ad Center", "tables": {}}
         for tb in tables:
             try:
@@ -1373,7 +1373,7 @@ async def restore_full_backup(req: dict, db: DBWrapper = Depends(get_db)):
         "settings": "(id, default_wallet, cpc_rate, qr_img, perm_sig)"
     }
     for tb, rows in tables.items():
-        if not rows or tb not in ["ad_campaigns", "tenders", "impressions", "clicks", "deposits", "careers", "editorial", "wac_mail", "settings"]:
+        if not rows or tb not in ["ad_campaigns", "tenders", "impressions", "clicks", "deposits", "careers", "editorial", "wac_mail", "wac_payouts", "settings"]:
             continue
         cols = col_map.get(tb, "")
         for r in rows:
