@@ -126,6 +126,10 @@ def sync_original_global_records(db):
 
 def ensure_all_tables(db):
     for q in [
+                "CREATE TABLE IF NOT EXISTS saved_banners (id TEXT PRIMARY KEY, headline TEXT, subtext TEXT, btn_text TEXT, target_url TEXT, img_data TEXT, expires_at INTEGER)",
+        "CREATE TABLE IF NOT EXISTS social_links (id TEXT PRIMARY KEY, platform TEXT, partner TEXT, target_url TEXT, ts TEXT)",
+        "CREATE TABLE IF NOT EXISTS trust_badges (id TEXT PRIMARY KEY, brand_name TEXT, domain TEXT, tier TEXT, ts TEXT)",
+        "CREATE TABLE IF NOT EXISTS wac_feedback (id TEXT PRIMARY KEY, category TEXT, sender TEXT, message TEXT, ts TEXT)",
         "CREATE TABLE IF NOT EXISTS wac_payouts (payout_id TEXT PRIMARY KEY, recipient TEXT, gateway TEXT, account_details TEXT, amount_npr REAL, status TEXT, ts TEXT)",
         "ALTER TABLE deposits ADD COLUMN IF NOT EXISTS handshake_id TEXT DEFAULT ''",
         "ALTER TABLE deposits ADD COLUMN IF NOT EXISTS gateway TEXT DEFAULT 'Global / Wallet'"
@@ -1318,7 +1322,7 @@ async def visual_banner_studio():
       ctx.strokeStyle=cols[1]; ctx.lineWidth=4; ctx.strokeRect(4,4,632,212);
       ctx.fillStyle=cols[1]; ctx.font='bold 14px sans-serif'; ctx.fillText((document.getElementById('bnTag').value||'').toUpperCase(),28,42);
       ctx.fillStyle='#ffffff'; ctx.font='bold 26px sans-serif'; ctx.fillText((document.getElementById('bnHl').value||'').slice(0,42),28,88);
-      ctx.fillStyle='#cbd5e1'; ctx.font='16px sans-serif'; ctx.fillText((document.getElementById('bnSub').value||'').slice(0,62),28,125);
+      ctx.fillStyle='#cbd5e1'; ctx.font='13px sans-serif'; ctx.fillText((document.getElementById('bnSub').value||'').slice(0,68),28,125);
       ctx.fillStyle=cols[2]; ctx.beginPath(); ctx.roundRect(28,150,210,42,8); ctx.fill();
       ctx.fillStyle='#0f172a'; ctx.font='bold 16px sans-serif'; ctx.fillText((document.getElementById('bnCta').value||'Learn More').slice(0,22),46,177);
       ctx.fillStyle='#94a3b8'; ctx.font='12px sans-serif'; ctx.fillText('Worldwide Ad Center',485,195);
@@ -1357,7 +1361,7 @@ async def export_full_backup(pin: str = "", db: DBWrapper = Depends(get_db)):
         valid_pin = str(os.environ.get("ADMIN_PIN", "1234")).strip()
         if str(pin).strip() != valid_pin:
             return Response(content=json.dumps({"error": "Invalid Admin PIN"}), status_code=403, media_type="application/json")
-        tables = ["ad_campaigns", "impressions", "clicks", "tenders", "deposits", "careers", "editorial", "wac_mail", "wac_payouts", "settings"]
+        tables = ["ad_campaigns", "impressions", "clicks", "tenders", "deposits", "careers", "editorial", "wac_mail", "wac_payouts", "saved_banners", "social_links", "trust_badges", "wac_feedback", "settings"]
         dump = {"exported_at": int(time.time()), "service": "Worldwide Ad Center", "tables": {}}
         for tb in tables:
             try:
@@ -1389,7 +1393,7 @@ async def restore_full_backup(req: dict, db: DBWrapper = Depends(get_db)):
         "settings": "(id, default_wallet, cpc_rate, qr_img, perm_sig)"
     }
     for tb, rows in tables.items():
-        if not rows or tb not in ["ad_campaigns", "tenders", "impressions", "clicks", "deposits", "careers", "editorial", "wac_mail", "wac_payouts", "settings"]:
+        if not rows or tb not in ["ad_campaigns", "tenders", "impressions", "clicks", "deposits", "careers", "editorial", "wac_mail", "wac_payouts", "saved_banners", "social_links", "trust_badges", "wac_feedback", "settings"]:
             continue
         cols = col_map.get(tb, "")
         for r in rows:
@@ -1885,7 +1889,7 @@ async def deposit_hub(db: DBWrapper = Depends(get_db)):
           Merchant ID: <code style="color:#22c55e;font-size:13px;">9717831225</code> (Hari Prasad Parajuli)<br>
           <small style="color:#94a3b8;">Scan QR or transfer directly, then submit Transaction Code below.</small>
         </div>
-        <img src="/api/v1/esewa-qr.svg" alt="eSewa QR 9717831225" style="width:92px;height:92px;background:#fff;padding:4px;border-radius:8px;border:2px solid #22c55e;">
+        <svg viewBox="0 0 60 60" style="width:88px;height:88px;background:#fff;padding:4px;border-radius:8px;border:2px solid #22c55e;flex-shrink:0;"><rect x="4" y="4" width="16" height="16" fill="none" stroke="#0f172a" stroke-width="3"/><rect x="8" y="8" width="8" height="8" fill="#0f172a"/><rect x="40" y="4" width="16" height="16" fill="none" stroke="#0f172a" stroke-width="3"/><rect x="44" y="8" width="8" height="8" fill="#0f172a"/><rect x="4" y="40" width="16" height="16" fill="none" stroke="#0f172a" stroke-width="3"/><rect x="8" y="44" width="8" height="8" fill="#0f172a"/><rect x="26" y="6" width="8" height="8" fill="#16a34a"/><rect x="24" y="24" width="12" height="12" fill="#16a34a"/><rect x="6" y="26" width="10" height="8" fill="#0f172a"/><rect x="42" y="26" width="12" height="8" fill="#0f172a"/><rect x="26" y="42" width="8" height="12" fill="#0f172a"/><rect x="40" y="42" width="14" height="12" fill="#16a34a"/></svg>
       </div>
     </div>
     <div class="box" style="border:1px solid #22c55e;">
