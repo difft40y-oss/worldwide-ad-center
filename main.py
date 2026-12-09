@@ -598,7 +598,7 @@ async def advertise_portal(db: DBWrapper = Depends(get_db)):
     now = int(time.time())
     db.execute("DELETE FROM saved_banners WHERE expires_at < ?", (now,))
     db.commit()
-    rows = db.execute("SELECT draft_id, headline, subtext, img_data, expires_at FROM saved_banners ORDER BY expires_at DESC LIMIT 8").fetchall()
+    rows = db.execute("SELECT id, headline, subtext, img_data, expires_at FROM saved_banners ORDER BY expires_at DESC LIMIT 8").fetchall()
     lib = ""
     for r in rows:
         did, hl, sub, img, exp = r
