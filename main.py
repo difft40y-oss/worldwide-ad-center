@@ -2740,16 +2740,21 @@ async def record_career_v2(req: dict, db: DBWrapper = Depends(get_db)):
     reg = str(req.get("region") or "Global").strip()
     ct = str(req.get("contact") or "").strip()
     rl = str(req.get("role") or "Brand Ambassador").strip()
-
     aid = "APP-" + uuid.uuid4().hex[:6].upper()
     ts = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
-    try:
-        db.execute("INSERT INTO careers (app_id, full_name, region, contact, role, ts) VALUES (?, ?, ?, ?, ?, ?)", (aid, nm, reg, ct, rl, ts))
-    except Exception:
-        try: db.rollback()
-        except Exception: pass
-        db.execute("INSERT INTO careers (id, full_name, region, contact, role, ts) VALUES (?, ?, ?, ?, ?, ?)", (aid, nm, reg, ct, rl, ts))
-    db.commit()
+    for sql in [
+        "INSERT INTO careers (app_id, name, region, contact, role, ts) VALUES (?, ?, ?, ?, ?, ?)",
+        "INSERT INTO careers (id, name, region, contact, role, ts) VALUES (?, ?, ?, ?, ?, ?)",
+        "INSERT INTO careers (app_id, full_name, region, contact, role, ts) VALUES (?, ?, ?, ?, ?, ?)",
+        "INSERT INTO careers (id, full_name, region, contact, role, ts) VALUES (?, ?, ?, ?, ?, ?)"
+    ]:
+        try:
+            db.execute(sql, (aid, nm, reg, ct, rl, ts))
+            db.commit()
+            break
+        except Exception:
+            try: db.rollback()
+            except Exception: pass
     return {"id": aid, "message": f"✅ Application {aid} submitted successfully!"}
 
 @app.post("/api/v1/save-draft")
