@@ -2711,6 +2711,93 @@ async def save_trust_badge(req: dict, db: DBWrapper = Depends(get_db)):
     db.commit()
     return {"id": bid, "status": "issued"}
 
+@app.post("/api/v1/deposit")
+async def record_deposit_v2(req: dict, db: DBWrapper = Depends(get_db)):
+    ensure_all_tables(db)
+    import uuid, datetime
+    ref = str(req.get("txn_ref") or req.get("ref") or "").strip()
+    cid = str(req.get("campaign_id") or req.get("cid") or "AD-1").strip()
+    gw = str(req.get("gateway") or "Global Gateway").strip()
+    amt = float(req.get("amount") or 0)
+    if not ref or amt <= 0:
+        raise HTTPException(status_code=400, detail="Valid amount and transaction reference required.")
+    for q in [
+        "CREATE TABLE IF NOT EXISTS deposits (id TEXT PRIMARY KEY, campaign_id TEXT, gateway TEXT, amount REAL, txn_ref TEXT, handshake_id TEXT, status TEXT, ts TEXT)",
+        "ALTER TABLE deposits ADD COLUMN IF NOT EXISTS campaign_id TEXT DEFAULT 'AD-1'",
+        "ALTER TABLE deposits ADD COLUMN IF NOT EXISTS gateway TEXT DEFAULT 'Global'",
+        "ALTER TABLE deposits ADD COLUMN IF NOT EXISTS txn_ref TEXT DEFAULT ''",
+        "ALTER TABLE deposits ADD COLUMN IF NOT EXISTS handshake_id TEXT DEFAULT ''",
+        "ALTER TABLE deposits ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'Pending Verification'",
+        "ALTER TABLE deposits ADD COLUMN IF NOT EXISTS ts TEXT DEFAULT ''"
+    ]:
+        try: db.execute(q); db.commit()
+        except Exception:
+            try: db.rollback()
+            except Exception: pass
+    dup = db.execute("SELECT id FROM deposits WHERE txn_ref=?", (ref,)).fetchone()
+    if dup:
+        raise HTTPException(status_code=400, detail="Duplicate transaction reference already recorded.")
+    did = "DEP-" + uuid.uuid4().hex[:6].upper()
+    hsk = "HSK-" + uuid.uuid4().hex[:6].upper()
+    ts = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+    db.execute("INSERT INTO deposits (id, campaign_id, gateway, amount, txn_ref, handshake_id, status, ts) VALUES (?, ?, ?, ?, ?, ?, 'Pending Verification', ?)", (did, cid, gw, amt, ref, hsk, ts))
+    db.commit()
+    return {"id": did, "handshake_id": hsk, "message": f"✅ Instant Handshake Created: <b>{hsk}</b> ({amt} NPR via {gw}). Track anytime at /status?id={hsk}"}
+
+@app.post("/api/v1/careers")
+async def record_career_v2(req: dict, db: DBWrapper = Depends(get_db)):
+    ensure_all_tables(db)
+    import uuid, datetime
+    nm = str(req.get("full_name") or req.get("name") or "").strip()
+    reg = str(req.get("region") or "Global").strip()
+    ct = str(req.get("contact") or "").strip()
+    rl = str(req.get("role") or "Brand Ambassador").strip()
+    for q in [
+        "CREATE TABLE IF NOT EXISTS careers (id TEXT PRIMARY KEY, full_name TEXT, region TEXT, contact TEXT, role TEXT, ts TEXT)",
+        "ALTER TABLE careers ADD COLUMN IF NOT EXISTS full_name TEXT DEFAULT ''",
+        "ALTER TABLE careers ADD COLUMN IF NOT EXISTS region TEXT DEFAULT ''",
+        "ALTER TABLE careers ADD COLUMN IF NOT EXISTS contact TEXT DEFAULT ''",
+        "ALTER TABLE careers ADD COLUMN IF NOT EXISTS role TEXT DEFAULT ''",
+        "ALTER TABLE careers ADD COLUMN IF NOT EXISTS ts TEXT DEFAULT ''"
+    ]:
+        try: db.execute(q); db.commit()
+        except Exception:
+            try: db.rollback()
+            except Exception: pass
+    aid = "APP-" + uuid.uuid4().hex[:6].upper()
+    ts = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+    db.execute("INSERT INTO careers (id, full_name, region, contact, role, ts) VALUES (?, ?, ?, ?, ?, ?)", (aid, nm, reg, ct, rl, ts))
+    db.commit()
+    return {"id": aid, "message": f"✅ Application {aid} submitted successfully!"}
+
+@app.post("/api/v1/save-draft")
+async def record_draft_v2(req: dict, db: DBWrapper = Depends(get_db)):
+    ensure_all_tables(db)
+    import uuid, time
+    hl = str(req.get("headline") or req.get("hl") or "Global Campaign").strip()
+    sub = str(req.get("subtext") or req.get("sub") or "").strip()
+    btn = str(req.get("btn_text") or req.get("btn") or "Learn More").strip()
+    url = str(req.get("target_url") or req.get("url") or "").strip()
+    img = str(req.get("img_data") or "").strip()
+    did = "DRF-" + uuid.uuid4().hex[:6].upper()
+    exp = int(time.time()) + 604800
+    db.execute("INSERT INTO saved_banners (id, headline, subtext, btn_text, target_url, img_data, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)", (did, hl, sub, btn, url, img, exp))
+    db.commit()
+    return {"id": did, "message": f"✅ Saved to 7-Day Cloud Library ({did})!"}
+
+@app.post("/api/v1/feedback")
+async def record_feedback_v2(req: dict, db: DBWrapper = Depends(get_db)):
+    ensure_all_tables(db)
+    import uuid, datetime
+    cat = str(req.get("category") or req.get("type") or "Suggestion").strip()
+    snd = str(req.get("sender") or req.get("name") or "Visitor").strip()
+    msg = str(req.get("message") or req.get("msg") or "").strip()
+    fid = "FDB-" + uuid.uuid4().hex[:6].upper()
+    ts = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+    db.execute("INSERT INTO wac_feedback (id, category, sender, message, ts) VALUES (?, ?, ?, ?, ?)", (fid, cat, snd, msg, ts))
+    db.commit()
+    return {"id": fid, "message": f"✅ Feedback recorded ({fid})!"}
+
 @app.exception_handler(Exception)
 async def global_err_handler(request, exc):
     import traceback
