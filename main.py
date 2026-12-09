@@ -2691,6 +2691,26 @@ async def strategic_outreach_hub():
       </div>
     </div>{FOOTER}</body></html>"""
 
+@app.post("/api/v1/social-link/save")
+async def save_social_link(req: dict, db: DBWrapper = Depends(get_db)):
+    ensure_all_tables(db)
+    import uuid, datetime
+    lid = "SOC-" + uuid.uuid4().hex[:6].upper()
+    ts = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+    db.execute("INSERT INTO social_links (id, platform, partner, target_url, ts) VALUES (?, ?, ?, ?, ?)", (lid, str(req.get("platform","Global")), str(req.get("partner","Partner")), str(req.get("target_url","")), ts))
+    db.commit()
+    return {"id": lid, "status": "saved"}
+
+@app.post("/api/v1/trust-badge/save")
+async def save_trust_badge(req: dict, db: DBWrapper = Depends(get_db)):
+    ensure_all_tables(db)
+    import uuid, datetime
+    bid = "BDG-" + uuid.uuid4().hex[:6].upper()
+    ts = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+    db.execute("INSERT INTO trust_badges (id, brand_name, domain, tier, ts) VALUES (?, ?, ?, ?, ?)", (bid, str(req.get("brand_name","Verified Partner")), str(req.get("domain","worldwideadcenter.com")), str(req.get("tier","Global Verified")), ts))
+    db.commit()
+    return {"id": bid, "status": "issued"}
+
 @app.exception_handler(Exception)
 async def global_err_handler(request, exc):
     import traceback
