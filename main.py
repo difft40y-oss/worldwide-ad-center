@@ -130,6 +130,7 @@ def ensure_all_tables(db):
         "CREATE TABLE IF NOT EXISTS social_links (id TEXT PRIMARY KEY, platform TEXT, partner TEXT, target_url TEXT, ts TEXT)",
         "CREATE TABLE IF NOT EXISTS trust_badges (id TEXT PRIMARY KEY, brand_name TEXT, domain TEXT, tier TEXT, ts TEXT)",
         "CREATE TABLE IF NOT EXISTS wac_feedback (id TEXT PRIMARY KEY, category TEXT, sender TEXT, message TEXT, ts TEXT)",
+                "UPDATE settings SET value='VERIFIED_BUSINESS_ESCROW' WHERE key='esewa_id'",
         "CREATE TABLE IF NOT EXISTS wac_payouts (payout_id TEXT PRIMARY KEY, recipient TEXT, gateway TEXT, account_details TEXT, amount_npr REAL, status TEXT, ts TEXT)",
         "ALTER TABLE deposits ADD COLUMN IF NOT EXISTS handshake_id TEXT DEFAULT ''",
         "ALTER TABLE deposits ADD COLUMN IF NOT EXISTS gateway TEXT DEFAULT 'Global / Wallet'"
