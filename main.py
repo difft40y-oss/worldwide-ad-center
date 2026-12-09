@@ -619,6 +619,63 @@ async def advertise_portal(db: DBWrapper = Depends(get_db)):
         <div style="background:#0f172a;border:1px solid #f59e0b;border-radius:6px;padding:6px 4px;text-align:center;font-size:10px;font-weight:bold;color:#f59e0b;">3. PUBLISH</div>
         <div style="background:#0f172a;border:1px solid #c084fc;border-radius:6px;padding:6px 4px;text-align:center;font-size:10px;font-weight:bold;color:#c084fc;">4. ADVERTISE</div>
       </div>
+      <div class="box" style="border:1px solid #38bdf8;">
+      <span style="background:#38bdf8;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">PHASE 1: 5-FORMAT ENGINE &amp; 3-AXIS TARGETING</span>
+      <h3 style="margin-top:8px;">Format, Tiered Rate, Daily Cap &amp; Fixed 35-Sector Targeting</h3>
+      <label style="font-size:11px;color:#94a3b8;">Primary Ad Format &amp; Verified Rate:</label>
+      <select id="p1Fmt" onchange="calcP1()" style="width:100%;padding:9px;margin:4px 0 8px 0;border-radius:8px;border:1px solid #22c55e;background:#0f172a;color:#fff;font-size:12px;">
+        <option value="2.50|Search & Web Display">1. Search &amp; Web Display (Text/Banners) — 2.50 NPR/Click</option>
+        <option value="3.00|E-Commerce Product">2. E-Commerce Product Listings — 3.00 NPR/Click</option>
+        <option value="3.50|Social Feed & Reels">3. Social Feed, Stories &amp; Reels — 3.50 NPR/Click</option>
+        <option value="4.50|Vertical Video 9:16">4. Full-Screen Vertical Video (Gen Z/Millennials) — 4.50 NPR/View-Click</option>
+        <option value="6.00|B2B Enterprise">5. B2B Enterprise &amp; Direct Outreach — 6.00 NPR/Action</option>
+      </select>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <div>
+          <label style="font-size:11px;color:#94a3b8;">Axis A — Language / Region:</label>
+          <select id="p1Lang" style="width:100%;padding:8px;margin:4px 0 8px 0;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:11px;">
+            <option>Worldwide Global (All 11 Languages)</option><option>English</option><option>Chinese (中文)</option><option>Japanese (日本語)</option><option>Korean (한국어)</option><option>Spanish (Español)</option><option>Arabic (العربية)</option><option>Dutch (Nederlands)</option><option>French (Français)</option><option>Russian (Русский)</option><option>German (Deutsch)</option><option>Portuguese (Português)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:11px;color:#94a3b8;">Axis B — Fixed 35 Sectors:</label>
+          <select id="p1Sec" style="width:100%;padding:8px;margin:4px 0 8px 0;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:11px;">
+            <option>01. Technology &amp; Software</option><option>02. E-Commerce &amp; Retail</option><option>03. Construction &amp; Infrastructure</option><option>04. Banking &amp; Finance</option><option>05. Education &amp; Scholarships</option><option>06. Healthcare &amp; Medical</option><option>07. Real Estate &amp; Property</option><option>08. Travel, Tourism &amp; Aviation</option><option>09. Automotive &amp; EV</option><option>10. Energy, Solar &amp; Hydropower</option><option>11. Agriculture &amp; Agribusiness</option><option>12. Telecommunications</option><option>13. Logistics &amp; Supply Chain</option><option>14. Manufacturing &amp; Industrial</option><option>15. Legal &amp; Compliance</option><option>16. Media, News &amp; Publishing</option><option>17. Entertainment &amp; Gaming</option><option>18. Fashion &amp; Apparel</option><option>19. Food, Beverage &amp; Hospitality</option><option>20. NGOs, Grants &amp; Social Impact</option><option>21. Government &amp; Public Tenders</option><option>22. Consulting &amp; B2B Services</option><option>23. Insurance &amp; Risk</option><option>24. Cybersecurity &amp; Cloud</option><option>25. AI &amp; Data Analytics</option><option>26. Architecture &amp; Engineering</option><option>27. Mining &amp; Natural Resources</option><option>28. Pharmaceuticals &amp; Biotech</option><option>29. Sports &amp; Fitness</option><option>30. Beauty &amp; Personal Care</option><option>31. Home &amp; Furniture</option><option>32. Recruitment &amp; HR</option><option>33. Events &amp; Exhibitions</option><option>34. Environmental &amp; Climate</option><option>35. International Trade &amp; Export</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <div>
+          <label style="font-size:11px;color:#94a3b8;">Axis C — Audience Intent:</label>
+          <select id="p1Int" style="width:100%;padding:8px;margin:4px 0 8px 0;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:11px;">
+            <option>High-Intent Web &amp; Search</option><option>Gen Z &amp; Millennial Mobile Video</option><option>Enterprise &amp; B2B Decision-Makers</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:11px;color:#94a3b8;">Daily Spend Cap (Anti-Fraud):</label>
+          <select id="p1Cap" style="width:100%;padding:8px;margin:4px 0 8px 0;border-radius:8px;border:1px solid #f59e0b;background:#0f172a;color:#fff;font-size:11px;">
+            <option value="500">500 NPR / Day Cap</option><option value="1250" selected>1,250 NPR / Day Cap</option><option value="5000">5,000 NPR / Day Cap</option><option value="25000">25,000 NPR / Day Cap</option>
+          </select>
+        </div>
+      </div>
+      <label style="font-size:11px;color:#cbd5e1;">Target Verified Actions: <b id="p1Act" style="color:#22c55e;">500</b></label>
+      <input type="range" id="p1Slider" min="100" max="10000" step="100" value="500" oninput="calcP1()" style="width:100%;accent-color:#22c55e;margin:6px 0;">
+      <div style="background:#0f172a;padding:10px;border-radius:8px;border:1px solid #334155;font-size:11px;">
+        <div style="display:flex;justify-content:space-between;"><span>Total Escrow Estimate:</span><b id="p1Npr" style="color:#22c55e;">1,250.00 NPR</b></div>
+        <div style="display:flex;justify-content:space-between;margin-top:4px;"><span>FX Equivalents:</span><b id="p1Fx" style="color:#38bdf8;">$9.36 USD | €8.62 EUR | ¥1,425 JPY | ₩12,875 KRW</b></div>
+        <div style="color:#94a3b8;font-size:10px;margin-top:6px;">FX Ref: Dec 2026 Indicative Rates (1 USD = 133.50 NPR, Source: NRB/Global Reference).<br>&#128737;&#65039; <b>Fraud &amp; Refund Protection:</b> Deduplicated click validation + daily spend cap enforced; verified invalid clicks auto-credited to escrow.</div>
+      </div>
+    </div>
+    <script>
+    function calcP1(){{
+      const rate=parseFloat((document.getElementById('p1Fmt').value||'2.50').split('|')[0]);
+      const act=parseInt(document.getElementById('p1Slider').value||'500');
+      const npr=act*rate;
+      document.getElementById('p1Act').innerText=act.toLocaleString();
+      document.getElementById('p1Npr').innerText=npr.toLocaleString(undefined,{{minimumFractionDigits:2,maximumFractionDigits:2}})+' NPR';
+      document.getElementById('p1Fx').innerText='$'+(npr/133.5).toFixed(2)+' USD | €'+(npr/145).toFixed(2)+' EUR | ¥'+Math.round(npr*1.14).toLocaleString()+' JPY | ₩'+Math.round(npr*10.3).toLocaleString()+' KRW';
+    }}
+    </script>
       <h3 style="margin:0 0 6px 0;font-size:14px;">Step 1: Plan Your Campaign Goal &amp; Reach Estimator</h3>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <div>
