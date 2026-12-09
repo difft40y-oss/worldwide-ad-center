@@ -2734,7 +2734,6 @@ async def record_deposit_v2(req: dict, db: DBWrapper = Depends(get_db)):
 
 @app.post("/api/v1/careers")
 async def record_career_v2(req: dict, db: DBWrapper = Depends(get_db)):
-    ensure_all_tables(db)
     import uuid, datetime
     nm = str(req.get("full_name") or req.get("name") or "").strip()
     reg = str(req.get("region") or "Global").strip()
@@ -2742,19 +2741,17 @@ async def record_career_v2(req: dict, db: DBWrapper = Depends(get_db)):
     rl = str(req.get("role") or "Brand Ambassador").strip()
     aid = "APP-" + uuid.uuid4().hex[:6].upper()
     ts = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
-    for sql in [
-        "INSERT INTO careers (app_id, name, region, contact, role, ts) VALUES (?, ?, ?, ?, ?, ?)",
-        "INSERT INTO careers (id, name, region, contact, role, ts) VALUES (?, ?, ?, ?, ?, ?)",
-        "INSERT INTO careers (app_id, full_name, region, contact, role, ts) VALUES (?, ?, ?, ?, ?, ?)",
-        "INSERT INTO careers (id, full_name, region, contact, role, ts) VALUES (?, ?, ?, ?, ?, ?)"
-    ]:
-        try:
-            db.execute(sql, (aid, nm, reg, ct, rl, ts))
+    try:
+        cnt = db.execute("SELECT COUNT(*) FROM careers").fetchone()[0]
+        if cnt == 0:
+            db.execute("DROP TABLE IF EXISTS careers")
             db.commit()
-            break
-        except Exception:
-            try: db.rollback()
-            except Exception: pass
+    except Exception:
+        try: db.rollback()
+        except Exception: pass
+    db.execute("CREATE TABLE IF NOT EXISTS careers (id TEXT PRIMARY KEY, full_name TEXT, region TEXT, contact TEXT, role TEXT, ts TEXT)")
+    db.execute("INSERT INTO careers (id, full_name, region, contact, role, ts) VALUES (?, ?, ?, ?, ?, ?)", (aid, nm, reg, ct, rl, ts))
+    db.commit()
     return {"id": aid, "message": f"✅ Application {aid} submitted successfully!"}
 
 @app.post("/api/v1/save-draft")
