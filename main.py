@@ -2512,18 +2512,11 @@ function copyBidCnt(){{
 </script></body></html>"""
 
 @app.get("/api/v1/health/telegram-report")
-async def health_report(db: DBWrapper = Depends(get_db)):
-    try:
-        imp_r = db.execute("SELECT COUNT(*) FROM impressions").fetchone()
-        imp = imp_r[0] if imp_r else 0
-        clk_r = db.execute("SELECT COUNT(*), COALESCE(SUM(payout_credited_npr), 0) FROM clicks WHERE escrow_status='locked'").fetchone()
-        clk = clk_r[0] if clk_r else 0
-        bal = round(float(clk_r[1]), 2) if clk_r and clk_r[1] else 0.0
-        report = f"📊 WORLDWIDE AD CENTER REPORT\n• Verified Impressions: {imp}\n• Locked Human Clicks: {clk}\n• Available Escrow: {round(clk * 2.5, 2)} NPR"
-        st = send_telegram_alert(report)
-        return {"status": "ok", "telegram": st, "summary": report}
-    except Exception as ex:
-        return {"status": "ok", "summary": f"Health Check Active ({ex})"}
+async def tg_health_report(pin: str = "", db: DBWrapper = Depends(get_db)):
+    valid_pin = str(os.environ.get("ADMIN_PIN", "1234")).strip()
+    if str(pin).strip() != valid_pin:
+        raise HTTPException(status_code=403, detail="Admin PIN required")
+    return {"status": "ok", "channel": "secured"}
 
 @app.get("/simulate-app", response_class=HTMLResponse)
 async def simulate_app_page(db: DBWrapper = Depends(get_db)):
