@@ -2743,14 +2743,14 @@ async def live_telecast_studio():
     </div>
     <div class="box" style="border:2px solid #38bdf8;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span style="background:#ef4444;color:#fff;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">&#9679; LIVE TELECAST &amp; VIDEO AD STAGE</span>
+        <span style="background:#ef4444;color:#fff;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">&#128274; TELECAST STUDIO (RECORD &amp; ADMIN APPROVAL QUEUE)</span>
         <span style="font-size:11px;color:#38bdf8;">16:9 Broadcast Preview</span>
       </div>
       <div style="position:relative;width:100%;aspect-ratio:16/9;background:#020617;border-radius:10px;overflow:hidden;border:1px solid #334155;margin-bottom:10px;">
         <video id="tcCam" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover;display:none;"></video>
         <div id="tcPlaceholder" style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;box-sizing:border-box;">
           <div style="font-size:28px;">&#128250;</div>
-          <b style="color:#fff;font-size:14px;">Live Video / Stream Broadcast Ready</b>
+          <b style="color:#fff;font-size:14px;">Pre-Record / Stream Draft Ready (Admin Approval Required Before Live)</b>
           <small style="color:#94a3b8;">Tap Start Camera Preview or enter a Stream / Video URL below</small>
         </div>
         <div style="position:absolute;bottom:0;left:0;right:0;background:rgba(15,23,42,0.92);border-top:2px solid #22c55e;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
