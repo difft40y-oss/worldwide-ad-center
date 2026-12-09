@@ -2765,6 +2765,87 @@ async def record_feedback_v2(req: dict, db: DBWrapper = Depends(get_db)):
     db.commit()
     return {"id": fid, "message": f"✅ Feedback recorded ({fid})!"}
 
+@app.get("/telecast", response_class=HTMLResponse)
+async def live_telecast_studio():
+    return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#1e293b;padding:16px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2,h3{{color:#fff;margin-top:0}}input,select{{width:100%;padding:10px;margin:5px 0 9px 0;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#fff;box-sizing:border-box;font-size:13px}}.g2{{display:grid;grid-template-columns:1fr 1fr;gap:6px}}.btn{{padding:11px 8px;border:none;border-radius:8px;font-weight:bold;font-size:12px;cursor:pointer;width:100%}}</style></head>
+    <body>{render_nav("Live Video & Telecast Ad Casting Studio", "Home / Live Telecast Studio")}
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;">
+      <a href="/advertise" style="background:#1e293b;color:#22c55e;border:1px solid #22c55e;text-align:center;padding:9px 4px;border-radius:8px;font-weight:bold;font-size:11px;text-decoration:none;">1. Advertise Studio</a>
+      <a href="/telecast" style="background:#38bdf8;color:#0f172a;text-align:center;padding:9px 4px;border-radius:8px;font-weight:bold;font-size:11px;text-decoration:none;">2. Live Telecast</a>
+      <a href="/editor" style="background:#1e293b;color:#c084fc;border:1px solid #c084fc;text-align:center;padding:9px 4px;border-radius:8px;font-weight:bold;font-size:11px;text-decoration:none;">3. Banner Creator</a>
+    </div>
+    <div class="box" style="border:2px solid #38bdf8;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="background:#ef4444;color:#fff;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">&#9679; LIVE TELECAST &amp; VIDEO AD STAGE</span>
+        <span style="font-size:11px;color:#38bdf8;">16:9 Broadcast Preview</span>
+      </div>
+      <div style="position:relative;width:100%;aspect-ratio:16/9;background:#020617;border-radius:10px;overflow:hidden;border:1px solid #334155;margin-bottom:10px;">
+        <video id="tcCam" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover;display:none;"></video>
+        <div id="tcPlaceholder" style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;box-sizing:border-box;">
+          <div style="font-size:28px;">&#128250;</div>
+          <b style="color:#fff;font-size:14px;">Live Video / Stream Broadcast Ready</b>
+          <small style="color:#94a3b8;">Tap Start Camera Preview or enter a Stream / Video URL below</small>
+        </div>
+        <div style="position:absolute;bottom:0;left:0;right:0;background:rgba(15,23,42,0.92);border-top:2px solid #22c55e;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div style="overflow:hidden;">
+            <div id="ovTitle" style="color:#fff;font-weight:bold;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Global Brand Live Telecast Showcase</div>
+            <div id="ovTicker" style="color:#38bdf8;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">LIVE STREAM &bull; 11 LANGUAGES &bull; VERIFIED REACH</div>
+          </div>
+          <span id="ovCta" style="background:#22c55e;color:#0f172a;padding:5px 10px;border-radius:6px;font-size:10px;font-weight:bold;flex-shrink:0;">Watch &amp; Act</span>
+        </div>
+      </div>
+      <div class="g2" style="margin-bottom:8px;">
+        <button type="button" class="btn" style="background:#22c55e;color:#0f172a;" onclick="startCam()">&#127909; Start Camera Preview</button>
+        <button type="button" class="btn" style="background:#1e293b;color:#f87171;border:1px solid #f87171;" onclick="stopCam()">&#9209; Stop Camera</button>
+      </div>
+      <input id="tcHl" value="Global Brand Live Telecast Showcase" oninput="syncOv()" placeholder="Broadcast Sponsor Headline">
+      <input id="tcTick" value="LIVE STREAM • 11 LANGUAGES • VERIFIED REACH" oninput="syncOv()" placeholder="Lower-Third Ticker Text">
+      <div class="g2">
+        <input id="tcCta" value="Watch & Act" oninput="syncOv()" placeholder="Overlay CTA Button">
+        <select id="tcReg">
+          <option value="Worldwide Global">Broadcast: Worldwide Global</option>
+          <option value="Asia-Pacific">Broadcast: Asia-Pacific</option>
+          <option value="Europe & North America">Broadcast: Europe &amp; Americas</option>
+          <option value="Middle East & Africa">Broadcast: MENA &amp; Africa</option>
+        </select>
+      </div>
+      <input id="tcStream" placeholder="Live Stream / HLS / Video Embed URL (Optional)">
+      <input id="tcDest" value="https://onrender.com" placeholder="Destination Landing URL (https://...)">
+      <button type="button" class="btn" style="background:#38bdf8;color:#0f172a;margin-top:4px;" onclick="submitTelecast()">&#128640; SUBMIT LIVE TELECAST AD FOR APPROVAL</button>
+      <p id="tcMsg" style="color:#22c55e;font-size:12px;font-weight:bold;margin-top:8px;"></p>
+    </div>{FOOTER}
+    <script>
+    let _tcStreamObj = null;
+    function syncOv(){{
+      document.getElementById('ovTitle').innerText = document.getElementById('tcHl').value || 'Live Telecast';
+      document.getElementById('ovTicker').innerText = document.getElementById('tcTick').value || 'LIVE BROADCAST';
+      document.getElementById('ovCta').innerText = document.getElementById('tcCta').value || 'Learn More';
+    }}
+    async function startCam(){{
+      try{{
+        _tcStreamObj = await navigator.mediaDevices.getUserMedia({{video:true, audio:false}});
+        const v = document.getElementById('tcCam');
+        v.srcObject = _tcStreamObj;
+        v.style.display = 'block';
+        document.getElementById('tcPlaceholder').style.display = 'none';
+      }}catch(e){{
+        document.getElementById('tcMsg').innerText = 'Camera permission blocked or unavailable on this browser — you can still enter a Stream URL and submit!';
+      }}
+    }}
+    function stopCam(){{
+      if(_tcStreamObj){{ _tcStreamObj.getTracks().forEach(t=>t.stop()); _tcStreamObj = null; }}
+      document.getElementById('tcCam').style.display = 'none';
+      document.getElementById('tcPlaceholder').style.display = 'flex';
+    }}
+    async function submitTelecast(){{
+      const hl = '[LIVE TELECAST] ' + (document.getElementById('tcHl').value.trim() || 'Live Broadcast');
+      const sub = (document.getElementById('tcTick').value.trim() || '') + (document.getElementById('tcStream').value.trim() ? ' | Stream: ' + document.getElementById('tcStream').value.trim() : '');
+      const r = await fetch('/api/v1/submit-ad', {{method:'POST', headers:{{'Content-Type':'application/json'}}, body:JSON.stringify({{headline:hl, subtext:sub, btn_text:document.getElementById('tcCta').value.trim()||'Watch Live', target_url:document.getElementById('tcDest').value.trim(), region:document.getElementById('tcReg').value}})}});
+      const d = await r.json();
+      document.getElementById('tcMsg').innerHTML = d.message || d.detail || 'Live Telecast Ad submitted for Admin approval!';
+    }}
+    </script></body></html>"""
+
 @app.exception_handler(Exception)
 async def global_err_handler(request, exc):
     import traceback
