@@ -465,126 +465,103 @@ async def dynamic_sitemap(db: DBWrapper = Depends(get_db)):
     return Response(content=xml, media_type="application/xml")
 
 @app.get("/", response_class=HTMLResponse)
-async def root_hub(db: DBWrapper = Depends(get_db)):
+async def home_hub(db: DBWrapper = Depends(get_db)):
     ensure_all_tables(db)
-    imp = db.execute("SELECT COUNT(*) FROM impressions").fetchone()[0] or 0
-    row = db.execute("SELECT COUNT(*), COALESCE(SUM(payout_credited_npr), 0) FROM clicks WHERE escrow_status='locked'").fetchone()
-    clk, earn = row[0], round(float(row[1]), 2)
-    ctr = round((clk / imp * 100), 2) if imp > 0 else 0.0
-    db_mode = "Cloud PostgreSQL (Permanent)" if db.is_pg else f"Local SQLite ({db.err or 'No DATABASE_URL'})"
-    return f"""<!DOCTYPE html><html><head><title>Worldwide Ad Center</title><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Worldwide Ad Center | Global CPC Ad Network &amp; Procurement Hub</title><meta name="description" content="Direct CPC advertising, 35 global sectors, verified international tenders, 11 languages, and instant global payouts."><meta property="og:title" content="Worldwide Ad Center | Global Ad Network &amp; Procurement Hub"><meta property="og:description" content="Plan, create, and publish global ad campaigns or browse verified UN, World Bank, ADB &amp; EU procurement tenders in 11 languages."><meta property="og:type" content="website"><meta property="og:url" content="https://worldwide-ad-center-1.onrender.com/"><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Worldwide Ad Center | Global & Nepal Ad Network"><meta property="og:description" content="Direct CPC advertising, 35 global sectors, all-Nepal construction tenders, and instant eSewa payouts."><meta property="og:type" content="website"><meta property="og:url" content="https://worldwide-ad-center-1.onrender.com">
-    <style>html,body{{max-width:100%;overflow-x:hidden;}}a,button,input,select,textarea{{min-height:42px;font-size:14px;}}body{{font-family:sans-serif;background:#0f172a;color:#f8fafc;padding:20px;margin:0}}.card{{background:#1e293b;padding:18px;border-radius:12px;border:1px solid #334155;margin-bottom:15px}}.grid{{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}}.stat{{background:#0f172a;padding:12px;border-radius:8px;text-align:center;border:1px solid #475569}}.val{{font-size:22px;font-weight:bold;color:#22c55e}}.btn{{display:block;background:#38bdf8;color:#0f172a;text-align:center;padding:12px;border-radius:8px;font-weight:bold;text-decoration:none;margin-top:10px}}</style></head>
-    <body>{render_nav("Main Control Hub", "Home / Dashboard")}<div class="card" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-        <p style="color:#94a3b8;font-size:11px;margin:0;">Storage: <b>{db_mode}</b></p>
-        <div style="display:flex;align-items:center;gap:4px;">
-            <span style="font-size:10px;color:#94a3b8;">Currency:</span>
-            <button onclick="setCur('NPR',1)" style="background:#38bdf8;color:#0f172a;border:none;border-radius:4px;padding:3px 6px;font-size:10px;font-weight:bold;cursor:pointer;">NPR</button>
-            <button onclick="setCur('USD',0.0074)" style="background:#0f172a;color:#cbd5e1;border:1px solid #475569;border-radius:4px;padding:3px 6px;font-size:10px;font-weight:bold;cursor:pointer;">USD</button>
-            <button onclick="setCur('INR',0.625)" style="background:#0f172a;color:#cbd5e1;border:1px solid #475569;border-radius:4px;padding:3px 6px;font-size:10px;font-weight:bold;cursor:pointer;">INR</button>
-            <button onclick="setCur('EUR',0.0068)" style="background:#0f172a;color:#cbd5e1;border:1px solid #475569;border-radius:4px;padding:3px 6px;font-size:10px;font-weight:bold;cursor:pointer;">EUR</button>
+    camps = db.execute("SELECT id, headline, body, cta, url FROM ad_campaigns WHERE active=1 ORDER BY id DESC").fetchall()
+    if not camps:
+        camps = [("1", "Worldwide Ad Center Network", "Monetize global website traffic with instant PayPal, Wise, Western Union, SWIFT & eSewa payouts.", "Join Now", "/advertise")]
+    slides_js = "[" + ",".join([f'{{"id":"{r[0]}","hl":{repr(str(r[1]))},"sub":{repr(str(r[2]))},"cta":{repr(str(r[3]))},"url":{repr(str(r[4]))}}}' for r in camps]) + "]"
+    return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#1e293b;padding:16px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h1,h2,h3{{color:#fff;margin-top:0}}.pillar{{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:14px;margin-bottom:12px}}.p-links{{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}}.p-links a{{background:#0f172a;color:#38bdf8;border:1px solid #334155;padding:7px 10px;border-radius:7px;font-size:11px;font-weight:bold;text-decoration:none}}</style></head>
+    <body>{render_nav("Main Control Hub", "Main Hub")}
+    <div style="background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);border:1px solid #22c55e;border-radius:14px;padding:18px;margin-bottom:14px;">
+      <div style="font-size:11px;color:#22c55e;font-weight:bold;letter-spacing:0.5px;margin-bottom:4px;">&#127757; WELCOME TO WORLDWIDE AD CENTER</div>
+      <h1 style="font-size:21px;line-height:1.3;margin:0 0 6px 0;">Connecting Verified Brands, Institutions &amp; Global Audiences</h1>
+      <p style="font-size:12px;color:#94a3b8;font-style:italic;margin:0 0 12px 0;">&ldquo;Transparent Multi-Language Outreach, Live Video Telecasting &amp; Verified Global Settlement Across 11 Languages.&rdquo;</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <a href="/advertise" style="background:#22c55e;color:#0f172a;text-align:center;padding:11px 8px;border-radius:8px;font-weight:bold;font-size:13px;text-decoration:none;">&#128640; Launch Campaign</a>
+        <a href="/telecast" style="background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;text-align:center;padding:11px 8px;border-radius:8px;font-weight:bold;font-size:13px;text-decoration:none;">&#128250; Live Video Telecast</a>
+      </div>
+    </div>
+
+    <div class="box" style="border:2px solid #38bdf8;background:linear-gradient(180deg,#020617 0%,#0f172a 100%);padding:18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span style="background:#38bdf8;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">&#128226; LIVE ROTATING AD &amp; TELECAST SHOWCASE</span>
+        <span id="adCounter" style="font-size:11px;color:#94a3b8;">1 / {len(camps)}</span>
+      </div>
+      <div id="adStage" style="min-height:155px;display:flex;flex-direction:column;justify-content:space-between;background:#1e293b;border:1px solid #334155;border-radius:12px;padding:16px;">
+        <div>
+          <h2 id="adHl" style="font-size:19px;margin:0 0 8px 0;color:#fff;">{camps[0][1]}</h2>
+          <p id="adSub" style="font-size:13px;color:#cbd5e1;margin:0 0 14px 0;">{camps[0][2]}</p>
         </div>
-    </div>
-    <div style="background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);border:1px solid #38bdf8;border-radius:14px;padding:18px;margin-bottom:14px;">
-      <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:11px;color:#38bdf8;font-weight:bold;margin-bottom:8px;">
-        <span>&#9989; Verified Network</span> &bull; <span>&#128226; Live Campaigns</span> &bull; <span>&#128269; Public Tracker</span> &bull; <span>&#127760; 11 Languages</span>
-      </div>
-      <h1 style="color:#fff;font-size:21px;line-height:1.3;margin:0 0 8px 0;">Reach Global Audiences Across 11 Languages</h1>
-      <p style="color:#cbd5e1;font-size:13px;margin:0 0 14px 0;">Launch verified campaigns, connect with global agencies, and track every submission in real time.</p>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-        <a href="/advertise" style="background:#22c55e;color:#0f172a;text-align:center;padding:12px 8px;border-radius:8px;font-weight:bold;font-size:13px;text-decoration:none;">&#128640; Join Network</a>
-        <a href="/status" style="background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;text-align:center;padding:12px 8px;border-radius:8px;font-weight:bold;font-size:13px;text-decoration:none;">&#128269; Check Status</a>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:11px;background:#0f172a;padding:8px;border-radius:8px;border:1px solid #334155;">
-        <div><b style="color:#22c55e;">1. Join</b><br><span style="color:#94a3b8;">Pick Goal</span></div>
-        <div><b style="color:#38bdf8;">2. Create</b><br><span style="color:#94a3b8;">Design Ad</span></div>
-        <div><b style="color:#c084fc;">3. Track</b><br><span style="color:#94a3b8;">Live Status</span></div>
-      </div>
-    </div>
-    <div class="box" style="border:1px solid #38bdf8;background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-        <span style="background:#22c55e;color:#0f172a;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:bold;">LIVE SPONSORED AD SHOWCASE</span>
-        <a href="/advertise" style="color:#38bdf8;font-size:11px;font-weight:bold;text-decoration:none;">+ Place Your Ad Here &rarr;</a>
-      </div>
-      <div id="rotAdBox" style="background:#0f172a;padding:12px;border-radius:10px;border-left:4px solid #22c55e;min-height:68px;">
-        <div id="rotHl" style="color:#fff;font-size:14px;font-weight:bold;">Worldwide Ad Center Network</div>
-        <div id="rotSub" style="color:#cbd5e1;font-size:12px;margin:4px 0 8px 0;">Verified global &amp; regional user campaigns rotating live.</div>
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span id="rotMeta" style="font-size:10px;color:#94a3b8;">SPONSORED #AD-1</span>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <button type="button" onclick="stepAd(-1)" style="background:#1e293b;border:1px solid #475569;color:#fff;padding:4px 8px;border-radius:6px;font-size:11px;cursor:pointer;">&lsaquo;</button>
-            <button type="button" onclick="stepAd(1)" style="background:#1e293b;border:1px solid #475569;color:#fff;padding:4px 8px;border-radius:6px;font-size:11px;cursor:pointer;">&rsaquo;</button>
-            <a id="rotBtn" href="/advertise" target="_blank" style="display:inline-flex;align-items:center;justify-content:center;background:#22c55e;color:#0f172a;padding:6px 12px;border-radius:6px;font-size:11px;font-weight:bold;text-decoration:none;">Learn More</a>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <a id="adCta" href="{camps[0][4]}" style="background:#22c55e;color:#0f172a;padding:10px 16px;border-radius:8px;font-weight:bold;font-size:13px;text-decoration:none;">{camps[0][3]} &rarr;</a>
+          <div style="display:flex;gap:6px;">
+            <button type="button" onclick="stepAd(-1)" style="background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;padding:7px 12px;border-radius:6px;font-size:11px;font-weight:bold;cursor:pointer;">&#9664; Prev</button>
+            <button type="button" onclick="stepAd(1)" style="background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;padding:7px 12px;border-radius:6px;font-size:11px;font-weight:bold;cursor:pointer;">Next &#9654;</button>
           </div>
         </div>
       </div>
     </div>
-    
+
+    <div class="pillar" style="border-left:4px solid #22c55e;">
+      <h3 style="margin:0 0 4px 0;">1. Advertise, Banner Studio &amp; Live Telecast</h3>
+      <p style="font-size:12px;color:#94a3b8;margin:0;">Create multi-language campaigns, design canvas banners, cast live video/telecast ads, and connect with global partners.</p>
+      <div class="p-links">
+        <a href="/advertise" style="color:#22c55e;border-color:#22c55e;">Advertise Studio</a>
+        <a href="/telecast">Live Video / Telecast</a>
+        <a href="/editor">Banner Creator</a>
+        <a href="/outreach">Brands, Grants &amp; Outreach</a>
+        <a href="/agencies">Agencies</a>
+      </div>
+    </div>
+
+    <div class="pillar" style="border-left:4px solid #38bdf8;">
+      <h3 style="margin:0 0 4px 0;">2. Global Tenders, 35 Sectors &amp; Directory</h3>
+      <p style="font-size:12px;color:#94a3b8;margin:0;">Access verified international RFPs (UNGM, World Bank, ADB, EU TED), 35 industry sectors, and verified brand listings.</p>
+      <div class="p-links">
+        <a href="/tenders" style="color:#38bdf8;border-color:#38bdf8;">Global Tenders &amp; RFPs</a>
+        <a href="/sectors">35 Global Sectors</a>
+        <a href="/directory">Verified Directory</a>
+      </div>
+    </div>
+
+    <div class="pillar" style="border-left:4px solid #f59e0b;">
+      <h3 style="margin:0 0 4px 0;">3. Unified Pay, Receive &amp; Tax Workspace</h3>
+      <p style="font-size:12px;color:#94a3b8;margin:0;">Fund escrow or request verified payouts via PayPal, Wise, Western Union, SWIFT &amp; eSewa, plus tax &amp; invoice tools.</p>
+      <div class="p-links">
+        <a href="/deposit" style="color:#f59e0b;border-color:#f59e0b;">Pay / Fund Escrow</a>
+        <a href="/payout-hub">Receive / Payouts</a>
+        <a href="/documents">Tax &amp; Docs Workspace</a>
+      </div>
+    </div>
+
+    <div class="pillar" style="border-left:4px solid #c084fc;">
+      <h3 style="margin:0 0 4px 0;">4. AI Smart Search, Trust Badge &amp; Live Tracker</h3>
+      <p style="font-size:12px;color:#94a3b8;margin:0;">Search across all 11 languages, verify partner trust badges, track any ID, or contact our desk via verified internal mail.</p>
+      <div class="p-links">
+        <a href="/ai-assistant" style="color:#c084fc;border-color:#c084fc;">AI Smart Search</a>
+        <a href="/status">Live Status Tracker</a>
+        <a href="/verify-badge">Partner Trust Badge</a>
+        <a href="/mail">Internal Verified Mail</a>
+      </div>
+    </div>
+    {FOOTER}
     <script>
-    const baseNpr = {0};
-    function setCur(sym, rate){{
-        const val = (baseNpr * rate).toFixed(sym==='NPR'?2:4);
-        const cpc = (2.50 * rate).toFixed(sym==='NPR'?2:4);
-        document.getElementById('balVal').innerText = val + ' ' + sym;
-        document.getElementById('cpcNote').innerText = 'Standard Rate: ' + cpc + ' ' + sym + ' / Click';
+    const _wacSlides = {slides_js};
+    let _wacIdx = 0;
+    function renderSlide(){{
+      if(!_wacSlides.length) return;
+      const s = _wacSlides[_wacIdx];
+      document.getElementById('adHl').innerText = s.hl;
+      document.getElementById('adSub').innerText = s.sub;
+      const cta = document.getElementById('adCta');
+      cta.innerText = s.cta + ' →';
+      cta.href = s.url;
+      document.getElementById('adCounter').innerText = (_wacIdx + 1) + ' / ' + _wacSlides.length;
     }}
-    </script>
-    <div class="card"><div class="grid"><div class="stat"><div>IMPRESSIONS</div><div class="val">{imp}</div></div><div class="stat"><div>LOCKED CLICKS</div><div class="val">{clk}</div></div><div class="stat"><div>CTR %</div><div class="val">{ctr}%</div></div><div class="stat"><div>AVAILABLE</div><div id="balVal" class="val" style="color:#38bdf8;">{round(clk * 2.5, 2)} NPR</div></div></div><div style="margin-top:12px;">
-      <a href="/guide" style="display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:10px 0 4px 0;background:linear-gradient(90deg,#1e293b,#0f172a);border:1px solid #38bdf8;color:#38bdf8;border-radius:10px;font-weight:bold;font-size:12px;text-decoration:none;">&#128216; BEGINNER GUIDE &amp; INTERACTIVE PLATFORM TOUR &rarr;</a><div style="font-size:11px;font-weight:bold;color:#38bdf8;margin:10px 0 4px 0;text-transform:uppercase;letter-spacing:0.5px;">Pillar 1: Advertise &amp; Campaign Growth</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <a href="/advertise" style="display:flex;align-items:center;justify-content:center;min-height:46px;background:#22c55e;color:#0f172a;padding:10px 8px;border-radius:10px;text-align:center;font-weight:bold;text-decoration:none;font-size:12px;">1. ADVERTISE WITH US (SUBMIT AD)</a>
-        <a href="/advertiser-portal" style="display:flex;align-items:center;justify-content:center;min-height:46px;background:#38bdf8;color:#0f172a;padding:10px 8px;border-radius:10px;text-align:center;font-weight:bold;text-decoration:none;font-size:12px;">2. MANAGE &amp; ROTATE CAMPAIGNS</a>
-      </div>
-      <div style="font-size:11px;font-weight:bold;color:#22c55e;margin:10px 0 4px 0;text-transform:uppercase;letter-spacing:0.5px;">Pillar 2: Publisher Earnings &amp; Global Payouts</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <a href="/tag-preview" style="display:flex;align-items:center;justify-content:center;min-height:46px;background:#1e293b;border:1px solid #22c55e;color:#fff;padding:10px 8px;border-radius:10px;text-align:center;font-weight:bold;text-decoration:none;font-size:12px;">3. GET WEBSITE AD TAG (&lt;script&gt;)</a>
-        <a href="/payout-hub" style="display:flex;align-items:center;justify-content:center;min-height:46px;background:#1e293b;border:1px solid #38bdf8;color:#fff;padding:10px 8px;border-radius:10px;text-align:center;font-weight:bold;text-decoration:none;font-size:12px;">4. GLOBAL PAYOUT HUB</a>
-      </div>
-      <div style="font-size:11px;font-weight:bold;color:#f59e0b;margin:10px 0 4px 0;text-transform:uppercase;letter-spacing:0.5px;">Pillar 3: Tenders, Mail &amp; App Simulator</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <a href="/tenders" style="display:flex;align-items:center;justify-content:center;min-height:46px;background:#1e293b;border:1px solid #f59e0b;color:#fff;padding:10px 8px;border-radius:10px;text-align:center;font-weight:bold;text-decoration:none;font-size:12px;">5. GLOBAL TENDERS &amp; RFPS</a>
-        <a href="/mail" style="display:flex;align-items:center;justify-content:center;min-height:46px;background:#1e293b;border:1px solid #f59e0b;color:#fff;padding:10px 8px;border-radius:10px;text-align:center;font-weight:bold;text-decoration:none;font-size:12px;">6. MAIL CENTER (INBOX / SEND)</a>
-        <a href="/deposit" style="display:flex;align-items:center;justify-content:center;min-height:46px;background:#1e293b;border:1px solid #22c55e;color:#fff;padding:10px 8px;border-radius:10px;text-align:center;font-weight:bold;text-decoration:none;font-size:12px;">7. DEPOSIT AD CREDITS</a>
-        <a href="/simulate-app" style="display:flex;align-items:center;justify-content:center;min-height:46px;background:#1e293b;border:1px solid #475569;color:#fff;padding:10px 8px;border-radius:10px;text-align:center;font-weight:bold;text-decoration:none;font-size:12px;">8. MOBILE APP AD SIMULATOR</a>
-      </div>
-      <div style="font-size:11px;font-weight:bold;color:#c084fc;margin:10px 0 4px 0;text-transform:uppercase;letter-spacing:0.5px;">Pillar 4: Tax Invoices, Health &amp; Admin Control</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <a href="/documents" style="display:flex;align-items:center;justify-content:center;min-height:46px;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;padding:10px 8px;border-radius:10px;text-align:center;font-weight:bold;text-decoration:none;font-size:12px;">9. INVOICE, RECEIPT &amp; TAX PDF</a>
-        <button onclick="tgHealth()" style="display:flex;align-items:center;justify-content:center;min-height:46px;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;padding:10px 8px;border-radius:10px;font-weight:bold;font-size:12px;cursor:pointer;">10. SEND TELEGRAM HEALTH REPORT</button>
-      </div>
-      
-    </div>{FOOTER}<div id="bidModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.85);z-index:9999;align-items:center;justify-content:center;padding:16px;">
-  <div style="background:#1e293b;border:1px solid #38bdf8;border-radius:14px;padding:18px;max-width:400px;width:100%;box-shadow:0 12px 30px rgba(0,0,0,0.7);">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <span style="background:#38bdf8;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">PROCUREMENT &amp; BID DESK</span>
-      <button onclick="document.getElementById('bidModal').style.display='none'" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;">&times;</button>
-    </div>
-    <h3 id="bmTitle" style="color:#fff;margin:4px 0 8px 0;font-size:15px;">Tender Inquiry</h3>
-    <div id="bmContact" style="background:#0f172a;padding:10px;border-radius:8px;border:1px solid #334155;color:#22c55e;font-size:12px;font-weight:bold;word-break:break-all;margin-bottom:10px;"></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-      <button onclick="copyBidCnt()" style="background:#38bdf8;color:#0f172a;border:none;padding:10px;border-radius:8px;font-weight:bold;font-size:12px;cursor:pointer;">&#128203; Copy Contact</button>
-      <a id="bmMail" href="/mail#compose" style="display:flex;align-items:center;justify-content:center;background:#22c55e;color:#0f172a;padding:10px;border-radius:8px;font-weight:bold;font-size:12px;text-decoration:none;">&#9993;&#65039; 1-Tap Bid Inquiry</a>
-    </div>
-    <p id="bmMsg" style="color:#f59e0b;font-size:11px;margin:4px 0 0 0;text-align:center;"></p>
-  </div>
-</div>
-<script>
-function openBidModal(el){{
-  const card = el.closest('div');
-  const h = card ? card.querySelector('h3,h4') : null;
-  const title = h ? h.innerText.trim() : 'Tender & Procurement Notice';
-  const cnt = el.dataset.cnt || 'Official WAC Desk (Internal Mail) | +977-VERIFIED_BUSINESS_ESCROW';
-  const email = cnt.includes('@') ? cnt.split('|')[0].trim() : 'Official WAC Desk (Internal Mail)';
-  document.getElementById('bmTitle').innerText = title;
-  document.getElementById('bmContact').innerText = cnt;
-  document.getElementById('bmMsg').innerText = '';
-  document.getElementById('bmMail').href = '/mail?to=' + encodeURIComponent(email) + '&sub=' + encodeURIComponent('Bid Inquiry: ' + title) + '#compose';
-  document.getElementById('bidModal').style.display = 'flex';
-}}
-function copyBidCnt(){{
-  navigator.clipboard.writeText(document.getElementById('bmContact').innerText);
-  document.getElementById('bmMsg').innerText = 'Contact copied to clipboard!';
-}}
-</script></body></html>"""
+    function stepAd(d){{ _wacIdx = (_wacIdx + d + _wacSlides.length) % _wacSlides.length; renderSlide(); }}
+    setInterval(()=>stepAd(1), 6000);
+    </script></body></html>"""
 
 @app.get("/campaigns", response_class=HTMLResponse)
 async def campaigns_page(db: DBWrapper = Depends(get_db)):
