@@ -286,19 +286,19 @@ def render_nav(active_title: str, breadcrumb: str = "Home"):
               <div style="font-size:11px;color:#e2e8f0;padding:6px 0;">&#128640; <b>4-Step Ad Wizard:</b> Plan, Create, Publish &amp; Track campaigns in <a href="/advertise" style="color:#38bdf8;">/advertise</a>.</div>
             </div>
             <button onclick="var m=document.getElementById('wacMenu');m.style.display=m.style.display==='block'?'none':'block';" aria-label="Menu" style="background:#0f172a;color:#38bdf8;border:1px solid #475569;border-radius:8px;width:40px;height:40px;font-size:18px;font-weight:bold;cursor:pointer;">&#8942;</button>
-            <div id="wacMenu" style="display:none;position:absolute;right:0;top:46px;width:230px;max-height:70vh;overflow-y:auto;background:#0f172a;border:1px solid #38bdf8;border-radius:10px;z-index:999;box-shadow:0 10px 25px rgba(0,0,0,0.6);">
-                <a href="/sectors" style="display:block;padding:10px 13px;color:#38bdf8;text-decoration:none;font-size:12px;border-bottom:1px solid #1e293b;">&#127757; <span>35 Global Sectors &amp; Institutions</span></a>
-                <a href="/editorial" style="display:block;padding:10px 13px;color:#c084fc;text-decoration:none;font-size:12px;border-bottom:1px solid #1e293b;">&#128200; <span>Advertising Strategies &amp; Bulletins</span></a>
-                <a href="/careers" style="display:block;padding:10px 13px;color:#22c55e;text-decoration:none;font-size:12px;border-bottom:1px solid #1e293b;">&#129309; <span>Hiring &amp; Brand Ambassadors</span></a>
-                <a href="/editor" style="display:block;padding:10px 13px;color:#f59e0b;text-decoration:none;font-size:12px;border-bottom:1px solid #1e293b;">&#9997;&#65039; <span>Editor Panel (Admin Publish)</span></a>
-                <a href="/social-partners" style="display:block;padding:10px 13px;color:#38bdf8;text-decoration:none;font-size:12px;border-bottom:1px solid #1e293b;">&#128242; <span>Social Partners (FB/TikTok/IG)</span></a>
-                <a href="/verify-badge" style="display:block;padding:10px 13px;color:#22c55e;text-decoration:none;font-size:12px;border-bottom:1px solid #1e293b;">&#9989; <span>Partner Trust Badge</span></a>
-                <a href="/gallery" style="display:block;padding:10px 13px;color:#c084fc;text-decoration:none;font-size:12px;border-bottom:1px solid #1e293b;">&#128444;&#65039; <span>Ad Creative Gallery</span></a>
-                <a href="/feedback" style="display:block;padding:10px 13px;color:#f8fafc;text-decoration:none;font-size:12px;border-bottom:1px solid #1e293b;">&#128172; <span>Complaints &amp; Suggestions</span></a>
-                &bull; <a href="/status" style="display:block;padding:10px 13px;color:#38bdf8;text-decoration:none;font-size:12px;border-bottom:1px solid #1e293b;">&#128269; <span>Track Application / Deposit ID</span></a>
-                <a href="/settings" style="display:block;padding:10px 13px;color:#f59e0b;text-decoration:none;font-size:12px;border-bottom:1px solid #1e293b;">&#9881;&#65039; <span>Settings</span></a>
-                <a href="/" onclick="document.getElementById('wacMenu').style.display='none';" style="display:block;padding:10px 13px;color:#ef4444;font-weight:bold;text-decoration:none;font-size:12px;">&larr; Back / Exit</a>
-            </div>
+            <div id="wacMenu" style="display:none;position:absolute;right:0;top:42px;background:#0f172a;border:1px solid #38bdf8;border-radius:10px;min-width:235px;z-index:999;box-shadow:0 10px 25px rgba(0,0,0,0.7);font-size:12px;">
+      <a href="/telecast" style="display:block;padding:10px 12px;color:#38bdf8;text-decoration:none;border-bottom:1px solid #1e293b;">&#128250; Live Video &amp; Telecast Studio</a>
+      <a href="/editor" style="display:block;padding:10px 12px;color:#e2e8f0;text-decoration:none;border-bottom:1px solid #1e293b;">&#127912; Visual Banner Creator</a>
+      <a href="/outreach" style="display:block;padding:10px 12px;color:#e2e8f0;text-decoration:none;border-bottom:1px solid #1e293b;">&#127757; Brands, Grants &amp; Outreach</a>
+      <a href="/sectors" style="display:block;padding:10px 12px;color:#e2e8f0;text-decoration:none;border-bottom:1px solid #1e293b;">&#127760; 35 Global Sectors</a>
+      <a href="/editorial" style="display:block;padding:10px 12px;color:#e2e8f0;text-decoration:none;border-bottom:1px solid #1e293b;">&#128200; Advertising Strategies</a>
+      <a href="/careers" style="display:block;padding:10px 12px;color:#e2e8f0;text-decoration:none;border-bottom:1px solid #1e293b;">&#129309; Hiring &amp; Brand Ambassadors</a>
+      <a href="/social-partners" style="display:block;padding:10px 12px;color:#e2e8f0;text-decoration:none;border-bottom:1px solid #1e293b;">&#128279; Social Partners (FB/TikTok/IG)</a>
+      <a href="/verify-badge" style="display:block;padding:10px 12px;color:#e2e8f0;text-decoration:none;border-bottom:1px solid #1e293b;">&#9989; Partner Trust Badge</a>
+      <a href="/gallery" style="display:block;padding:10px 12px;color:#e2e8f0;text-decoration:none;border-bottom:1px solid #1e293b;">&#128444;&#65039; Ad Creative Gallery</a>
+      <a href="/feedback" style="display:block;padding:10px 12px;color:#e2e8f0;text-decoration:none;border-bottom:1px solid #1e293b;">&#128172; Complaints &amp; Suggestions</a>
+      <a href="/status" style="display:block;padding:10px 12px;color:#22c55e;text-decoration:none;">&#128269; Track Application / Deposit ID</a>
+    </div>
         </div>
     </div>
     <div style="display:flex;justify-content:flex-start;gap:8px;margin-bottom:8px;">
@@ -503,46 +503,13 @@ async def home_hub(db: DBWrapper = Depends(get_db)):
       </div>
     </div>
 
-    <div class="pillar" style="border-left:4px solid #22c55e;">
-      <h3 style="margin:0 0 4px 0;">1. Advertise, Banner Studio &amp; Live Telecast</h3>
-      <p style="font-size:12px;color:#94a3b8;margin:0;">Create multi-language campaigns, design canvas banners, cast live video/telecast ads, and connect with global partners.</p>
-      <div class="p-links">
-        <a href="/advertise" style="color:#22c55e;border-color:#22c55e;">Advertise Studio</a>
-        <a href="/telecast">Live Video / Telecast</a>
-        <a href="/editor">Banner Creator</a>
-        <a href="/outreach">Brands, Grants &amp; Outreach</a>
-        <a href="/agencies">Agencies</a>
-      </div>
-    </div>
-
-    <div class="pillar" style="border-left:4px solid #38bdf8;">
-      <h3 style="margin:0 0 4px 0;">2. Global Tenders, 35 Sectors &amp; Directory</h3>
-      <p style="font-size:12px;color:#94a3b8;margin:0;">Access verified international RFPs (UNGM, World Bank, ADB, EU TED), 35 industry sectors, and verified brand listings.</p>
-      <div class="p-links">
-        <a href="/tenders" style="color:#38bdf8;border-color:#38bdf8;">Global Tenders &amp; RFPs</a>
-        <a href="/sectors">35 Global Sectors</a>
-        <a href="/directory">Verified Directory</a>
-      </div>
-    </div>
-
-    <div class="pillar" style="border-left:4px solid #f59e0b;">
-      <h3 style="margin:0 0 4px 0;">3. Unified Pay, Receive &amp; Tax Workspace</h3>
-      <p style="font-size:12px;color:#94a3b8;margin:0;">Fund escrow or request verified payouts via PayPal, Wise, Western Union, SWIFT &amp; eSewa, plus tax &amp; invoice tools.</p>
-      <div class="p-links">
-        <a href="/deposit" style="color:#f59e0b;border-color:#f59e0b;">Pay / Fund Escrow</a>
-        <a href="/payout-hub">Receive / Payouts</a>
-        <a href="/documents">Tax &amp; Docs Workspace</a>
-      </div>
-    </div>
-
-    <div class="pillar" style="border-left:4px solid #c084fc;">
-      <h3 style="margin:0 0 4px 0;">4. AI Smart Search, Trust Badge &amp; Live Tracker</h3>
-      <p style="font-size:12px;color:#94a3b8;margin:0;">Search across all 11 languages, verify partner trust badges, track any ID, or contact our desk via verified internal mail.</p>
-      <div class="p-links">
-        <a href="/ai-assistant" style="color:#c084fc;border-color:#c084fc;">AI Smart Search</a>
-        <a href="/status">Live Status Tracker</a>
-        <a href="/verify-badge">Partner Trust Badge</a>
-        <a href="/mail">Internal Verified Mail</a>
+    <div class="box" style="border:1px solid #334155;">
+      <div style="font-size:11px;color:#38bdf8;font-weight:bold;margin-bottom:8px;">&#9889; ESSENTIAL USER WORKSPACE</div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+        <a href="/deposit" style="background:#0f172a;color:#22c55e;border:1px solid #22c55e;padding:10px;border-radius:8px;font-size:12px;font-weight:bold;text-decoration:none;text-align:center;">&#128179; Pay &amp; Receive Hub</a>
+        <a href="/documents" style="background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;padding:10px;border-radius:8px;font-size:12px;font-weight:bold;text-decoration:none;text-align:center;">&#128196; Tax &amp; Docs</a>
+        <a href="/ai-assistant" style="background:#0f172a;color:#c084fc;border:1px solid #c084fc;padding:10px;border-radius:8px;font-size:12px;font-weight:bold;text-decoration:none;text-align:center;">&#10024; AI Smart Search</a>
+        <a href="/mail" style="background:#0f172a;color:#f59e0b;border:1px solid #f59e0b;padding:10px;border-radius:8px;font-size:12px;font-weight:bold;text-decoration:none;text-align:center;">&#9993;&#65039; Internal Verified Mail</a>
       </div>
     </div>
     {FOOTER}
