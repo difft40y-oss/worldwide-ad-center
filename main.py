@@ -2721,19 +2721,7 @@ async def record_deposit_v2(req: dict, db: DBWrapper = Depends(get_db)):
     amt = float(req.get("amount") or 0)
     if not ref or amt <= 0:
         raise HTTPException(status_code=400, detail="Valid amount and transaction reference required.")
-    for q in [
-        "CREATE TABLE IF NOT EXISTS deposits (id TEXT PRIMARY KEY, campaign_id TEXT, gateway TEXT, amount REAL, txn_ref TEXT, handshake_id TEXT, status TEXT, ts TEXT)",
-        "ALTER TABLE deposits ADD COLUMN IF NOT EXISTS campaign_id TEXT DEFAULT 'AD-1'",
-        "ALTER TABLE deposits ADD COLUMN IF NOT EXISTS gateway TEXT DEFAULT 'Global'",
-        "ALTER TABLE deposits ADD COLUMN IF NOT EXISTS txn_ref TEXT DEFAULT ''",
-        "ALTER TABLE deposits ADD COLUMN IF NOT EXISTS handshake_id TEXT DEFAULT ''",
-        "ALTER TABLE deposits ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'Pending Verification'",
-        "ALTER TABLE deposits ADD COLUMN IF NOT EXISTS ts TEXT DEFAULT ''"
-    ]:
-        try: db.execute(q); db.commit()
-        except Exception:
-            try: db.rollback()
-            except Exception: pass
+
     dup = db.execute("SELECT id FROM deposits WHERE txn_ref=?", (ref,)).fetchone()
     if dup:
         raise HTTPException(status_code=400, detail="Duplicate transaction reference already recorded.")
@@ -2752,18 +2740,7 @@ async def record_career_v2(req: dict, db: DBWrapper = Depends(get_db)):
     reg = str(req.get("region") or "Global").strip()
     ct = str(req.get("contact") or "").strip()
     rl = str(req.get("role") or "Brand Ambassador").strip()
-    for q in [
-        "CREATE TABLE IF NOT EXISTS careers (id TEXT PRIMARY KEY, full_name TEXT, region TEXT, contact TEXT, role TEXT, ts TEXT)",
-        "ALTER TABLE careers ADD COLUMN IF NOT EXISTS full_name TEXT DEFAULT ''",
-        "ALTER TABLE careers ADD COLUMN IF NOT EXISTS region TEXT DEFAULT ''",
-        "ALTER TABLE careers ADD COLUMN IF NOT EXISTS contact TEXT DEFAULT ''",
-        "ALTER TABLE careers ADD COLUMN IF NOT EXISTS role TEXT DEFAULT ''",
-        "ALTER TABLE careers ADD COLUMN IF NOT EXISTS ts TEXT DEFAULT ''"
-    ]:
-        try: db.execute(q); db.commit()
-        except Exception:
-            try: db.rollback()
-            except Exception: pass
+
     aid = "APP-" + uuid.uuid4().hex[:6].upper()
     ts = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
     db.execute("INSERT INTO careers (id, full_name, region, contact, role, ts) VALUES (?, ?, ?, ?, ?, ?)", (aid, nm, reg, ct, rl, ts))
