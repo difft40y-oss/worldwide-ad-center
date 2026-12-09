@@ -2756,7 +2756,6 @@ async def record_career_v2(req: dict, db: DBWrapper = Depends(get_db)):
 
 @app.post("/api/v1/save-draft")
 async def record_draft_v2(req: dict, db: DBWrapper = Depends(get_db)):
-    ensure_all_tables(db)
     import uuid, time
     hl = str(req.get("headline") or req.get("hl") or "Global Campaign").strip()
     sub = str(req.get("subtext") or req.get("sub") or "").strip()
@@ -2765,6 +2764,15 @@ async def record_draft_v2(req: dict, db: DBWrapper = Depends(get_db)):
     img = str(req.get("img_data") or "").strip()
     did = "DRF-" + uuid.uuid4().hex[:6].upper()
     exp = int(time.time()) + 604800
+    try:
+        cnt = db.execute("SELECT COUNT(*) FROM saved_banners").fetchone()[0]
+        if cnt == 0:
+            db.execute("DROP TABLE IF EXISTS saved_banners")
+            db.commit()
+    except Exception:
+        try: db.rollback()
+        except Exception: pass
+    db.execute("CREATE TABLE IF NOT EXISTS saved_banners (id TEXT PRIMARY KEY, headline TEXT, subtext TEXT, btn_text TEXT, target_url TEXT, img_data TEXT, expires_at INTEGER)")
     db.execute("INSERT INTO saved_banners (id, headline, subtext, btn_text, target_url, img_data, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)", (did, hl, sub, btn, url, img, exp))
     db.commit()
     return {"id": did, "message": f"✅ Saved to 7-Day Cloud Library ({did})!"}
