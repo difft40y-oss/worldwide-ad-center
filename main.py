@@ -2771,13 +2771,21 @@ async def record_draft_v2(req: dict, db: DBWrapper = Depends(get_db)):
 
 @app.post("/api/v1/feedback")
 async def record_feedback_v2(req: dict, db: DBWrapper = Depends(get_db)):
-    ensure_all_tables(db)
     import uuid, datetime
     cat = str(req.get("category") or req.get("type") or "Suggestion").strip()
     snd = str(req.get("sender") or req.get("name") or "Visitor").strip()
     msg = str(req.get("message") or req.get("msg") or "").strip()
     fid = "FDB-" + uuid.uuid4().hex[:6].upper()
     ts = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+    try:
+        cnt = db.execute("SELECT COUNT(*) FROM wac_feedback").fetchone()[0]
+        if cnt == 0:
+            db.execute("DROP TABLE IF EXISTS wac_feedback")
+            db.commit()
+    except Exception:
+        try: db.rollback()
+        except Exception: pass
+    db.execute("CREATE TABLE IF NOT EXISTS wac_feedback (id TEXT PRIMARY KEY, category TEXT, sender TEXT, message TEXT, ts TEXT)")
     db.execute("INSERT INTO wac_feedback (id, category, sender, message, ts) VALUES (?, ?, ?, ?, ?)", (fid, cat, snd, msg, ts))
     db.commit()
     return {"id": fid, "message": f"✅ Feedback recorded ({fid})!"}
