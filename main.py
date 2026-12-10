@@ -2814,75 +2814,65 @@ async def live_telecast_studio():
       <a href="/editor" style="background:#1e293b;color:#c084fc;border:1px solid #c084fc;text-align:center;padding:9px 4px;border-radius:8px;font-weight:bold;font-size:11px;text-decoration:none;">3. Banner Creator</a>
     </div>
     <div class="box" style="border:2px solid #38bdf8;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span style="background:#ef4444;color:#fff;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">&#128274; TELECAST STUDIO (RECORD &amp; ADMIN APPROVAL QUEUE)</span>
-        <span style="font-size:11px;color:#38bdf8;">16:9 Broadcast Preview</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+        <span style="background:#ef4444;color:#fff;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">&#9679; LIVE TELECAST &amp; VERTICAL VIDEO STUDIO</span>
+        <span id="tcRatioTag" style="font-size:11px;color:#38bdf8;font-weight:bold;">16:9 Broadcast Mode</span>
       </div>
-      <div style="position:relative;width:100%;aspect-ratio:16/9;background:#020617;border-radius:10px;overflow:hidden;border:1px solid #334155;margin-bottom:10px;">
+      <div class="g2" style="margin-bottom:10px;">
+        <button type="button" id="btn169" class="btn" style="background:#38bdf8;color:#0f172a;" onclick="setRatio('16:9')">&#128187; 16:9 Landscape Broadcast</button>
+        <button type="button" id="btn916" class="btn" style="background:#0f172a;color:#c084fc;border:1px solid #c084fc;" onclick="setRatio('9:16')">&#128241; 9:16 Vertical (Gen Z / Reels)</button>
+      </div>
+      <div id="tcStage" style="position:relative;width:100%;aspect-ratio:16/9;margin:0 auto 10px auto;background:#020617;border-radius:10px;overflow:hidden;border:1px solid #334155;transition:all 0.25s;">
         <video id="tcCam" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover;display:none;"></video>
         <div id="tcPlaceholder" style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;box-sizing:border-box;">
           <div style="font-size:28px;">&#128250;</div>
-          <b style="color:#fff;font-size:14px;">Pre-Record / Stream Draft Ready (Admin Approval Required Before Live)</b>
-          <small style="color:#94a3b8;">Tap Start Camera Preview or enter a Stream / Video URL below</small>
+          <b style="color:#fff;font-size:13px;">Live Telecast &amp; Vertical Video Ready</b>
+          <small style="color:#94a3b8;font-size:11px;">Moderated Stream Delay + Admin Approval Gate Active</small>
         </div>
-        <div style="position:absolute;bottom:0;left:0;right:0;background:rgba(15,23,42,0.92);border-top:2px solid #22c55e;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div style="position:absolute;bottom:0;left:0;right:0;background:rgba(15,23,42,0.94);border-top:2px solid #22c55e;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
           <div style="overflow:hidden;">
-            <div id="ovTitle" style="color:#fff;font-weight:bold;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Global Brand Live Telecast Showcase</div>
+            <div id="ovTitle" style="color:#fff;font-weight:bold;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Global Brand Live Telecast Showcase</div>
             <div id="ovTicker" style="color:#38bdf8;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">LIVE STREAM &bull; 11 LANGUAGES &bull; VERIFIED REACH</div>
           </div>
-          <span id="ovCta" style="background:#22c55e;color:#0f172a;padding:5px 10px;border-radius:6px;font-size:10px;font-weight:bold;flex-shrink:0;">Watch &amp; Act</span>
+          <span id="ovCta" style="background:#22c55e;color:#0f172a;padding:5px 9px;border-radius:6px;font-size:10px;font-weight:bold;flex-shrink:0;">Watch &amp; Act</span>
         </div>
       </div>
       <div class="g2" style="margin-bottom:8px;">
         <button type="button" class="btn" style="background:#22c55e;color:#0f172a;" onclick="startCam()">&#127909; Start Camera Preview</button>
         <button type="button" class="btn" style="background:#1e293b;color:#f87171;border:1px solid #f87171;" onclick="stopCam()">&#9209; Stop Camera</button>
       </div>
-      <input id="tcHl" value="Global Brand Live Telecast Showcase" oninput="syncOv()" placeholder="Broadcast Sponsor Headline">
-      <input id="tcTick" value="LIVE STREAM • 11 LANGUAGES • VERIFIED REACH" oninput="syncOv()" placeholder="Lower-Third Ticker Text">
+      <input id="tcHl" value="Global Brand Live Telecast Showcase" oninput="syncOv()" placeholder="Lower-Third Sponsor Headline">
+      <input id="tcTick" value="LIVE STREAM • 11 LANGUAGES • VERIFIED REACH" oninput="syncOv()" placeholder="Lower-Third Scrolling Ticker Text">
       <div class="g2">
-        <input id="tcCta" value="Watch & Act" oninput="syncOv()" placeholder="Overlay CTA Button">
-        <select id="tcReg">
-          <option value="Worldwide Global">Broadcast: Worldwide Global</option>
-          <option value="Asia-Pacific">Broadcast: Asia-Pacific</option>
-          <option value="Europe & North America">Broadcast: Europe &amp; Americas</option>
-          <option value="Middle East & Africa">Broadcast: MENA &amp; Africa</option>
+        <input id="tcCta" value="Watch & Act" oninput="syncOv()" placeholder="Clickable Overlay CTA">
+        <select id="tcDelay">
+          <option value="15s Moderation Buffer">Delay: 15s Safety Buffer (Standard)</option>
+          <option value="30s Moderation Buffer">Delay: 30s Broadcast Review Buffer</option>
+          <option value="Pre-Recorded Approved Clip">Mode: Pre-Recorded Approved Video</option>
         </select>
       </div>
-      <input id="tcStream" placeholder="Live Stream / HLS / Video Embed URL (Optional)">
+      <div class="g2">
+        <select id="tcReg">
+          <option value="Worldwide Global (All 11 Languages)">Target: Worldwide (11 Languages)</option>
+          <option value="Gen Z & Millennial Mobile">Target: Gen Z &amp; Millennials</option>
+          <option value="Enterprise & B2B">Target: Enterprise &amp; B2B</option>
+        </select>
+        <input id="tcStream" placeholder="Stream / HLS / Video URL (Optional)">
+      </div>
       <input id="tcDest" value="https://onrender.com" placeholder="Destination Landing URL (https://...)">
-      <button type="button" class="btn" style="background:#38bdf8;color:#0f172a;margin-top:4px;" onclick="submitTelecast()">&#128640; SUBMIT LIVE TELECAST AD FOR APPROVAL</button>
+      <div style="background:#0f172a;padding:8px 10px;border-radius:8px;border:1px solid #f59e0b;font-size:11px;color:#fcd34d;margin-bottom:8px;">
+        &#128737;&#65039; <b>Broadcast Moderation Policy:</b> Every Live Telecast &amp; Vertical Video ad routes through Admin Approval in /admin-desk before public rotation.
+      </div>
+      <button type="button" class="btn" style="background:#38bdf8;color:#0f172a;" onclick="submitTelecast()">&#128640; SUBMIT TELECAST AD TO ADMIN APPROVAL QUEUE</button>
       <p id="tcMsg" style="color:#22c55e;font-size:12px;font-weight:bold;margin-top:8px;"></p>
     </div>{FOOTER}
     <script>
-    let _tcStreamObj = null;
-    function syncOv(){{
-      document.getElementById('ovTitle').innerText = document.getElementById('tcHl').value || 'Live Telecast';
-      document.getElementById('ovTicker').innerText = document.getElementById('tcTick').value || 'LIVE BROADCAST';
-      document.getElementById('ovCta').innerText = document.getElementById('tcCta').value || 'Learn More';
-    }}
-    async function startCam(){{
-      try{{
-        _tcStreamObj = await navigator.mediaDevices.getUserMedia({{video:true, audio:false}});
-        const v = document.getElementById('tcCam');
-        v.srcObject = _tcStreamObj;
-        v.style.display = 'block';
-        document.getElementById('tcPlaceholder').style.display = 'none';
-      }}catch(e){{
-        document.getElementById('tcMsg').innerText = 'Camera permission blocked or unavailable on this browser — you can still enter a Stream URL and submit!';
-      }}
-    }}
-    function stopCam(){{
-      if(_tcStreamObj){{ _tcStreamObj.getTracks().forEach(t=>t.stop()); _tcStreamObj = null; }}
-      document.getElementById('tcCam').style.display = 'none';
-      document.getElementById('tcPlaceholder').style.display = 'flex';
-    }}
-    async function submitTelecast(){{
-      const hl = '[LIVE TELECAST] ' + (document.getElementById('tcHl').value.trim() || 'Live Broadcast');
-      const sub = (document.getElementById('tcTick').value.trim() || '') + (document.getElementById('tcStream').value.trim() ? ' | Stream: ' + document.getElementById('tcStream').value.trim() : '');
-      const r = await fetch('/api/v1/submit-ad', {{method:'POST', headers:{{'Content-Type':'application/json'}}, body:JSON.stringify({{headline:hl, subtext:sub, btn_text:document.getElementById('tcCta').value.trim()||'Watch Live', target_url:document.getElementById('tcDest').value.trim(), region:document.getElementById('tcReg').value}})}});
-      const d = await r.json();
-      document.getElementById('tcMsg').innerHTML = d.message || d.detail || 'Live Telecast Ad submitted for Admin approval!';
-    }}
+    let _tcStreamObj = null, _tcRatio = '16:9';
+    function setRatio(r){{_tcRatio=r;const st=document.getElementById('tcStage');document.getElementById('tcRatioTag').innerText=r==='9:16'?'9:16 Vertical Mobile Mode':'16:9 Broadcast Mode';if(r==='9:16'){{st.style.width='220px';st.style.aspectRatio='9/16';document.getElementById('btn916').style.background='#c084fc';document.getElementById('btn916').style.color='#0f172a';document.getElementById('btn169').style.background='#0f172a';document.getElementById('btn169').style.color='#38bdf8';}}else{{st.style.width='100%';st.style.aspectRatio='16/9';document.getElementById('btn169').style.background='#38bdf8';document.getElementById('btn169').style.color='#0f172a';document.getElementById('btn916').style.background='#0f172a';document.getElementById('btn916').style.color='#c084fc';}}}}
+    function syncOv(){{document.getElementById('ovTitle').innerText=document.getElementById('tcHl').value||'Live Telecast';document.getElementById('ovTicker').innerText=document.getElementById('tcTick').value||'LIVE BROADCAST';document.getElementById('ovCta').innerText=document.getElementById('tcCta').value||'Learn More';}}
+    async function startCam(){{try{{_tcStreamObj=await navigator.mediaDevices.getUserMedia({{video:true,audio:false}});const v=document.getElementById('tcCam');v.srcObject=_tcStreamObj;v.style.display='block';document.getElementById('tcPlaceholder').style.display='none';}}catch(e){{document.getElementById('tcMsg').innerText='Camera unavailable — enter a Stream URL or submit your Lower-Third Telecast Ad directly!';}}}}
+    function stopCam(){{if(_tcStreamObj){{_tcStreamObj.getTracks().forEach(t=>t.stop());_tcStreamObj=null;}}document.getElementById('tcCam').style.display='none';document.getElementById('tcPlaceholder').style.display='flex';}}
+    async function submitTelecast(){{const hl='[LIVE TELECAST | '+_tcRatio+'] '+(document.getElementById('tcHl').value.trim()||'Live Broadcast');const sub='['+document.getElementById('tcDelay').value+'] '+(document.getElementById('tcTick').value.trim()||'')+(document.getElementById('tcStream').value.trim()?' | Stream: '+document.getElementById('tcStream').value.trim():'');const r=await fetch('/api/v1/submit-ad',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{headline:hl,subtext:sub,btn_text:document.getElementById('tcCta').value.trim()||'Watch Live',target_url:document.getElementById('tcDest').value.trim(),region:document.getElementById('tcReg').value}})}});const d=await r.json();document.getElementById('tcMsg').innerHTML=d.message||d.detail||'Submitted for Admin approval!';}}
     </script></body></html>"""
 
 @app.exception_handler(Exception)
