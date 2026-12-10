@@ -1707,7 +1707,7 @@ async def mail_center(to: str = "Official WAC Desk", subject: str = "", body: st
     async function sendVerifiedMail(){{const resEl=document.getElementById('mRes');resEl.style.color='#38bdf8';resEl.innerText='Verifying identity & sending internal message...';try{{
       const nm=document.getElementById('mName').value.trim(), org=document.getElementById('mOrg').value.trim(), vid=document.getElementById('mId').value.trim(), to=document.getElementById('mTo').value.trim(), sub=document.getElementById('mSub').value.trim(), body=document.getElementById('mBody').value.trim();
       if(!nm||!org||!vid||!sub||!body){{document.getElementById('mRes').innerText='All mandatory identification fields (Full Name, Organization/Country, Verified ID/Domain, Subject & Message) are required.';return;}}
-      const r=await fetch('/api/v1/mail/send',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{sender_name:nm,organization:org,caller_id:vid,to:to,subject:sub,body:body}})}});
+      const r=await fetch('/api/v1/mail/verified-send',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{sender_name:nm,organization:org,caller_id:vid,to:to,subject:sub,body:body}})}});
       const d=await r.json();document.getElementById('mRes').innerHTML=d.message||d.detail||'Sent!';
       resEl.style.color=r.ok?'#22c55e':'#f87171';if(r.ok)setTimeout(()=>location.reload(),2500);}}catch(err){{resEl.style.color='#f87171';resEl.innerText='Network error: '+err.message;}}
     }}
