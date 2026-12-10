@@ -1885,6 +1885,7 @@ async def deposit_hub(db: DBWrapper = Depends(get_db)):
       <a href="/deposit" style="background:#22c55e;color:#0f172a;text-align:center;padding:10px;border-radius:8px;font-weight:bold;font-size:12px;text-decoration:none;">&#128179; PAY / FUND ESCROW</a>
       <a href="/payout-hub" style="background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;text-align:center;padding:10px;border-radius:8px;font-weight:bold;font-size:12px;text-decoration:none;">&#128184; RECEIVE / PAYOUTS</a>
     </div>
+    <div style="background:#0f172a;border:1px solid #22c55e;border-radius:8px;padding:9px 11px;margin-bottom:10px;font-size:11px;color:#cbd5e1;"><b style="color:#22c55e;">&#128279; VERIFIED END-TO-END ESCROW CHAIN:</b><br>1. Advertiser Deposit &rarr; 2. Instant Handshake ID (HSK-...) &rarr; 3. Guarded Delivery &rarr; 4. Publisher Payout ID (PAY-...)</div>
     <div class="box" style="border:1px solid #38bdf8;">
       <span style="background:#38bdf8;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">UNIFIED GLOBAL &amp; LOCAL GATEWAYS</span>
       <h2 style="margin-top:8px;">Select Any Payment Method &amp; Trigger Instant Handshake</h2>
@@ -1963,6 +1964,7 @@ async def payout_hub_page(db: DBWrapper = Depends(get_db)):
       <a href="/deposit" style="background:#1e293b;color:#22c55e;border:1px solid #22c55e;text-align:center;padding:10px;border-radius:8px;font-weight:bold;font-size:12px;text-decoration:none;">&#128179; PAY / FUND ESCROW</a>
       <a href="/payout-hub" style="background:#38bdf8;color:#0f172a;text-align:center;padding:10px;border-radius:8px;font-weight:bold;font-size:12px;text-decoration:none;">&#128184; RECEIVE / PAYOUTS</a>
     </div>
+    <div style="background:#0f172a;border:1px solid #22c55e;border-radius:8px;padding:9px 11px;margin-bottom:10px;font-size:11px;color:#cbd5e1;"><b style="color:#22c55e;">&#128279; VERIFIED END-TO-END ESCROW CHAIN:</b><br>1. Advertiser Deposit &rarr; 2. Instant Handshake ID (HSK-...) &rarr; 3. Guarded Delivery &rarr; 4. Publisher Payout ID (PAY-...)</div>
     <div class="box" style="border:1px solid #22c55e;">
       <span style="background:#22c55e;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">VERIFIED ESCROW EARNINGS</span>
       <h2 style="margin-top:8px;">Available Escrow Pool: {avail} NPR</h2>
