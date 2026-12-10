@@ -542,7 +542,7 @@ async def campaigns_page(db: DBWrapper = Depends(get_db)):
     <input id="hl" placeholder="Ad Headline"><input id="sub" placeholder="Short Description"><input id="btn" placeholder="Button Label (e.g. Visit Site)"><input id="url" placeholder="Destination URL (https://...)"><input id="pin" type="password" placeholder="Enter Secret Admin PIN">
     <button class="btn" onclick="addC()">ADD TO ROTATION</button><p id="res" style="color:#22c55e"></p></div>
     <div class="box"><h3>Active Rotating Ads ({len(rows)})</h3>{items}</div>{FOOTER}
-    <script>async function addC(){{const r=await fetch('/api/v1/add-campaign',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{headline:document.getElementById('hl').value,subtext:document.getElementById('sub').value + ' [' + (document.getElementById('afmt')?.value||'') + ' | ' + (document.getElementById('areg')?.value||'') + ' | ' + (document.getElementById('acap')?.value||'') + ']',btn_text:document.getElementById('btn').value,target_url:document.getElementById('url').value,pin:document.getElementById('pin').value}})}});const d=await r.json();document.getElementById('res').innerText=d.message||(typeof d.detail==='string'?d.detail:JSON.stringify(d.detail));}}</script><div id="bidModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.85);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+    <script>async function addC(){{const r=await fetch('/api/v1/add-campaign',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{headline:document.getElementById('hl').value,subtext:(document.getElementById('p1Fmt')?('['+document.getElementById('p1Fmt').value.split('|')[1]+' @ '+document.getElementById('p1Fmt').value.split('|')[0]+' NPR | Cap: '+document.getElementById('p1Cap').value+' NPR/d | '+(document.getElementById('p1Sec').value||'')+' | '+(document.getElementById('p1Lang').value||'')+'] '):'') + document.getElementById('sub').value,btn_text:document.getElementById('btn').value,target_url:document.getElementById('url').value,pin:document.getElementById('pin').value}})}});const d=await r.json();document.getElementById('res').innerText=d.message||(typeof d.detail==='string'?d.detail:JSON.stringify(d.detail));}}</script><div id="bidModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.85);z-index:9999;align-items:center;justify-content:center;padding:16px;">
   <div style="background:#1e293b;border:1px solid #38bdf8;border-radius:14px;padding:18px;max-width:400px;width:100%;box-shadow:0 12px 30px rgba(0,0,0,0.7);">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
       <span style="background:#38bdf8;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">PROCUREMENT &amp; BID DESK</span>
@@ -779,9 +779,24 @@ async def load_banner_draft(did: str, db: DBWrapper = Depends(get_db)):
     return {"headline":hl,"subtext":sub,"btn_text":btn,"target_url":url,"img_data":img}
 
 @app.post("/api/v1/submit-advertiser")
-async def submit_advertiser(req: CampaignReq):
-    send_telegram_alert(f"📢 New Advertiser Request!\n• Headline: {req.headline}\n• URL: {req.target_url}")
-    return {"message": "Campaign submitted! Network admin notified via Telegram for approval."}
+@app.post("/api/v1/submit-ad")
+async def submit_ad_unified(req: dict, db: DBWrapper = Depends(get_db)):
+    ensure_all_tables(db)
+    import uuid
+    hl = str(req.get("headline") or req.get("hl") or "Global Campaign").strip()
+    sub = str(req.get("subtext") or req.get("body") or req.get("sub") or "").strip()
+    cta = str(req.get("btn_text") or req.get("cta") or "Learn More").strip()
+    url = str(req.get("target_url") or req.get("url") or "https://onrender.com").strip()
+    reg = str(req.get("region") or "").strip()
+    full_body = f"{sub} ({reg})" if reg and reg not in sub else sub
+    cid = "AD-" + uuid.uuid4().hex[:6].upper()
+    db.execute("INSERT INTO ad_campaigns (id, headline, body, cta, url, active) VALUES (?, ?, ?, ?, ?, 0)", (cid, hl, full_body, cta, url))
+    db.commit()
+    try:
+        send_telegram_alert(f"📢 New Campaign Submitted ({cid} — Pending Admin Approval)\n• Headline: {hl}\n• Details: {full_body}")
+    except Exception:
+        pass
+    return {"id": cid, "status": "pending_approval", "message": f"✅ Campaign {cid} submitted to Admin Approval Queue!"}
 
 @app.get("/api/v1/tag.js")
 async def ad_tag_js(db: DBWrapper = Depends(get_db)):
