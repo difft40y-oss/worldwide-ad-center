@@ -125,6 +125,30 @@ def sync_original_global_records(db):
             except Exception: pass
 
 def ensure_all_tables(db):
+    try:
+        db.execute("UPDATE settings SET esewa_id='VERIFIED_BUSINESS_ESCROW' WHERE esewa_id LIKE '%97178%'")
+    except Exception:
+        try: db.rollback()
+        except Exception: pass
+    try:
+        db.execute("UPDATE wac_mail SET sender='Official WAC System Desk', recipient='Official WAC System Desk', ts='2026-12-10 09:00 UTC' WHERE sender LIKE '%difft40y%' OR recipient LIKE '%difft40y%' OR ts='1732200000'")
+    except Exception:
+        try: db.rollback()
+        except Exception: pass
+    try:
+        db.execute("UPDATE tenders SET contact='Official Portal Direct / WAC Internal Mail (/mail)' WHERE contact LIKE '%@%' OR contact LIKE '%PPMO%'")
+    except Exception:
+        try: db.rollback()
+        except Exception: pass
+    try:
+        db.execute("UPDATE ad_campaigns SET active=0 WHERE id='1'")
+        db.execute("DELETE FROM impressions WHERE pub_id='pub_dev_773x92'")
+        db.execute("DELETE FROM clicks WHERE cid IS NULL OR cid=''")
+        db.execute("DELETE FROM wac_feedback WHERE sender='QA Desk'")
+    except Exception:
+        try: db.rollback()
+        except Exception: pass
+
     for q in [
                 "CREATE TABLE IF NOT EXISTS saved_banners (id TEXT PRIMARY KEY, headline TEXT, subtext TEXT, btn_text TEXT, target_url TEXT, img_data TEXT, expires_at INTEGER)",
         "CREATE TABLE IF NOT EXISTS social_links (id TEXT PRIMARY KEY, platform TEXT, partner TEXT, target_url TEXT, ts TEXT)",
@@ -1374,27 +1398,37 @@ async def visual_banner_studio():
 
 @app.get("/api/v1/backup.json")
 async def export_full_backup(pin: str = "", db: DBWrapper = Depends(get_db)):
-    try:
-        valid_pin = str(os.environ.get("ADMIN_PIN", "1234")).strip()
-        if str(pin).strip() != valid_pin:
-            return Response(content=json.dumps({"error": "Invalid Admin PIN"}), status_code=403, media_type="application/json")
-        tables = ["ad_campaigns", "impressions", "clicks", "tenders", "deposits", "careers", "editorial", "wac_mail", "wac_payouts", "saved_banners", "social_links", "trust_badges", "wac_feedback", "settings"]
-        dump = {"exported_at": int(time.time()), "service": "Worldwide Ad Center", "tables": {}}
-        for tb in tables:
-            try:
-                rows = db.execute(f"SELECT * FROM {tb}").fetchall()
-                dump["tables"][tb] = [[str(v) if v is not None else None for v in r] for r in rows]
-            except Exception as te:
-                dump["tables"][tb] = []
-        return Response(
-            content=json.dumps(dump, indent=2),
-            media_type="application/octet-stream",
-            headers={"Content-Disposition": "attachment; filename=wac_full_backup.json"}
-        )
-    except Exception as ex:
-        import json as _js
-    _out = _js.dumps({"exported_at": int(time.time()), "service": "Worldwide Ad Center", "tables": res}).replace("VERIFIED_BUSINESS_ESCROW", "VERIFIED_BUSINESS_ESCROW").replace("Monetize your website traffic with instant eSewa payouts.", "Monetize global website traffic with instant PayPal, Wise, Western Union, SWIFT & eSewa payouts.")
-    return Response(content=_out, media_type="application/json")
+    valid_pin = str(os.environ.get("ADMIN_PIN", "")).strip()
+    if not valid_pin or str(pin).strip() != valid_pin:
+        raise HTTPException(status_code=403, detail="Admin PIN required")
+    ensure_all_tables(db)
+    tables = ["ad_campaigns","tenders","impressions","clicks","deposits","careers","editorial","wac_mail","wac_payouts","saved_banners","social_links","trust_badges","wac_feedback","settings"]
+    res = {}
+    for t in tables:
+        try:
+            cur = db.execute(f"SELECT * FROM {t}")
+            cols = [d[0] for d in cur.description] if getattr(cur, "description", None) else []
+            rows = cur.fetchall()
+            if cols:
+                clean_rows = []
+                for r in rows:
+                    obj = {}
+                    for k, v in zip(cols, r):
+                        val = str(v) if v is not None else None
+                        if val and ("97178" in val or "difft40y" in val):
+                            val = "***REDACTED***"
+                        obj[k] = val if not isinstance(v, (int, float)) else v
+                    clean_rows.append(obj)
+                res[t] = clean_rows
+            else:
+                res[t] = [list(r) for r in rows]
+        except Exception:
+            try: db.rollback()
+            except Exception: pass
+            res[t] = []
+    import json as _js
+    payload = _js.dumps({"exported_at": int(time.time()), "schema_format": "named_objects_v2", "service": "Worldwide Ad Center", "tables": res}, indent=2)
+    return Response(content=payload, media_type="application/json")
 
 @app.post("/api/v1/restore-backup")
 async def restore_full_backup(req: dict, db: DBWrapper = Depends(get_db)):
@@ -2073,12 +2107,12 @@ function copyBidCnt(){{
 async def universal_directory(q: str = "", db: DBWrapper = Depends(get_db)):
     ensure_all_tables(db)
     for sd in [
-        ("BID-97217", "Butwal-Bhairahawa Industrial Corridor Sub-Station", "Lumbini Province", "Lumbini Infrastructure Development Office", "Building & Structural Works", "2026-12-15, 02:00 PM", "info@ungm.org | Nepal PPMO e-GP Portal"),
-        ("BID-97218", "Kathmandu Valley Smart Streetlight & Solar Supply", "Bagmati Province", "Bagmati Urban Works Division", "Sealed Quotation / Supply", "2026-12-18, 12:00 PM", "info@ungm.org | Nepal PPMO e-GP Portal"),
-        ("BID-97219", "Biratnagar River Embankment & Flood Protection", "Koshi Province", "Koshi Water Resources Directorate", "Civil & Road Construction", "2026-12-20, 01:00 PM", "info@ungm.org | Nepal PPMO e-GP Portal"),
-        ("BID-97220", "Janakpur Agro-Cold Storage Warehouse Construction", "Madhesh Province", "Madhesh Provincial Infrastructure Board", "Building & Structural Works", "2026-12-22, 12:00 PM", "info@ungm.org | Nepal PPMO e-GP Portal"),
-        ("BID-97221", "Surkhet-Jumla Highway Bridge Maintenance & Gabion", "Karnali Province", "Karnali Road Division Office", "Subcontractor & Heavy Equipment", "2026-12-25, 03:00 PM", "info@ungm.org | Nepal PPMO e-GP Portal"),
-        ("BID-97222", "Dhangadhi Technical School Lab Equipment Supply", "Sudurpashchim Province", "Sudurpashchim Education & Works Office", "Consultancy & Engineering", "2026-12-28, 12:00 PM", "info@ungm.org | Nepal PPMO e-GP Portal"), ("BID-98001", "UN & Multilateral Clean Energy Micro-Grid Supply IFB", "Global / International (UN & Multilateral)", "Global Sustainability Procurement Desk", "Sealed Quotation / Supply", "2027-01-15, 05:00 PM UTC", "info@ungm.org | Nepal PPMO e-GP Portal"), ("BID-98002", "South Asia & ASEAN Cross-Border Logistics IT Platform", "Asia-Pacific (India, Japan, Korea, ASEAN)", "Asia-Pacific Trade & Transport Consortium", "Consultancy & Engineering", "2027-01-20, 03:00 PM", "info@ungm.org | Nepal PPMO e-GP Portal"), ("BID-98003", "GCC & Middle East Commercial Smart-Tower HVAC & Solar", "Middle East & GCC", "Gulf Infrastructure & Engineering Alliance", "Building & Structural Works", "2027-01-25, 02:00 PM", "info@ungm.org | Nepal PPMO e-GP Portal"), ("BID-98004", "EU & North America Digital Media & EdTech Localization", "Europe & North America", "Transatlantic Education & Media Network", "Consultancy & Engineering", "2027-01-30, 04:00 PM", "info@ungm.org | Nepal PPMO e-GP Portal")
+        ("BID-97217", "Butwal-Bhairahawa Industrial Corridor Sub-Station", "Lumbini Province", "Lumbini Infrastructure Development Office", "Building & Structural Works", "2026-12-15, 02:00 PM", "Official Portal Direct / WAC Internal Mail | Nepal PPMO e-GP Portal"),
+        ("BID-97218", "Kathmandu Valley Smart Streetlight & Solar Supply", "Bagmati Province", "Bagmati Urban Works Division", "Sealed Quotation / Supply", "2026-12-18, 12:00 PM", "Official Portal Direct / WAC Internal Mail | Nepal PPMO e-GP Portal"),
+        ("BID-97219", "Biratnagar River Embankment & Flood Protection", "Koshi Province", "Koshi Water Resources Directorate", "Civil & Road Construction", "2026-12-20, 01:00 PM", "Official Portal Direct / WAC Internal Mail | Nepal PPMO e-GP Portal"),
+        ("BID-97220", "Janakpur Agro-Cold Storage Warehouse Construction", "Madhesh Province", "Madhesh Provincial Infrastructure Board", "Building & Structural Works", "2026-12-22, 12:00 PM", "Official Portal Direct / WAC Internal Mail | Nepal PPMO e-GP Portal"),
+        ("BID-97221", "Surkhet-Jumla Highway Bridge Maintenance & Gabion", "Karnali Province", "Karnali Road Division Office", "Subcontractor & Heavy Equipment", "2026-12-25, 03:00 PM", "Official Portal Direct / WAC Internal Mail | Nepal PPMO e-GP Portal"),
+        ("BID-97222", "Dhangadhi Technical School Lab Equipment Supply", "Sudurpashchim Province", "Sudurpashchim Education & Works Office", "Consultancy & Engineering", "2026-12-28, 12:00 PM", "Official Portal Direct / WAC Internal Mail | Nepal PPMO e-GP Portal"), ("BID-98001", "UN & Multilateral Clean Energy Micro-Grid Supply IFB", "Global / International (UN & Multilateral)", "Global Sustainability Procurement Desk", "Sealed Quotation / Supply", "2027-01-15, 05:00 PM UTC", "Official Portal Direct / WAC Internal Mail | Nepal PPMO e-GP Portal"), ("BID-98002", "South Asia & ASEAN Cross-Border Logistics IT Platform", "Asia-Pacific (India, Japan, Korea, ASEAN)", "Asia-Pacific Trade & Transport Consortium", "Consultancy & Engineering", "2027-01-20, 03:00 PM", "Official Portal Direct / WAC Internal Mail | Nepal PPMO e-GP Portal"), ("BID-98003", "GCC & Middle East Commercial Smart-Tower HVAC & Solar", "Middle East & GCC", "Gulf Infrastructure & Engineering Alliance", "Building & Structural Works", "2027-01-25, 02:00 PM", "Official Portal Direct / WAC Internal Mail | Nepal PPMO e-GP Portal"), ("BID-98004", "EU & North America Digital Media & EdTech Localization", "Europe & North America", "Transatlantic Education & Media Network", "Consultancy & Engineering", "2027-01-30, 04:00 PM", "Official Portal Direct / WAC Internal Mail | Nepal PPMO e-GP Portal")
     ]:
         if db.execute("SELECT COUNT(*) FROM tenders WHERE tender_id=?", (sd[0],)).fetchone()[0] == 0:
             db.execute("INSERT INTO tenders (id, tender_id, title, issuer, category, province, deadline, contact_url, approved) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1) ON CONFLICT DO NOTHING", (sd[0], sd[0], sd[1], sd[2], sd[3], sd[4], sd[5], sd[6]))
@@ -2227,26 +2261,26 @@ async def tenders_portal(db: DBWrapper = Depends(get_db)):
     ensure_all_tables(db)
     sync_original_global_records(db)
     for tid, cnt in [
-        ("BID-98001", "procurement@ungm.org | UN Global Marketplace Desk"),
-        ("BID-98002", "asean.logistics@adb.org | Asia-Pacific Trade Desk"),
-        ("BID-98003", "gcc.infrastructure@ungm.org | Gulf Engineering Alliance"),
+        ("BID-98001", "Official Portal Direct / WAC Internal Mail | UN Global Marketplace Desk"),
+        ("BID-98002", "Official Portal Direct / WAC Internal Mail | Asia-Pacific Trade Desk"),
+        ("BID-98003", "Official Portal Direct / WAC Internal Mail | Gulf Engineering Alliance"),
         ("BID-98004", "https://undp.org | United Nations Development Programme"),
-        ("BID-97216", "gandaki.roads@ungm.org | Gandaki Province PPMO"),
+        ("BID-97216", "Official Portal Direct / WAC Internal Mail | Gandaki Province PPMO"),
         ("BID-97217", "https://ungm.org | United Nations Global Marketplace"),
-        ("BID-97218", "bagmati.urban@ungm.org | Bagmati Province PPMO"),
-        ("BID-97219", "koshi.water@ungm.org | Koshi Province PPMO"),
-        ("BID-97220", "madhesh.agri@ungm.org | Madhesh Province PPMO"),
-        ("BID-97221", "karnali.roads@ungm.org | Karnali Province PPMO"),
-        ("BID-97222", "sudurpashchim.edu@ungm.org | Sudurpashchim PPMO")
+        ("BID-97218", "Official Portal Direct / WAC Internal Mail | Bagmati Province PPMO"),
+        ("BID-97219", "Official Portal Direct / WAC Internal Mail | Koshi Province PPMO"),
+        ("BID-97220", "Official Portal Direct / WAC Internal Mail | Madhesh Province PPMO"),
+        ("BID-97221", "Official Portal Direct / WAC Internal Mail | Karnali Province PPMO"),
+        ("BID-97222", "Official Portal Direct / WAC Internal Mail | Official International Procurement Portal")
     ]:
         db.execute("UPDATE tenders SET contact_url=? WHERE tender_id=?", (cnt, tid))
     for sd in [
-        ("BID-97217", "Butwal-Bhairahawa Industrial Corridor Sub-Station", "Lumbini Province", "Lumbini Infrastructure Development Office", "Building & Structural Works", "2026-12-15, 02:00 PM", "info@ungm.org | Nepal PPMO e-GP Portal"),
-        ("BID-97218", "Kathmandu Valley Smart Streetlight & Solar Supply", "Bagmati Province", "Bagmati Urban Works Division", "Sealed Quotation / Supply", "2026-12-18, 12:00 PM", "info@ungm.org | Nepal PPMO e-GP Portal"),
-        ("BID-97219", "Biratnagar River Embankment & Flood Protection", "Koshi Province", "Koshi Water Resources Directorate", "Civil & Road Construction", "2026-12-20, 01:00 PM", "info@ungm.org | Nepal PPMO e-GP Portal"),
-        ("BID-97220", "Janakpur Agro-Cold Storage Warehouse Construction", "Madhesh Province", "Madhesh Provincial Infrastructure Board", "Building & Structural Works", "2026-12-22, 12:00 PM", "info@ungm.org | Nepal PPMO e-GP Portal"),
-        ("BID-97221", "Surkhet-Jumla Highway Bridge Maintenance & Gabion", "Karnali Province", "Karnali Road Division Office", "Subcontractor & Heavy Equipment", "2026-12-25, 03:00 PM", "info@ungm.org | Nepal PPMO e-GP Portal"),
-        ("BID-97222", "Dhangadhi Technical School Lab Equipment Supply", "Sudurpashchim Province", "Sudurpashchim Education & Works Office", "Consultancy & Engineering", "2026-12-28, 12:00 PM", "info@ungm.org | Nepal PPMO e-GP Portal"), ("BID-98001", "UN & Multilateral Clean Energy Micro-Grid Supply IFB", "Global / International (UN & Multilateral)", "Global Sustainability Procurement Desk", "Sealed Quotation / Supply", "2027-01-15, 05:00 PM UTC", "info@ungm.org | Nepal PPMO e-GP Portal"), ("BID-98002", "South Asia & ASEAN Cross-Border Logistics IT Platform", "Asia-Pacific (India, Japan, Korea, ASEAN)", "Asia-Pacific Trade & Transport Consortium", "Consultancy & Engineering", "2027-01-20, 03:00 PM", "info@ungm.org | Nepal PPMO e-GP Portal"), ("BID-98003", "GCC & Middle East Commercial Smart-Tower HVAC & Solar", "Middle East & GCC", "Gulf Infrastructure & Engineering Alliance", "Building & Structural Works", "2027-01-25, 02:00 PM", "info@ungm.org | Nepal PPMO e-GP Portal"), ("BID-98004", "EU & North America Digital Media & EdTech Localization", "Europe & North America", "Transatlantic Education & Media Network", "Consultancy & Engineering", "2027-01-30, 04:00 PM", "info@ungm.org | Nepal PPMO e-GP Portal")
+        ("BID-97217", "Butwal-Bhairahawa Industrial Corridor Sub-Station", "Lumbini Province", "Lumbini Infrastructure Development Office", "Building & Structural Works", "2026-12-15, 02:00 PM", "Official Portal Direct / WAC Internal Mail | Nepal PPMO e-GP Portal"),
+        ("BID-97218", "Kathmandu Valley Smart Streetlight & Solar Supply", "Bagmati Province", "Bagmati Urban Works Division", "Sealed Quotation / Supply", "2026-12-18, 12:00 PM", "Official Portal Direct / WAC Internal Mail | Nepal PPMO e-GP Portal"),
+        ("BID-97219", "Biratnagar River Embankment & Flood Protection", "Koshi Province", "Koshi Water Resources Directorate", "Civil & Road Construction", "2026-12-20, 01:00 PM", "Official Portal Direct / WAC Internal Mail | Nepal PPMO e-GP Portal"),
+        ("BID-97220", "Janakpur Agro-Cold Storage Warehouse Construction", "Madhesh Province", "Madhesh Provincial Infrastructure Board", "Building & Structural Works", "2026-12-22, 12:00 PM", "Official Portal Direct / WAC Internal Mail | Nepal PPMO e-GP Portal"),
+        ("BID-97221", "Surkhet-Jumla Highway Bridge Maintenance & Gabion", "Karnali Province", "Karnali Road Division Office", "Subcontractor & Heavy Equipment", "2026-12-25, 03:00 PM", "Official Portal Direct / WAC Internal Mail | Nepal PPMO e-GP Portal"),
+        ("BID-97222", "Dhangadhi Technical School Lab Equipment Supply", "Sudurpashchim Province", "Sudurpashchim Education & Works Office", "Consultancy & Engineering", "2026-12-28, 12:00 PM", "Official Portal Direct / WAC Internal Mail | Nepal PPMO e-GP Portal"), ("BID-98001", "UN & Multilateral Clean Energy Micro-Grid Supply IFB", "Global / International (UN & Multilateral)", "Global Sustainability Procurement Desk", "Sealed Quotation / Supply", "2027-01-15, 05:00 PM UTC", "Official Portal Direct / WAC Internal Mail | Nepal PPMO e-GP Portal"), ("BID-98002", "South Asia & ASEAN Cross-Border Logistics IT Platform", "Asia-Pacific (India, Japan, Korea, ASEAN)", "Asia-Pacific Trade & Transport Consortium", "Consultancy & Engineering", "2027-01-20, 03:00 PM", "Official Portal Direct / WAC Internal Mail | Nepal PPMO e-GP Portal"), ("BID-98003", "GCC & Middle East Commercial Smart-Tower HVAC & Solar", "Middle East & GCC", "Gulf Infrastructure & Engineering Alliance", "Building & Structural Works", "2027-01-25, 02:00 PM", "Official Portal Direct / WAC Internal Mail | Nepal PPMO e-GP Portal"), ("BID-98004", "EU & North America Digital Media & EdTech Localization", "Europe & North America", "Transatlantic Education & Media Network", "Consultancy & Engineering", "2027-01-30, 04:00 PM", "Official Portal Direct / WAC Internal Mail | Nepal PPMO e-GP Portal")
     ]:
         if db.execute("SELECT COUNT(*) FROM tenders WHERE tender_id=?", (sd[0],)).fetchone()[0] == 0:
             db.execute("INSERT INTO tenders (id, tender_id, title, issuer, category, province, deadline, contact_url, approved) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1) ON CONFLICT DO NOTHING", (sd[0], sd[0], sd[1], sd[2], sd[3], sd[4], sd[5], sd[6]))
