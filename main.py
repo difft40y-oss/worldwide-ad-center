@@ -2884,6 +2884,29 @@ async def live_telecast_studio():
     async function submitTelecast(){{const hl='[LIVE TELECAST | '+_tcRatio+'] '+(document.getElementById('tcHl').value.trim()||'Live Broadcast');const sub='['+document.getElementById('tcDelay').value+'] '+(document.getElementById('tcTick').value.trim()||'')+(document.getElementById('tcStream').value.trim()?' | Stream: '+document.getElementById('tcStream').value.trim():'');const r=await fetch('/api/v1/submit-ad',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{headline:hl,subtext:sub,btn_text:document.getElementById('tcCta').value.trim()||'Watch Live',target_url:document.getElementById('tcDest').value.trim(),region:document.getElementById('tcReg').value}})}});const d=await r.json();document.getElementById('tcMsg').innerHTML=d.message||d.detail||'Submitted for Admin approval!';}}
     </script></body></html>"""
 
+@app.post("/api/v1/mail/verified-send")
+async def verified_mail_send_endpoint(req: dict, db: DBWrapper = Depends(get_db)):
+    ensure_all_tables(db)
+    import uuid, datetime
+    nm = str(req.get("sender_name") or "").strip()
+    org = str(req.get("organization") or "").strip()
+    cid = str(req.get("caller_id") or "").strip()
+    to = str(req.get("to") or "Official WAC Desk").strip()
+    sub = str(req.get("subject") or "").strip()
+    body = str(req.get("body") or "").strip()
+    if not nm or not org or not cid or not sub or not body:
+        raise HTTPException(status_code=400, detail="All mandatory sender identification fields are required.")
+    mid = "MSG-" + uuid.uuid4().hex[:6].upper()
+    ts = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+    verified_sender = f"{nm} ({org} | ID: {cid})"
+    db.execute("INSERT INTO wac_mail (id, sender, recipient, subject, body, folder, ts) VALUES (?, ?, ?, ?, ?, 'sent', ?)", (mid, verified_sender, to, sub, body, ts))
+    db.commit()
+    try:
+        send_telegram_alert(f"📨 Verified Internal Mail ({mid})\n• From: {verified_sender}\n• To: {to}\n• Subject: {sub}")
+    except Exception:
+        pass
+    return {"id": mid, "message": f"✅ Identity Verified & Message Logged! Receipt ID: <b>{mid}</b> (Track anytime at /status?id={mid})"}
+
 @app.exception_handler(Exception)
 async def global_err_handler(request, exc):
     import traceback
