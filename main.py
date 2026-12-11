@@ -1784,33 +1784,55 @@ async def analytics_hub(db: DBWrapper = Depends(get_db)):
 @app.get("/status", response_class=HTMLResponse)
 async def public_status_tracker(id: str = "", db: DBWrapper = Depends(get_db)):
     ensure_all_tables(db)
-    q = id.strip().upper()
+    qid = str(id or "").strip()
+    found = None
+    if qid:
+        queries = [
+            ("Campaign", "SELECT id, headline, body, active FROM ad_campaigns WHERE id=?", lambda r: (r[0], r[1], "Active / Live" if str(r[3])=="1" else "Pending Admin Approval", r[2])),
+            ("Tender / RFP", "SELECT tender_id, title, budget, status FROM tenders WHERE tender_id=?", lambda r: (r[0], r[1], r[3] or "Open", f"Budget: {r[2]}")),
+            ("Escrow Deposit", "SELECT id, gateway, amount, status, handshake_id FROM deposits WHERE id=? OR handshake_id=?", lambda r: (r[0], f"{r[1]} Escrow Deposit ({r[2]} NPR)", r[3] or "Recorded", f"Handshake: {r[4] or 'Verified'}")),
+            ("Publisher Payout", "SELECT id, gateway, amount, status, handshake_id FROM wac_payouts WHERE id=? OR handshake_id=?", lambda r: (r[0], f"{r[1]} Payout Request ({r[2]} NPR)", r[3] or "Queued", f"Handshake: {r[4] or 'Verified'}")),
+            ("Verified Internal Mail", "SELECT id, subject, sender, ts FROM wac_mail WHERE id=?", lambda r: (r[0], r[1], "Verified & Logged", f"From: {r[2]} ({r[3]})")),
+            ("Ambassador / Career App", "SELECT id, full_name, role, ts FROM careers WHERE id=?", lambda r: (r[0], f"{r[1]} — {r[2]}", "Submitted", r[3] or "")),
+            ("Saved Banner Draft", "SELECT id, headline, subtext FROM saved_banners WHERE id=?", lambda r: (r[0], r[1], "Saved in 7-Day Cloud Library", r[2] or "")),
+            ("Feedback / Inquiry", "SELECT id, category, sender, ts FROM wac_feedback WHERE id=?", lambda r: (r[0], f"{r[1]} by {r[2]}", "Logged", r[3] or "")),
+        ]
+        for kind, sql, mapper in queries:
+            try:
+                params = (qid, qid) if sql.count("?") == 2 else (qid,)
+                row = db.execute(sql, params).fetchone()
+                if row:
+                    rid, title, st, meta = mapper(row)
+                    found = (kind, rid, title, st, meta)
+                    break
+            except Exception:
+                try: db.rollback()
+                except Exception: pass
+
     res_html = ""
-    if q:
-        clean_id = q.replace("#AD-", "").replace("AD-", "")
-        ad = db.execute("SELECT id, headline, active FROM ad_campaigns WHERE CAST(id AS TEXT)=?", (clean_id,)).fetchone()
-        tnd = db.execute("SELECT tender_id, title, region, approved FROM tenders WHERE UPPER(tender_id)=?", (q,)).fetchone()
-        app_r = db.execute("SELECT app_id, role, name FROM careers WHERE UPPER(app_id)=?", (q,)).fetchone()
-        dep_r = db.execute("SELECT id, campaign_id, amount, txn_ref FROM deposits WHERE UPPER(id)=? OR UPPER(txn_ref)=?", (q, q)).fetchone()
-        if ad:
-            st = "ACTIVE & ROTATING LIVE" if ad[2] == 1 else "PAUSED / PENDING APPROVAL"
-            res_html = f'<div style="background:#0f172a;border-left:4px solid #22c55e;padding:12px;border-radius:8px;margin-top:10px;"><b style="color:#22c55e;">CAMPAIGN #AD-{ad[0]}</b><br><span style="color:#fff;">{ad[1]}</span><br><small style="color:#38bdf8;">Status: {st}</small></div>'
-        elif tnd:
-            res_html = f'<div style="background:#0f172a;border-left:4px solid #38bdf8;padding:12px;border-radius:8px;margin-top:10px;"><b style="color:#38bdf8;">GLOBAL TENDER {tnd[0]}</b><br><span style="color:#fff;">{tnd[1]}</span><br><small style="color:#22c55e;">Region: {tnd[2]} &bull; Verified &amp; Published</small></div>'
-        elif app_r:
-            res_html = f'<div style="background:#0f172a;border-left:4px solid #c084fc;padding:12px;border-radius:8px;margin-top:10px;"><b style="color:#c084fc;">APPLICATION {app_r[0]}</b><br><span style="color:#fff;">{app_r[2]} &bull; {app_r[1]}</span><br><small style="color:#22c55e;">Status: Received &amp; Under Review</small></div>'
-        elif dep_r:
-            res_html = f'<div style="background:#0f172a;border-left:4px solid #f59e0b;padding:12px;border-radius:8px;margin-top:10px;"><b style="color:#f59e0b;">DEPOSIT RECEIPT {dep_r[0]}</b><br><span style="color:#fff;">Campaign: {dep_r[1]} &bull; Amount: {dep_r[2]}</span><br><small style="color:#22c55e;">Ref: {dep_r[3]} &bull; Logged in Escrow Ledger</small></div>'
-        else:
-            res_html = f'<div style="background:#0f172a;border-left:4px solid #ef4444;padding:12px;border-radius:8px;margin-top:10px;color:#fca5a5;">No record found for <b>{q}</b>. Try <code>AD-1</code>, <code>AD-99736</code>, or <code>BID-97217</code>.</div>'
-    return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta property="og:title" content="Self-Service Status Tracker | Worldwide Ad Center"><meta property="og:description" content="Track live ad campaigns, deposit receipts, global tenders, and brand ambassador applications in real time."><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#1e293b;padding:18px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2{{color:#fff;margin-top:0}}input{{width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#fff;box-sizing:border-box;font-size:14px}}.btn{{width:100%;padding:12px;background:#22c55e;color:#0f172a;border:none;border-radius:8px;font-weight:bold;cursor:pointer}}</style></head>
-    <body>{render_nav("Public Status & Verification Tracker", "Home / Status Tracker")}
+    if qid and found:
+        res_html = f"""<div style="background:#0f172a;border:2px solid #22c55e;border-radius:10px;padding:14px;margin-top:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="background:#22c55e;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">&#9989; VERIFIED {found[0].upper()}</span>
+            <span style="color:#38bdf8;font-size:11px;font-weight:bold;">ID: {found[1]}</span>
+          </div>
+          <h3 style="margin:4px 0;color:#fff;font-size:15px;">{found[2]}</h3>
+          <div style="font-size:12px;color:#22c55e;font-weight:bold;margin-bottom:4px;">Status: {found[3]}</div>
+          <p style="font-size:12px;color:#94a3b8;margin:0;">{found[4]}</p>
+        </div>"""
+    elif qid:
+        res_html = f"""<div style="background:#0f172a;border:1px solid #f59e0b;border-radius:10px;padding:12px;margin-top:14px;font-size:12px;color:#fcd34d;">
+          No record matched <b>{qid}</b> yet. Check exact ID (e.g., <code>AD-E2F4B3</code>, <code>BID-97217</code>, <code>MSG-5669E1</code>, <code>DEP-...</code>, <code>PAY-...</code>).
+        </div>"""
+
+    return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#1e293b;padding:16px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2,h3{{color:#fff;margin-top:0}}input{{width:100%;padding:12px;margin:6px 0 10px 0;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#fff;box-sizing:border-box;font-size:14px}}.btn{{width:100%;padding:12px;background:#22c55e;color:#0f172a;border:none;border-radius:8px;font-weight:bold;font-size:13px;cursor:pointer}}</style></head>
+    <body>{render_nav("Public Status & Verification Tracker", "Home / Track Status")}
     <div class="box" style="border:1px solid #38bdf8;">
       <span style="background:#38bdf8;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">PUBLIC SELF-SERVICE TRACKER</span>
-      <h2 style="margin-top:8px;">Track Campaign, Deposit, Tender, or Ambassador ID</h2>
-      <p style="font-size:12px;">Enter any reference ID (e.g., <b>AD-1</b>, <b>AD-99736</b>, <b>BID-97217</b>, <b>DEP-...</b>, or <b>APP-...</b>) for instant live verification:</p>
+      <h2 style="margin-top:8px;">Track Campaign, Deposit, Tender, or Mail ID</h2>
+      <p style="font-size:12px;color:#94a3b8;">Enter any reference ID (e.g., <code>AD-E2F4B3</code>, <code>BID-97217</code>, <code>MSG-5669E1</code>, <code>DEP-...</code>, or <code>PAY-...</code>) for instant live verification:</p>
       <form method="get" action="/status">
-        <input name="id" value="{q}" placeholder="Enter Tracking ID (e.g. AD-1 or BID-97217)">
+        <input name="id" value="{qid}" placeholder="Enter Tracking ID (e.g. AD-E2F4B3 or BID-97217)" required>
         <button type="submit" class="btn">CHECK LIVE STATUS NOW</button>
       </form>
       {res_html}
