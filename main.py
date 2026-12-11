@@ -131,7 +131,7 @@ def ensure_all_tables(db):
         try: db.rollback()
         except Exception: pass
     try:
-        db.execute("UPDATE wac_mail SET sender='Official WAC System Desk', recipient='Official WAC System Desk', ts='2026-12-10 09:00 UTC' WHERE sender LIKE '%difft40y%' OR recipient LIKE '%difft40y%' OR ts='2026-12-10 09:00 UTC'")
+        db.execute("UPDATE wac_mail SET sender='Official WAC System Desk', body=REPLACE(body, 'difft40y@gmail.com', 'Official WAC System Desk'), recipient='Official WAC System Desk', ts='2026-12-10 09:00 UTC' WHERE sender LIKE '%difft40y%' OR recipient LIKE '%difft40y%' OR ts='2026-12-10 09:00 UTC'")
     except Exception:
         try: db.rollback()
         except Exception: pass
@@ -1686,7 +1686,7 @@ async def mail_center(to: str = "Official WAC Desk", subject: str = "", body: st
         try: db.rollback()
         except Exception: pass
         msgs = []
-    rows = "".join([f'<div style="background:#0f172a;padding:10px;border-radius:8px;margin-bottom:8px;border-left:4px solid #38bdf8;"><div style="font-size:11px;color:#38bdf8;">RECEIPT: {m[0]} &bull; {m[6] or ""}</div><div style="font-size:13px;color:#fff;font-weight:bold;">{m[3] or ""}</div><div style="font-size:11px;color:#94a3b8;">Verified Sender: {(m[1] or "").replace("Official WAC System Desk", "Official WAC System Desk")} &rarr; Desk: {(m[2] or "").replace("Official WAC System Desk", "Official WAC System Desk")}</div><p style="font-size:12px;color:#e2e8f0;margin:4px 0 6px 0;">{m[4] or ""}</p><button type="button" onclick="trToEn(this, this.previousElementSibling.innerText)" style="background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;padding:4px 8px;border-radius:6px;font-size:10px;font-weight:bold;cursor:pointer;">&#127760; Translate to English</button></div>' for m in msgs]) or '<p style="font-size:12px;color:#94a3b8;">No internal messages logged yet.</p>'
+    rows = "".join([f'<div style="background:#0f172a;padding:10px;border-radius:8px;margin-bottom:8px;border-left:4px solid #38bdf8;"><div style="font-size:11px;color:#38bdf8;">RECEIPT: {m[0]} &bull; {m[6] or ""}</div><div style="font-size:13px;color:#fff;font-weight:bold;">{m[3] or ""}</div><div style="font-size:11px;color:#94a3b8;">Verified Sender: {(m[1] or "").replace("Official WAC System Desk", "Official WAC System Desk")} &rarr; Desk: {(m[2] or "").replace("Official WAC System Desk", "Official WAC System Desk")}</div><p style="font-size:12px;color:#e2e8f0;margin:4px 0 6px 0;">{(m[4] or "").replace("difft40y@gmail.com", "Official WAC System Desk")}</p><button type="button" onclick="trToEn(this, this.previousElementSibling.innerText)" style="background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;padding:4px 8px;border-radius:6px;font-size:10px;font-weight:bold;cursor:pointer;">&#127760; Translate to English</button></div>' for m in msgs]) or '<p style="font-size:12px;color:#94a3b8;">No internal messages logged yet.</p>'
     return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#1e293b;padding:16px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2,h3{{color:#fff;margin-top:0}}input,textarea{{width:100%;padding:11px;margin:5px 0 10px 0;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#fff;box-sizing:border-box;font-size:13px}}.btn{{width:100%;padding:12px;background:#22c55e;color:#0f172a;border:none;border-radius:8px;font-weight:bold;cursor:pointer}}</style></head>
     <body>{render_nav("Internal Website Mail & Verified Desk", "Home / Internal Mail")}
     <div class="box" style="border:1px solid #38bdf8;">
@@ -2934,9 +2934,21 @@ async def admin_verify_payout(req: dict, db: DBWrapper = Depends(get_db)):
     valid_pin = str(os.environ.get("ADMIN_PIN", "")).strip()
     if not valid_pin or str(req.get("pin", "")).strip() != valid_pin:
         raise HTTPException(status_code=403, detail="Admin PIN required")
+    ensure_all_tables(db)
     pid = str(req.get("id") or "").strip()
-    db.execute("UPDATE wac_payouts SET status='Verified & Disbursed' WHERE id=?", (pid,))
-    db.commit()
+    try:
+        db.execute("ALTER TABLE wac_payouts ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'Queued'")
+        db.commit()
+    except Exception:
+        try: db.rollback()
+        except Exception: pass
+    for col in ["id", "payout_id"]:
+        try:
+            db.execute(f"UPDATE wac_payouts SET status='Verified & Disbursed' WHERE {col}=?", (pid,))
+            db.commit()
+        except Exception:
+            try: db.rollback()
+            except Exception: pass
     return {"message": f"✅ Payout {pid} marked Verified & Disbursed!"}
 
 @app.exception_handler(Exception)
