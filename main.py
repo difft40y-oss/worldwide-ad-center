@@ -3042,7 +3042,7 @@ async def html_sitemap_page():
     </div>{FOOTER}</body></html>"""
 
 @app.get("/sitemap.xml")
-async def clean_xml_sitemap(request: Request):
+async def clean_xml_sitemap():
     base = "https://" + "worldwide-ad-center-1" + ".onrender" + ".com"
     lastmod = "2026-12-12"
     langs = ["en", "zh", "ja", "ko", "es", "ar", "nl", "fr", "ru", "de", "pt"]
@@ -3076,7 +3076,7 @@ async def clean_xml_sitemap(request: Request):
         hrefs = "".join([f'\n    <xhtml:link rel="alternate" hreflang="{lg}" href="{loc}?lang={lg}"/>' for lg in langs])
         hrefs += f'\n    <xhtml:link rel="alternate" hreflang="x-default" href="{loc}"/>'
         items.append(f"  <url>\n    <loc>{loc}</loc>\n    <lastmod>{lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>{hrefs}\n  </url>")
-    xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="https://sitemaps.org" xmlns:xhtml="http://w3.org">\n' + "\n".join(items) + "\n</urlset>"
+    xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="https://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(items) + "\n</urlset>"
     return Response(content=xml, media_type="application/xml")
 
 @app.exception_handler(Exception)
