@@ -475,19 +475,6 @@ Sitemap: https://onrender.com
 """
     return Response(content=txt, media_type="text/plain")
 
-@app.get("/sitemap.xml")
-async def dynamic_sitemap(db: DBWrapper = Depends(get_db)):
-    base = "https://worldwide-ad-center-1.onrender.com"
-    pages = ["/", "/advertise", "/directory", "/tenders", "/agencies", "/outreach", "/sectors", "/deposit", "/payout-hub", "/advertiser-portal", "/documents", "/status", "/guide", "/about", "/faq", "/privacy", "/terms"]
-    urls = "".join([f"<url><loc>{base}{p}</loc><changefreq>daily</changefreq><priority>{'1.0' if p=='/' else '0.8'}</priority></url>" for p in pages])
-    try:
-        t_rows = db.execute("SELECT tender_id FROM tenders WHERE approved=1 LIMIT 50").fetchall()
-        urls += "".join([f"<url><loc>{base}/status?id={r[0]}</loc><changefreq>daily</changefreq><priority>0.7</priority></url>" for r in t_rows])
-    except Exception:
-        pass
-    xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://sitemaps.org">{urls}</urlset>'
-    return Response(content=xml, media_type="application/xml")
-
 @app.get("/", response_class=HTMLResponse)
 async def home_hub(db: DBWrapper = Depends(get_db)):
     ensure_all_tables(db)
@@ -2952,6 +2939,138 @@ async def admin_verify_payout(req: dict, db: DBWrapper = Depends(get_db)):
             try: db.rollback()
             except Exception: pass
     return {"message": f"✅ Payout {pid} marked Verified & Disbursed!"}
+
+
+WAC_35_CATEGORIES = [
+    ("educational-advertising", "Educational Advertising & International Scholarships"),
+    ("technology-software", "Technology, SaaS & Software Development"),
+    ("ecommerce-retail", "E-Commerce, Online Stores & Retail"),
+    ("construction-infrastructure", "Construction, Civil Works & Infrastructure"),
+    ("banking-finance", "Banking, Microfinance & Financial Services"),
+    ("healthcare-medical", "Healthcare, Hospitals & Medical Clinics"),
+    ("real-estate-property", "Real Estate, Housing & Commercial Property"),
+    ("travel-tourism-aviation", "Travel, Tourism, Trekking & Aviation"),
+    ("automotive-ev", "Automotive, Electric Vehicles & Mobility"),
+    ("energy-solar-hydropower", "Energy, Solar & Hydropower Projects"),
+    ("agriculture-agribusiness", "Agriculture, Agro-Processing & Agribusiness"),
+    ("telecommunications", "Telecommunications, ISP & Connectivity"),
+    ("logistics-supply-chain", "Logistics, Freight & Supply Chain"),
+    ("manufacturing-industrial", "Manufacturing & Industrial Equipment"),
+    ("legal-compliance", "Legal Advisory, Audit & Compliance"),
+    ("media-news-publishing", "Media, Digital News & Publishing"),
+    ("entertainment-gaming", "Entertainment, Streaming & Gaming"),
+    ("fashion-apparel", "Fashion, Textiles & Apparel Brands"),
+    ("food-beverage-hospitality", "Food, Beverage, Hotels & Hospitality"),
+    ("ngos-grants-social-impact", "NGOs, INGOs, Grants & Social Impact"),
+    ("government-public-tenders", "Government & Public Procurement Tenders"),
+    ("consulting-b2b-services", "Management Consulting & B2B Services"),
+    ("insurance-risk", "Insurance, Underwriting & Risk Management"),
+    ("cybersecurity-cloud", "Cybersecurity, Hosting & Cloud Infrastructure"),
+    ("ai-data-analytics", "Artificial Intelligence & Data Analytics"),
+    ("architecture-engineering", "Architecture, Urban Planning & Engineering"),
+    ("mining-natural-resources", "Mining, Minerals & Natural Resources"),
+    ("pharmaceuticals-biotech", "Pharmaceuticals & Biotechnology"),
+    ("sports-fitness", "Sports, Clubs & Fitness Centers"),
+    ("beauty-personal-care", "Beauty, Wellness & Personal Care"),
+    ("home-furniture", "Home Decor, Hardware & Furniture"),
+    ("recruitment-hr", "Recruitment, Overseas Employment & HR"),
+    ("events-exhibitions", "Events, Trade Fairs & Exhibitions"),
+    ("environmental-climate", "Environmental, Forestry & Climate Projects"),
+    ("international-trade-export", "International Trade, Import & Export"),
+]
+
+@app.get("/directory/{slug}", response_class=HTMLResponse)
+async def directory_category_page(slug: str, db: DBWrapper = Depends(get_db)):
+    cat_map = dict(WAC_35_CATEGORIES)
+    if slug not in cat_map:
+        raise HTTPException(status_code=404, detail="Directory category not found")
+    title = cat_map[slug]
+    other_links = "".join([
+        f'<a href="/directory/{s}" style="display:inline-block;background:{"#22c55e;color:#0f172a;font-weight:bold" if s==slug else "#0f172a;color:#38bdf8;border:1px solid #334155"};padding:6px 10px;border-radius:6px;font-size:11px;text-decoration:none;margin:3px;">{n}</a>'
+        for s, n in WAC_35_CATEGORIES
+    ])
+    return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{title} | Worldwide Ad Center Directory</title><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#1e293b;padding:16px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h1,h2,h3{{color:#fff;margin-top:0}}</style></head>
+    <body>{render_nav(title, f"Home / Directory / {title}")}
+    <div class="box" style="border:1px solid #22c55e;">
+      <span style="background:#22c55e;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">VERIFIED GLOBAL SECTOR DIRECTORY</span>
+      <h1 style="font-size:19px;margin:8px 0;">{title}</h1>
+      <p style="font-size:13px;color:#cbd5e1;">Reach verified buyers, institutional decision-makers, and multilingual audiences in <b>{title}</b> across 11 languages with escrow-protected CPC/CPV campaigns and direct B2B tender listings.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+        <a href="/advertise" style="background:#22c55e;color:#0f172a;text-align:center;padding:11px 8px;border-radius:8px;font-weight:bold;font-size:12px;text-decoration:none;">Launch Sector Ad &rarr;</a>
+        <a href="/tenders" style="background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;text-align:center;padding:11px 8px;border-radius:8px;font-weight:bold;font-size:12px;text-decoration:none;">Browse Sector Tenders &rarr;</a>
+      </div>
+    </div>
+    <div class="box">
+      <h3 style="font-size:14px;">All 35 Global Directory Categories</h3>
+      <div>{other_links}</div>
+    </div>{FOOTER}</body></html>"""
+
+@app.get("/sitemap", response_class=HTMLResponse)
+async def html_sitemap_page():
+    core_pages = [
+        ("/", "Main Hub — Home"),
+        ("/advertise", "Advertise / Start Campaign"),
+        ("/directory", "Directory — Global Categories"),
+        ("/tenders", "Global Tenders & Procurement List"),
+        ("/agencies", "Agencies & Institutional Partners"),
+        ("/outreach", "Strategic Outreach & Grants"),
+        ("/sectors", "35 Global Sectors Explorer"),
+        ("/deposit", "Deposit & Escrow Funding"),
+        ("/payout-hub", "Publisher Payout Hub"),
+        ("/advertiser-portal", "Advertiser Portal & Live Metrics"),
+        ("/documents", "Tax, Invoices & Legal Documents"),
+        ("/status", "Check Live Status (ID Lookup)"),
+        ("/guide", "Platform Guide / How It Works"),
+        ("/about", "About, Plan & Contact Desk"),
+        ("/faq", "FAQ & Allowed Ad Topics"),
+        ("/privacy", "Privacy Policy"),
+        ("/terms", "Terms of Service"),
+        ("/sitemap", "HTML Sitemap (This Page)"),
+    ]
+    core_html = "".join([f'<li style="margin:6px 0;"><a href="{u}" style="color:#38bdf8;text-decoration:none;font-weight:bold;">{label}</a> <span style="color:#64748b;font-size:11px;">({u})</span></li>' for u, label in core_pages])
+    cat_html = "".join([f'<li style="margin:5px 0;"><a href="/directory/{s}" style="color:#22c55e;text-decoration:none;">{n}</a> <span style="color:#64748b;font-size:11px;">(/directory/{s})</span></li>' for s, n in WAC_35_CATEGORIES])
+    return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>HTML Sitemap | Worldwide Ad Center</title><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#0f172a;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#1e293b;padding:16px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h1,h2{{color:#fff;margin-top:0}}</style></head>
+    <body>{render_nav("HTML Sitemap & Complete Directory Index", "Home / Sitemap")}
+    <div class="box" style="border:1px solid #38bdf8;">
+      <span style="background:#38bdf8;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">COMPLETE PUBLIC SITE INDEX (53 PUBLIC PAGES)</span>
+      <h1 style="font-size:18px;margin:8px 0;">Core Platform Sections (18 Pages)</h1>
+      <ul style="padding-left:18px;font-size:13px;">{core_html}</ul>
+    </div>
+    <div class="box" style="border:1px solid #22c55e;">
+      <h2 style="font-size:17px;">All 35 Global Directory Categories</h2>
+      <ul style="padding-left:18px;font-size:13px;">{cat_html}</ul>
+    </div>{FOOTER}</body></html>"""
+
+@app.get("/sitemap.xml")
+async def clean_xml_sitemap():
+    base = "https://onrender.com"
+    core_urls = [
+        ("/", "1.0"),
+        ("/advertise", "0.8"),
+        ("/directory", "0.8"),
+        ("/tenders", "0.8"),
+        ("/agencies", "0.8"),
+        ("/outreach", "0.8"),
+        ("/sectors", "0.8"),
+        ("/deposit", "0.8"),
+        ("/payout-hub", "0.8"),
+        ("/advertiser-portal", "0.8"),
+        ("/documents", "0.8"),
+        ("/status", "0.8"),
+        ("/guide", "0.8"),
+        ("/about", "0.8"),
+        ("/faq", "0.8"),
+        ("/privacy", "0.8"),
+        ("/terms", "0.8"),
+        ("/sitemap", "0.8"),
+    ]
+    items = []
+    for path, prio in core_urls:
+        items.append(f"<url><loc>{base}{path}</loc><changefreq>daily</changefreq><priority>{prio}</priority></url>")
+    for slug, _ in WAC_35_CATEGORIES:
+        items.append(f"<url><loc>{base}/directory/{slug}</loc><changefreq>daily</changefreq><priority>0.8</priority></url>")
+    xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://sitemaps.org">\n' + "\n".join(items) + "\n</urlset>"
+    return Response(content=xml, media_type="application/xml")
 
 @app.exception_handler(Exception)
 async def global_err_handler(request, exc):
