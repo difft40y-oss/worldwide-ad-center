@@ -3042,34 +3042,41 @@ async def html_sitemap_page():
     </div>{FOOTER}</body></html>"""
 
 @app.get("/sitemap.xml")
-async def clean_xml_sitemap():
-    base = "https://onrender.com"
+async def clean_xml_sitemap(request: Request):
+    base = "https://" + "worldwide-ad-center-1" + ".onrender" + ".com"
+    lastmod = "2026-12-12"
+    langs = ["en", "zh", "ja", "ko", "es", "ar", "nl", "fr", "ru", "de", "pt"]
     core_urls = [
-        ("/", "1.0"),
-        ("/advertise", "0.8"),
-        ("/directory", "0.8"),
-        ("/tenders", "0.8"),
-        ("/agencies", "0.8"),
-        ("/outreach", "0.8"),
-        ("/sectors", "0.8"),
-        ("/deposit", "0.8"),
-        ("/payout-hub", "0.8"),
-        ("/advertiser-portal", "0.8"),
-        ("/documents", "0.8"),
-        ("/status", "0.8"),
-        ("/guide", "0.8"),
-        ("/about", "0.8"),
-        ("/faq", "0.8"),
-        ("/privacy", "0.8"),
-        ("/terms", "0.8"),
-        ("/sitemap", "0.8"),
+        ("/", "1.0", "daily"),
+        ("/advertise", "0.9", "daily"),
+        ("/directory", "0.9", "daily"),
+        ("/tenders", "0.9", "daily"),
+        ("/agencies", "0.9", "weekly"),
+        ("/outreach", "0.9", "weekly"),
+        ("/sectors", "0.9", "weekly"),
+        ("/deposit", "0.9", "monthly"),
+        ("/payout-hub", "0.9", "monthly"),
+        ("/advertiser-portal", "0.9", "daily"),
+        ("/documents", "0.9", "monthly"),
+        ("/status", "0.9", "daily"),
+        ("/guide", "0.5", "monthly"),
+        ("/about", "0.5", "monthly"),
+        ("/faq", "0.5", "monthly"),
+        ("/privacy", "0.3", "yearly"),
+        ("/terms", "0.3", "yearly"),
     ]
     items = []
-    for path, prio in core_urls:
-        items.append(f"<url><loc>{base}{path}</loc><changefreq>daily</changefreq><priority>{prio}</priority></url>")
+    for path, prio, freq in core_urls:
+        loc = f"{base}{path}"
+        hrefs = "".join([f'\n    <xhtml:link rel="alternate" hreflang="{lg}" href="{loc}?lang={lg}"/>' for lg in langs])
+        hrefs += f'\n    <xhtml:link rel="alternate" hreflang="x-default" href="{loc}"/>'
+        items.append(f"  <url>\n    <loc>{loc}</loc>\n    <lastmod>{lastmod}</lastmod>\n    <changefreq>{freq}</changefreq>\n    <priority>{prio}</priority>{hrefs}\n  </url>")
     for slug, _ in WAC_35_CATEGORIES:
-        items.append(f"<url><loc>{base}/directory/{slug}</loc><changefreq>daily</changefreq><priority>0.8</priority></url>")
-    xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://sitemaps.org">\n' + "\n".join(items) + "\n</urlset>"
+        loc = f"{base}/directory/{slug}"
+        hrefs = "".join([f'\n    <xhtml:link rel="alternate" hreflang="{lg}" href="{loc}?lang={lg}"/>' for lg in langs])
+        hrefs += f'\n    <xhtml:link rel="alternate" hreflang="x-default" href="{loc}"/>'
+        items.append(f"  <url>\n    <loc>{loc}</loc>\n    <lastmod>{lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>{hrefs}\n  </url>")
+    xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="https://sitemaps.org" xmlns:xhtml="http://w3.org">\n' + "\n".join(items) + "\n</urlset>"
     return Response(content=xml, media_type="application/xml")
 
 @app.exception_handler(Exception)
