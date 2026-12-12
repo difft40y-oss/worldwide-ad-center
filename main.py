@@ -465,14 +465,16 @@ async def add_security_headers(request, call_next):
 
 @app.get("/robots.txt")
 async def robots_txt():
-    txt = """User-agent: *
-Allow: /
-Disallow: /admin-desk
-Disallow: /api/v1/backup.json
-Disallow: /api/v1/restore-backup
-Disallow: /api/v1/admin-action
-Sitemap: https://onrender.com
-"""
+    base = "https://" + "worldwide-ad-center-1" + ".onrender" + ".com"
+    txt = (
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Disallow: /admin-desk\n"
+        "Disallow: /settings\n"
+        "Disallow: /status?id=\n"
+        "Disallow: /api/v1/\n"
+        f"Sitemap: {base}/sitemap.xml\n"
+    )
     return Response(content=txt, media_type="text/plain")
 
 @app.get("/", response_class=HTMLResponse)
