@@ -1388,6 +1388,10 @@ async def robots_txt():
     )
     return Response(content=txt, media_type="text/plain")
 
+@app.head("/")
+async def head_root():
+    return HTMLResponse("")
+
 @app.get("/", response_class=HTMLResponse)
 async def home_hub(db: DBWrapper = Depends(get_db)):
     ensure_all_tables(db)
