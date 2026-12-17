@@ -5182,6 +5182,12 @@ async def wac_translator_js():
     }catch(e){}
   }));
 }
+document.addEventListener('change', (e) => {
+  const el = e.target;
+  if(el && el.tagName === 'SELECT' && el.querySelector('option[value="ne"]')){
+    wacTranslatePage(el.value);
+  }
+});
 document.addEventListener('DOMContentLoaded', () => {
   const saved = localStorage.getItem('wac_lang');
   if(saved && saved !== 'en'){
