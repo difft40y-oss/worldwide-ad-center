@@ -404,7 +404,7 @@ def render_nav(active_title: str, breadcrumb: str = "Home"):
         <div style="display:flex;align-items:center;gap:6px;margin-top:6px;">
       <button type="button" onclick="if(history.length>1)history.back();else location.href='/';" style="background:#f8fafc;border:1px solid #475569;color:#38bdf8;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:bold;cursor:pointer;white-space:nowrap;">&#9664; Back</button>
       <button type="button" onclick="history.forward();" style="background:#f8fafc;border:1px solid #475569;color:#38bdf8;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:bold;cursor:pointer;white-space:nowrap;"><span>Forward</span> &#9654;</button>
-      <select id="langSel" onchange="applyLang(this.value)" style="background:#f8fafc;color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;padding:3px 6px;font-size:11px;font-weight:bold;min-height:28px;width:auto;">
+      <select id="langSel" onchange="applyLang(this.value)" style="background:#f8fafc;color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;padding:3px 6px;font-size:11px;font-weight:bold;min-height:28px;width:auto;" onchange="wacTranslatePage(this.value)">
             <option value="en">&#127760; English</option><option value="ne">🇳🇵 नेपाली (Nepali)</option><option value="hi">🇮🇳 हिन्दी (Hindi)</option><option value="bn">🇧🇩 বাংলা (Bengali)</option>
             <option value="zh">&#127464;&#127475; 中文 (Chinese)</option>
             <option value="ja">&#127471;&#127477; 日本語 (Japanese)</option>
@@ -1548,7 +1548,7 @@ async def home_hub(db: DBWrapper = Depends(get_db)):
       </div>
     </div>
 
-    {FOOTER}</div></body></html>"""
+    {FOOTER}</div><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/campaigns", response_class=HTMLResponse)
 async def campaigns_page(db: DBWrapper = Depends(get_db)):
@@ -1594,7 +1594,7 @@ function copyBidCnt(){{
   navigator.clipboard.writeText(document.getElementById('bmContact').innerText);
   document.getElementById('bmMsg').innerText = 'Contact copied to clipboard!';
 }}
-</script></body></html>"""
+</script><script src="/static/wac-tr.js"></script></body></html>"""
 
 class CampaignReq(BaseModel):
     headline: str
@@ -1756,7 +1756,7 @@ function copyBidCnt(){{
   navigator.clipboard.writeText(document.getElementById('bmContact').innerText);
   document.getElementById('bmMsg').innerText = 'Contact copied to clipboard!';
 }}
-</script></body></html>"""
+</script><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.post("/api/v1/save-banner-draft")
 async def save_banner_draft(req: CampaignReq, db: DBWrapper = Depends(get_db)):
@@ -1844,7 +1844,7 @@ function copyBidCnt(){{
   navigator.clipboard.writeText(document.getElementById('bmContact').innerText);
   document.getElementById('bmMsg').innerText = 'Contact copied to clipboard!';
 }}
-</script></body></html>"""
+</script><script src="/static/wac-tr.js"></script></body></html>"""
 
 
 
@@ -2053,7 +2053,7 @@ function copyBidCnt(){{
       const slot = document.getElementById('pS');
       if(saved && slot && !slot.querySelector('img')) renderSigImg(saved);
     }}, 400);
-    </script></body></html>"""
+    </script><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/feedback", response_class=HTMLResponse)
 async def feedback_page():
@@ -2129,7 +2129,7 @@ function copyBidCnt(){{
   navigator.clipboard.writeText(document.getElementById('bmContact').innerText);
   document.getElementById('bmMsg').innerText = 'Contact copied to clipboard!';
 }}
-</script></body></html>"""
+</script><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.post("/api/v1/submit-feedback")
 async def submit_feedback(req: FeedbackReq):
@@ -2215,7 +2215,7 @@ function copyBidCnt(){{
   navigator.clipboard.writeText(document.getElementById('bmContact').innerText);
   document.getElementById('bmMsg').innerText = 'Contact copied to clipboard!';
 }}
-</script></body></html>"""
+</script><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/editorial", response_class=HTMLResponse)
 async def editorial_hub(db: DBWrapper = Depends(get_db)):
@@ -2231,7 +2231,7 @@ async def editorial_hub(db: DBWrapper = Depends(get_db)):
       <span style="background:#0d9488;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">PROCUREMENT BRIEFING</span>
       <h3 style="margin-top:8px;">Direct B2B &amp; Multilateral Tender Visibility</h3>
       <p style="font-size:13px;">Publish verified RFPs and institutional notices across UNGM, World Bank, ADB, EU TED, AfDB, and global sectors with 1-Tap Bid Inquiry routing.</p>
-    </div>{FOOTER}</body></html>"""
+    </div>{FOOTER}<script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/careers", response_class=HTMLResponse)
 async def careers_portal():
@@ -2278,7 +2278,7 @@ function copyBidCnt(){{
   navigator.clipboard.writeText(document.getElementById('bmContact').innerText);
   document.getElementById('bmMsg').innerText = 'Contact copied to clipboard!';
 }}
-</script></body></html>"""
+</script><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.post("/api/v1/apply-career")
 async def apply_career(req: CareerReq, db: DBWrapper = Depends(get_db)):
@@ -2363,7 +2363,7 @@ async def visual_banner_studio():
       const d=await r.json();
       document.getElementById('bnMsg').innerText=d.message||d.detail||'Banner submitted for approval!';
     }}
-    </script></body></html>"""
+    </script><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/api/v1/backup.json")
 async def export_full_backup(pin: str = "", db: DBWrapper = Depends(get_db)):
@@ -2499,7 +2499,7 @@ async def official_media_kit(db: DBWrapper = Depends(get_db)):
     <tr><td>Direct Self-Serve CPC</td><td>2.50 USD ($) / Verified Click</td><td>Unlimited Free Impressions + Live Analytics</td></tr>
     <tr><td>Agency Growth Tier</td><td>10,000 USD ($) Deposit</td><td>+10% Free Bonus Clicks (4,400 Total Clicks)</td></tr>
     <tr><td>Agency Enterprise Tier</td><td>50,000+ USD ($) Deposit</td><td>+20% Free Bonus Clicks (24,000+ Total Clicks)</td></tr>
-    <tr><td>Procurement &amp; Tender Notice</td><td>Standard / Verified Listing</td><td>Indexed in Global &amp; 7-Province Directory + 1-Tap Bid Desk</td></tr></table></div><div class="no-print">{FOOTER}</div></body></html>"""
+    <tr><td>Procurement &amp; Tender Notice</td><td>Standard / Verified Listing</td><td>Indexed in Global &amp; 7-Province Directory + 1-Tap Bid Desk</td></tr></table></div><div class="no-print">{FOOTER}</div><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/roadmap", response_class=HTMLResponse)
 async def project_roadmap(db: DBWrapper = Depends(get_db)):
@@ -2556,7 +2556,7 @@ async def project_roadmap(db: DBWrapper = Depends(get_db)):
     
     <button onclick="addRm()" style="width:100%;padding:12px;background:#0d9488;color:#0f172a;border:none;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:6px;">+ ADD TO PROJECT TREE</button>
     <p id="rres" style="color:#0d9488;font-size:12px;"></p></div>{FOOTER}
-    <script>let sc=1;function zm(d){{sc=d===0?1:Math.max(0.6,Math.min(1.5,sc+d));document.getElementById('tCanvas').style.transform='scale('+sc+')';}}async function addRm(){{const r=await fetch('/api/v1/roadmap/add',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{pin:document.getElementById('rpin').value,branch:document.getElementById('rbr').value,title:document.getElementById('rtit').value}})}});const d=await r.json();document.getElementById('rres').innerText=d.message||d.detail;if(r.ok)setTimeout(()=>location.reload(),900);}}</script></body></html>"""
+    <script>let sc=1;function zm(d){{sc=d===0?1:Math.max(0.6,Math.min(1.5,sc+d));document.getElementById('tCanvas').style.transform='scale('+sc+')';}}async function addRm(){{const r=await fetch('/api/v1/roadmap/add',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{pin:document.getElementById('rpin').value,branch:document.getElementById('rbr').value,title:document.getElementById('rtit').value}})}});const d=await r.json();document.getElementById('rres').innerText=d.message||d.detail;if(r.ok)setTimeout(()=>location.reload(),900);}}</script><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/admin-desk", response_class=HTMLResponse)
 async def admin_command_center(db: DBWrapper = Depends(get_db)):
@@ -2848,7 +2848,7 @@ function copyBidCnt(){{
   navigator.clipboard.writeText(document.getElementById('bmContact').innerText);
   document.getElementById('bmMsg').innerText = 'Contact copied to clipboard!';
 }}
-</script></body></html>"""
+</script><script src="/static/wac-tr.js"></script></body></html>"""
 
 class MailReq(BaseModel):
     folder: str
@@ -2922,7 +2922,7 @@ async def mail_center(to: str = "Official WAC Desk", subject: str = "", body: st
       const d=await r.json();document.getElementById('mRes').innerHTML=d.message||d.detail||'Sent!';
       resEl.style.color=r.ok?'#0d9488':'#f87171';if(r.ok)setTimeout(()=>location.reload(),2500);}}catch(err){{resEl.style.color='#f87171';resEl.innerText='Network error: '+err.message;}}
     }}
-    </script></body></html>"""
+    </script><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/advertiser-portal", response_class=HTMLResponse)
 async def advertiser_portal(cid: str = "", dep: str = "", db: DBWrapper = Depends(get_db)):
@@ -2972,7 +2972,7 @@ async def advertiser_portal(cid: str = "", dep: str = "", db: DBWrapper = Depend
       <a href="/advertise" style="background:#f8fafc;border:1px solid #38bdf8;color:#38bdf8;text-align:center;padding:10px;border-radius:8px;font-weight:bold;text-decoration:none;font-size:12px;">+ CREATE NEW AD</a>
       <a href="/analytics" style="background:#f8fafc;border:1px solid #0d9488;color:#0d9488;text-align:center;padding:10px;border-radius:8px;font-weight:bold;text-decoration:none;font-size:12px;">LIVE NETWORK STATS</a>
     </div></div>{FOOTER}
-    <script>async function togAd(id){{const r=await fetch('/api/v1/advertiser/toggle',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{cid:id}})}});const d=await r.json();document.getElementById('togMsg').innerText=d.message||d.detail;if(r.ok)setTimeout(()=>location.reload(),900);}}</script></body></html>"""
+    <script>async function togAd(id){{const r=await fetch('/api/v1/advertiser/toggle',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{cid:id}})}});const d=await r.json();document.getElementById('togMsg').innerText=d.message||d.detail;if(r.ok)setTimeout(()=>location.reload(),900);}}</script><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/analytics", response_class=HTMLResponse)
 async def analytics_hub(db: DBWrapper = Depends(get_db)):
@@ -2990,7 +2990,7 @@ async def analytics_hub(db: DBWrapper = Depends(get_db)):
         <div style="background:#f8fafc;padding:12px;border-radius:8px;text-align:center;"><b style="font-size:20px;color:#f59e0b;">{ctr}%</b><div style="font-size:11px;color:#94a3b8;">NETWORK CTR</div></div>
         <div style="background:#f8fafc;padding:12px;border-radius:8px;text-align:center;"><b style="font-size:20px;color:#c084fc;">{esc} USD ($)</b><div style="font-size:11px;color:#94a3b8;">ESCROW POOL</div></div>
       </div>
-    </div>{FOOTER}</body></html>"""
+    </div>{FOOTER}<script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/status", response_class=HTMLResponse)
 async def public_status_tracker(id: str = "", db: DBWrapper = Depends(get_db)):
@@ -3047,7 +3047,7 @@ async def public_status_tracker(id: str = "", db: DBWrapper = Depends(get_db)):
         <button type="submit" class="btn">CHECK LIVE STATUS NOW</button>
       </form>
       {res_html}
-    </div>{FOOTER}</body></html>"""
+    </div>{FOOTER}<script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/guide", response_class=HTMLResponse)
 async def interactive_guide_tour(db: DBWrapper = Depends(get_db)):
@@ -3183,7 +3183,7 @@ async def interactive_guide_tour(db: DBWrapper = Depends(get_db)):
         s1.scrollIntoView({{behavior: 'smooth', block: 'center'}});
         document.getElementById('btn1').focus({{preventScroll: true}});
       }}
-    </script></body></html>"""
+    </script><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/deposit", response_class=HTMLResponse)
 async def deposit_hub(db: DBWrapper = Depends(get_db)):
@@ -3232,7 +3232,7 @@ async def deposit_hub(db: DBWrapper = Depends(get_db)):
       const d=await r.json();
       document.getElementById('dpOut').innerHTML=d.message||d.detail||'Handshake recorded!';
     }}
-    </script></body></html>"""
+    </script><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.post("/api/v1/payout/request")
 async def request_payout_handshake(req: dict, db: DBWrapper = Depends(get_db)):
@@ -3300,7 +3300,7 @@ async def payout_hub_page(db: DBWrapper = Depends(get_db)):
       document.getElementById('poOut').innerHTML=d.message||d.detail||'Submitted!';
       if(r.ok)setTimeout(()=>location.reload(),1500);
     }}
-    </script></body></html>"""
+    </script><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/social-partners", response_class=HTMLResponse)
 async def social_partners_page(db: DBWrapper = Depends(get_db)):
@@ -3376,7 +3376,7 @@ function copyBidCnt(){{
   navigator.clipboard.writeText(document.getElementById('bmContact').innerText);
   document.getElementById('bmMsg').innerText = 'Contact copied to clipboard!';
 }}
-</script></body></html>"""
+</script><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/directory", response_class=HTMLResponse)
 async def universal_directory(q: str = "", db: DBWrapper = Depends(get_db)):
@@ -3452,7 +3452,7 @@ function copyBidCnt(){{
   navigator.clipboard.writeText(document.getElementById('bmContact').innerText);
   document.getElementById('bmMsg').innerText = 'Contact copied to clipboard!';
 }}
-</script></body></html>"""
+</script><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/verify-badge", response_class=HTMLResponse)
 async def verify_badge_live(id: str = "", db: DBWrapper = Depends(get_db)):
@@ -3471,7 +3471,7 @@ async def verify_badge_live(id: str = "", db: DBWrapper = Depends(get_db)):
     <form method="get" action="/verify-badge" style="display:flex;gap:8px;margin-bottom:14px;">
       <input name="id" value="{cid}" placeholder="Enter Tracker ID (e.g. AD-XXXXXX)" style="flex:1;padding:10px;border-radius:8px;border:1px solid #cbd5e1;">
       <button type="submit" style="padding:10px 16px;border-radius:8px;font-weight:bold;">Verify</button>
-    </form>{badge_html}</div>{FOOTER}</div></body></html>"""
+    </form>{badge_html}</div>{FOOTER}</div><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/gallery", response_class=HTMLResponse)
 async def creative_gallery(db: DBWrapper = Depends(get_db)):
@@ -3480,7 +3480,7 @@ async def creative_gallery(db: DBWrapper = Depends(get_db)):
     cards = "".join([f'<div style="background:#f8fafc;padding:14px;border-radius:10px;border:1px solid #38bdf8;margin-bottom:10px;"><small style="color:#38bdf8;font-weight:bold;">LIVE CAMPAIGN #{r[0]}</small><h3 style="margin:6px 0;color:#fff;">{r[1]}</h3><p style="font-size:12px;color:#cbd5e1;">{r[2]}</p><a href="{r[4]}" style="display:inline-block;background:#0d9488;color:#0f172a;padding:8px 14px;border-radius:6px;font-size:12px;font-weight:bold;text-decoration:none;">{r[3]} &rarr;</a></div>' for r in camps])
     return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#f8fafc;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#ffffff;padding:16px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2{{color:#fff;margin-top:0}}</style></head>
     <body>{render_nav("Ad Creative Gallery", "Home / Creative Gallery")}
-    <div class="box"><h2>Verified Active Ad Creatives ({len(camps)})</h2>{cards}</div>{FOOTER}</body></html>"""
+    <div class="box"><h2>Verified Active Ad Creatives ({len(camps)})</h2>{cards}</div>{FOOTER}<script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/settings", response_class=HTMLResponse)
 async def network_settings(pin: str = "", db: DBWrapper = Depends(get_db)):
@@ -3495,14 +3495,14 @@ async def network_settings(pin: str = "", db: DBWrapper = Depends(get_db)):
             
             <button type="submit" class="btn">UNLOCK ADMIN SETTINGS</button>
           </form>
-        </div>{FOOTER}</body></html>"""
+        </div>{FOOTER}<script src="/static/wac-tr.js"></script></body></html>"""
     ensure_all_tables(db)
     return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#f8fafc;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#ffffff;padding:16px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2{{color:#fff;margin-top:0}}</style></head>
     <body>{render_nav("Admin System Configuration", "Home / Admin Settings")}
     <div class="box" style="border:1px solid #0d9488;">
       <h2>&#9989; Verified System &amp; Gateway Status</h2>
       <p style="font-size:12px;">Database: Connected (Permanent Cloud PostgreSQL)<br>Security: Admin PIN &amp; CSV Ledger Guard Active<br>Settlement: Multi-Gateway Escrow Enabled</p>
-    </div>{FOOTER}</body></html>"""
+    </div>{FOOTER}<script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/tenders", response_class=HTMLResponse)
 async def tenders_portal(db: DBWrapper = Depends(get_db)):
@@ -3598,7 +3598,7 @@ function copyBidCnt(){{
   navigator.clipboard.writeText(document.getElementById('bmContact').innerText);
   document.getElementById('bmMsg').innerText = 'Contact copied to clipboard!';
 }}
-</script></body></html>"""
+</script><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/agencies", response_class=HTMLResponse)
 async def agencies_portal(db: DBWrapper = Depends(get_db)):
@@ -3675,7 +3675,7 @@ function copyBidCnt(){{
   navigator.clipboard.writeText(document.getElementById('bmContact').innerText);
   document.getElementById('bmMsg').innerText = 'Contact copied to clipboard!';
 }}
-</script></body></html>"""
+</script><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/about", response_class=HTMLResponse)
 async def about_page():
@@ -3708,7 +3708,7 @@ async def about_page():
     <div class="box">
       <h3>Official Contact &amp; Global Settlement Desk</h3>
       <p style="font-size:12px;">&#9993; <b>Global Support &amp; Wire Desk:</b> Official WAC Desk (Internal Mail)<br>&#128241; <b>South Asia Merchant eSewa ID:</b> VERIFIED_BUSINESS_ESCROW<br>&#127963; <b>Registered Tax Entity:</b> WAC Authorized Operator • IRD PAN PAN-ON-PRIVATE-INVOICE-ONLY • Worldwide</p>
-    </div>{FOOTER}</body></html>"""
+    </div>{FOOTER}<script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/faq", response_class=HTMLResponse)
 async def faq_page():
@@ -3726,7 +3726,7 @@ async def faq_page():
       <div class="a">PayPal, Wise, and eSewa receipts are logged with instant Telegram alerts. Western Union (MTCN) and SWIFT wires undergo manual admin verification before escrow release. Every invoice in <b>/documents</b> carries a Digital Signature Audit Trail and IRD PAN PAN-ON-PRIVATE-INVOICE-ONLY.</div>
       <div class="q">5. What Ad Topics are Prohibited?</div>
       <div class="a">Unlawful content, malware, deceptive financial schemes, adult content, and unverified medical claims are strictly rejected under our Official Moderation Standards.</div>
-    </div>{FOOTER}</body></html>"""
+    </div>{FOOTER}<script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/privacy", response_class=HTMLResponse)
 async def privacy_policy():
@@ -3763,7 +3763,7 @@ function copyBidCnt(){{
   navigator.clipboard.writeText(document.getElementById('bmContact').innerText);
   document.getElementById('bmMsg').innerText = 'Contact copied to clipboard!';
 }}
-</script></body></html>"""
+</script><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/terms", response_class=HTMLResponse)
 async def terms_of_service():
@@ -3800,7 +3800,7 @@ function copyBidCnt(){{
   navigator.clipboard.writeText(document.getElementById('bmContact').innerText);
   document.getElementById('bmMsg').innerText = 'Contact copied to clipboard!';
 }}
-</script></body></html>"""
+</script><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/api/v1/health/telegram-report")
 async def tg_health_report(pin: str = "", db: DBWrapper = Depends(get_db)):
@@ -3847,7 +3847,7 @@ function copyBidCnt(){{
   navigator.clipboard.writeText(document.getElementById('bmContact').innerText);
   document.getElementById('bmMsg').innerText = 'Contact copied to clipboard!';
 }}
-</script></body></html>"""
+</script><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.post("/api/v1/tenders/submit")
 async def submit_public_tender(req: dict, db: DBWrapper = Depends(get_db)):
@@ -3944,7 +3944,7 @@ async def ai_assistant_page():
       const d=await r.json();
       out.innerText=d.answer||'No response';
     }}
-    </script>{FOOTER}</body></html>"""
+    </script>{FOOTER}<script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/outreach", response_class=HTMLResponse)
 async def strategic_outreach_hub():
@@ -3979,7 +3979,7 @@ async def strategic_outreach_hub():
         <b>5. Global Grants &amp; Academic Scholarships:</b> Reach students, researchers, and social enterprises across 11 languages with zero barrier.<br>
         <a href="/mail?to=Official WAC Desk (Internal Mail)&subject=Global%20Grant%20%26%20Scholarship%20Listing" style="color:#38bdf8;font-size:11px;font-weight:bold;">Publish Grant or Scholarship &rarr;</a>
       </div>
-    </div>{FOOTER}</body></html>"""
+    </div>{FOOTER}<script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.post("/api/v1/social-link/save")
 async def save_social_link(req: dict, db: DBWrapper = Depends(get_db)):
@@ -4157,7 +4157,7 @@ async def live_telecast_studio():
     async function startCam(){{try{{_tcStreamObj=await navigator.mediaDevices.getUserMedia({{video:true,audio:false}});const v=document.getElementById('tcCam');v.srcObject=_tcStreamObj;v.style.display='block';document.getElementById('tcPlaceholder').style.display='none';}}catch(e){{document.getElementById('tcMsg').innerText='Camera unavailable — enter a Stream URL or submit your Lower-Third Telecast Ad directly!';}}}}
     function stopCam(){{if(_tcStreamObj){{_tcStreamObj.getTracks().forEach(t=>t.stop());_tcStreamObj=null;}}document.getElementById('tcCam').style.display='none';document.getElementById('tcPlaceholder').style.display='flex';}}
     async function submitTelecast(){{const hl='[LIVE TELECAST | '+_tcRatio+'] '+(document.getElementById('tcHl').value.trim()||'Live Broadcast');const sub='['+document.getElementById('tcDelay').value+'] '+(document.getElementById('tcTick').value.trim()||'')+(document.getElementById('tcStream').value.trim()?' | Stream: '+document.getElementById('tcStream').value.trim():'');const r=await fetch('/api/v1/submit-ad',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{headline:hl,subtext:sub,btn_text:document.getElementById('tcCta').value.trim()||'Watch Live',target_url:document.getElementById('tcDest').value.trim(),region:document.getElementById('tcReg').value}})}});const d=await r.json();document.getElementById('tcMsg').innerHTML=d.message||d.detail||'Submitted for Admin approval!';}}
-    </script></body></html>"""
+    </script><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.post("/api/v1/mail/verified-send")
 async def verified_mail_send_endpoint(req: dict, db: DBWrapper = Depends(get_db)):
@@ -4267,7 +4267,7 @@ async def directory_category_page(slug: str, db: DBWrapper = Depends(get_db)):
     <div class="box">
       <h3 style="font-size:14px;">All 35 Global Directory Categories</h3>
       <div>{other_links}</div>
-    </div>{FOOTER}</body></html>"""
+    </div>{FOOTER}<script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/sitemap", response_class=HTMLResponse)
 async def html_sitemap_page():
@@ -4305,7 +4305,7 @@ async def html_sitemap_page():
     <div class="box" style="border:1px solid #0d9488;">
       <h2 style="font-size:17px;">All 35 Global Directory Categories</h2>
       <ul style="padding-left:18px;font-size:13px;">{cat_html}</ul>
-    </div>{FOOTER}</body></html>"""
+    </div>{FOOTER}<script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/sitemap.xml")
 async def clean_xml_sitemap():
@@ -4461,7 +4461,7 @@ def render_ad_block(code: str, db: DBWrapper):
             <div>
               <span style="background:{col};color:#fff;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:bold;">{meta["name"]}</span>
               <span style="color:#0d9488;font-size:12px;font-weight:bold;margin-left:6px;">Your Ad Here - Book Now</span>
-              <div style="font-size:12px;color:#e2e8f0;margin-top:4px;">Starting at <b>{day_npr} USD ($)/Day</b> (~<b>${day_usd} USD</b>) &bull; {meta["note"]}</div>
+              <div style="font-size:12px;color:#e2e8f0;margin-top:4px;">Starting at <b>${day_usd} USD / Day</b> &bull; {meta["note"]}</div>
             </div>
             <a href="/advertise/booking?block={code}" style="background:{col};color:#fff;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:bold;text-decoration:none;white-space:nowrap;">Book {code} Now &rarr;</a>
           </div>
@@ -4524,7 +4524,7 @@ async def ads_policy_page():
         <li><b>No Refund After Policy Violation:</b> Ads found violating safety rules after approval are terminated immediately without refund.</li>
       </ul>
       <a href="/advertise/booking" style="display:inline-block;margin-top:8px;background:#0d9488;color:#0f172a;padding:11px 16px;border-radius:8px;font-weight:bold;font-size:13px;text-decoration:none;">Proceed to Ad Block Booking &rarr;</a>
-    </div>{FOOTER}</div></body></html>"""
+    </div>{FOOTER}</div><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/advertise/booking", response_class=HTMLResponse)
 async def advertise_booking_page(block: str = "B1"):
@@ -4657,7 +4657,7 @@ async def advertise_booking_page(block: str = "B1"):
         box.innerHTML = `<div style="padding:12px;background:#dcfce7;border:1.5px solid #16a34a;border-radius:10px;color:#166534;"><b>&#9989; Booking Submitted!</b><br>Tracker ID: <b>${{data.id}}</b> &bull; Status: <b>${{data.status}}</b><br>${{data.warning ? '<span style="color:#991b1b;font-weight:bold;">'+data.warning+'</span><br>' : ''}}<a href="/my-ads">Track in Advertiser Dashboard (/my-ads) &rarr;</a></div>`;
       }}
       syncBlockMeta();
-    </script></body></html>"""
+    </script><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.post("/api/v1/bookings/create")
 async def create_block_booking(req: dict, request: Request, db: DBWrapper = Depends(get_db)):
@@ -4853,7 +4853,7 @@ async def disclaimer_only_page():
       <h1 style="font-size:19px;margin-top:0;">Official Platform Disclaimer</h1>
       <p><b>Worldwide Ad Center (WAC)</b> is a private advertising and listing platform operating worldwide. WAC is <b>NOT a government office</b>, <b>NOT a bank</b>, and <b>NOT the issuer</b> of any tender, job, admission, or notice listed here.</p>
       <p>All ads, tenders, admissions, and notices are posted by advertisers / third parties. WAC verifies format and payment only. Please verify deadline, price, and authenticity on the official source before paying or bidding. WAC is not responsible for any loss from a third-party advertiser. Ads marked <b>Sponsored / Advertisement</b> are paid content.</p>
-    </div>{FOOTER}</div></body></html>"""
+    </div>{FOOTER}</div><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/promise", response_class=HTMLResponse)
 async def promise_only_page():
@@ -4868,7 +4868,7 @@ async def promise_only_page():
         <li><b>No Fake Clicks:</b> Protected by our 60-second Anti-Spam &amp; deduplicated click guard.</li>
         <li><b>Data Private:</b> Advertiser personal contact details and payment proofs remain strictly confidential.</li>
       </ul>
-    </div>{FOOTER}</div></body></html>"""
+    </div>{FOOTER}</div><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/commitment", response_class=HTMLResponse)
 async def commitment_only_page():
@@ -4883,7 +4883,7 @@ async def commitment_only_page():
         <li><b>Keep Records for Audit:</b> Read-only automated financial and activity logs maintained for audit transparency.</li>
         <li><b>No Government Affiliation Claims:</b> WAC never claims government approval or partnership without a real signed letter.</li>
       </ul>
-    </div>{FOOTER}</div></body></html>"""
+    </div>{FOOTER}</div><script src="/static/wac-tr.js"></script></body></html>"""
 
 WAC_START_TIME = __import__("time").time()
 WAC_ERROR_LOG = []
@@ -5038,7 +5038,7 @@ async def dedicated_contact_page():
         if(!r.ok){{ box.innerHTML = `<div style="padding:10px;background:#fee2e2;border:1px solid #ef4444;border-radius:8px;color:#991b1b;">${{d.detail}}</div>`; return; }}
         box.innerHTML = `<div style="padding:12px;background:#dcfce7;border:1.5px solid #16a34a;border-radius:10px;color:#166534;font-weight:bold;">&#9989; ${{d.message}} (Ref: ${{d.id}})</div>`;
       }}
-    </script></body></html>"""
+    </script><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/my-ads/renew", response_class=HTMLResponse)
 async def renew_my_ad_page():
@@ -5099,7 +5099,7 @@ async def renew_my_ad_page():
         initRenewPage();
       }}
       initRenewPage();
-    </script></body></html>"""
+    </script><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/my-payments", response_class=HTMLResponse)
 async def my_payments_page():
@@ -5151,8 +5151,45 @@ async def my_payments_page():
         </div>`).join('');
       }}
       initPaymentsPage();
-    </script></body></html>"""
+    </script><script src="/static/wac-tr.js"></script></body></html>"""
 
+
+
+@app.get("/static/wac-tr.js")
+async def wac_translator_js():
+    from starlette.responses import Response
+    js = """async function wacTranslatePage(lang){
+  localStorage.setItem('wac_lang', lang);
+  if(lang === 'en'){ location.reload(); return; }
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+  const items = [];
+  let n;
+  while((n = walker.nextNode())){
+    const p = n.parentElement;
+    if(!p || ['SCRIPT','STYLE','OPTION','CODE'].includes(p.tagName)) continue;
+    const raw = (n.nodeValue || '').trim();
+    if(raw && raw.length >= 2 && raw.length <= 130 && /[A-Za-z]{2,}/.test(raw) && !raw.startsWith('http')){
+      items.push({node: n, text: raw});
+    }
+  }
+  await Promise.all(items.slice(0, 50).map(async item => {
+    try{
+      const r = await fetch('/api/v1/translate-cache', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text: item.text, lang})});
+      if(r.ok){
+        const d = await r.json();
+        if(d.translated && d.translated !== item.text){ item.node.nodeValue = item.node.nodeValue.replace(item.text, d.translated); }
+      }
+    }catch(e){}
+  }));
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem('wac_lang');
+  if(saved && saved !== 'en'){
+    document.querySelectorAll('select').forEach(s => { if(s.querySelector('option[value="'+saved+'"]')) s.value = saved; });
+    wacTranslatePage(saved);
+  }
+});"""
+    return Response(content=js, media_type="application/javascript")
 
 @app.exception_handler(Exception)
 async def global_err_handler(request, exc):
