@@ -1788,7 +1788,7 @@ async def ad_tag_js(db: DBWrapper = Depends(get_db)):
         try: db.rollback()
         except Exception: pass
     rows = db.execute("SELECT headline, body, cta, url FROM ad_campaigns WHERE active=1").fetchall()
-    hl, sub, btn, url = random.choice(rows) if rows else ("Worldwide Ad Center Network", "Monetize global traffic with verified payouts.", "Learn More", "<span style="white-space:nowrap;font-size:10px;display:inline-block;">https://onrender.com</span>")
+    hl, sub, btn, url = random.choice(rows) if rows else ("Worldwide Ad Center Network", "Monetize global traffic with verified payouts.", "Learn More", "<span style='white-space:nowrap;font-size:10px;display:inline-block;'>https://worldwide-ad-center-1.onrender.com</span>")
     js = f'document.write(\'<div style="background:#f8fafc;color:#fff;padding:12px;border-radius:8px;border:1px solid #38bdf8;font-family:sans-serif;"><small style="color:#38bdf8;">SPONSORED</small><div style="font-weight:bold;margin:4px 0;">{hl}</div><div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">{sub}</div><a href="{url}" target="_blank" style="background:#0d9488;color:#0f172a;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:bold;text-decoration:none;">{btn}</a></div>\');'
     return Response(content=js, media_type="application/javascript")
 
