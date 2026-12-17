@@ -1165,6 +1165,55 @@ def build_unique_light_bg_css(path: str) -> str:
         padding: 4px 8px !important;
         font-weight: 600 !important;
       }
+    
+      /* 1. Every Card Gently Colored With Distinct Soft Pastel Tints (Mint, Apricot, Apple-Cream, Rose-Pearl) */
+      .box:nth-of-type(4n+1), .sec:nth-of-type(4n+1) {
+        background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%) !important;
+        border: 1.5px solid #bbf7d0 !important;
+      }
+      .box:nth-of-type(4n+2), .sec:nth-of-type(4n+2) {
+        background: linear-gradient(145deg, #ffffff 0%, #fff7ed 100%) !important;
+        border: 1.5px solid #fed7aa !important;
+      }
+      .box:nth-of-type(4n+3), .sec:nth-of-type(4n+3) {
+        background: linear-gradient(145deg, #ffffff 0%, #f7fee7 100%) !important;
+        border: 1.5px solid #d9f99d !important;
+      }
+      .box:nth-of-type(4n+4), .sec:nth-of-type(4n+4) {
+        background: linear-gradient(145deg, #ffffff 0%, #fff1f2 100%) !important;
+        border: 1.5px solid #fecdd3 !important;
+      }
+      /* 2. Calm Forest-Teal Footer Links (replacing harsh red) + level Sitemap link */
+      a[href="/disclaimer"], a[href="/promise"], a[href="/commitment"],
+      a[href="/about"], a[href="/ads-policy"], a[href="/privacy"], a[href="/terms"], a[href="/sitemap"] {
+        background: transparent !important;
+        border: none !important;
+        color: #0f766e !important;
+        text-decoration: underline !important;
+        min-height: auto !important;
+        height: auto !important;
+        padding: 3px 7px !important;
+        font-weight: 600 !important;
+        box-shadow: none !important;
+        display: inline-block !important;
+      }
+      /* 3. Keep Three-Dots (⋮) & Notification Bell tucked cleanly inside header boundary */
+      button[onclick*="Menu"], button[onclick*="menu"], button[aria-label*="Menu"],
+      div[style*="justify-content:space-between"] button {
+        width: 38px !important;
+        min-width: 38px !important;
+        max-width: 38px !important;
+        height: 38px !important;
+        min-height: 38px !important;
+        padding: 0 !important;
+        flex-shrink: 0 !important;
+      }
+      /* 4. Prevent inline action buttons (Book B2 Now, View Bid / Contact) from stretching vertically */
+      a[href*="block="], a[href*="/tenders/"], a[href*="/bid/"] {
+        min-height: 40px !important;
+        height: auto !important;
+        padding: 9px 14px !important;
+      }
     </style>"""
     return css.replace("__SVG__", enc_svg).replace("__GRAD__", scene_grad).replace("__HUE__", hue)
 
