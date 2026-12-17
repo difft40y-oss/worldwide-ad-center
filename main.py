@@ -388,7 +388,7 @@ def render_nav(active_title: str, breadcrumb: str = "Home"):
       <a href="/verify-badge" style="display:block;padding:10px 12px;color:#e2e8f0;text-decoration:none;border-bottom:1px solid #1e293b;">&#9989; Partner Trust Badge</a>
       <a href="/gallery" style="display:block;padding:10px 12px;color:#e2e8f0;text-decoration:none;border-bottom:1px solid #1e293b;">&#128444;&#65039; Ad Creative Gallery</a>
       <a href="/feedback" style="display:block;padding:10px 12px;color:#e2e8f0;text-decoration:none;border-bottom:1px solid #1e293b;">&#128172; Complaints &amp; Suggestions</a>
-      <a href="/status" style="display:block;padding:10px 12px;color:#0d9488;text-decoration:none;">&#128269; Track Application / Deposit ID</a><a id="wac-menu-back" href="javascript:void(0)" onclick="if(history.length>1){{history.back();}}else{{location.href='/';}}" style="display:block;padding:11px 12px;margin-top:8px;background:#64748b;color:#ffffff;border-radius:8px;font-weight:bold;text-decoration:none;text-align:center;">&#9664; Back</a><a id="wac-menu-exit" href="javascript:void(0)" onclick="if(history.length>1){{history.back();}}else{{location.href='/';}}" style="display:block;padding:11px 12px;margin-top:8px;background:#e11d48;color:#ffffff;border-radius:8px;font-weight:bold;text-decoration:none;text-align:center;">&#128682; Exit</a>
+      <a href="/status" style="display:block;padding:9px 12px;min-height:38px !important;height:auto !important;color:#0d9488;text-decoration:none;">&#128269; Track Application / Deposit ID</a><a id="wac-menu-back" href="javascript:void(0)" onclick="if(history.length>1){{history.back();}}else{{location.href='/';}}" style="display:block;padding:11px 12px;margin-top:8px;background:#64748b;color:#ffffff;border-radius:8px;font-weight:bold;text-decoration:none;text-align:center;">&#9664; Back</a><a id="wac-menu-exit" href="javascript:void(0)" onclick="if(history.length>1){{history.back();}}else{{location.href='/';}}" style="display:block;padding:11px 12px;margin-top:8px;background:#e11d48;color:#ffffff;border-radius:8px;font-weight:bold;text-decoration:none;text-align:center;">&#128682; Exit</a>
     </div>
         </div>
     </div>
@@ -1417,6 +1417,16 @@ async def home_hub(db: DBWrapper = Depends(get_db)):
         <a href="/advertise" class="btn-full" style="margin-top:0;">1. Advertise &rarr;</a>
         <a href="/agencies" class="btn-full" style="margin-top:0;">2. Agencies &rarr;</a>
         <a href="/tenders" class="btn-full" style="margin-top:0;">3. Tenders &rarr;</a>
+      </div>
+    </div>
+
+    <!-- Creative & Broadcast Studio (Live Video & Telecast, Visual Banner Creator, Ad Creative Gallery) -->
+    <div class="sec">
+      <h2 style="font-size:16px;margin-top:0;">Creative &amp; Broadcast Studio</h2>
+      <div class="grid3">
+        <a href="/telecast" class="btn-full" style="margin-top:0;background:linear-gradient(135deg,#dcfce7 0%,#86efac 100%) !important;border:1.5px solid #16a34a !important;">&#128250; Live Video &amp; Telecast Studio &rarr;</a>
+        <a href="/banner-studio" class="btn-full" style="margin-top:0;background:linear-gradient(135deg,#ffedd5 0%,#fed7aa 100%) !important;border:1.5px solid #f97316 !important;">&#127912; Visual Banner Creator &rarr;</a>
+        <a href="/gallery" class="btn-full" style="margin-top:0;background:linear-gradient(135deg,#ecfccb 0%,#bef264 100%) !important;border:1.5px solid #65a30d !important;">&#128444;&#65039; Ad Creative Gallery &rarr;</a>
       </div>
     </div>
 
