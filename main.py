@@ -913,15 +913,13 @@ def build_unique_light_bg_css(path: str) -> str:
         border-bottom: 1.5px solid #64748b !important;
         box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important;
       }
-      /* ORDER #7B: UNIFIED 4-TIER BUTTON DESIGN SYSTEM ACROSS ENTIRE SITE */
-      button, .wac-btn-primary, .btn-full, .primary-btn,
-      a[href="/advertise"], a[href="/advertise/booking"], a[href="/my-ads/renew"],
-      a[href="/deposit"], a[href="/tenders"], a[href="/guide"] {
-        background: #2563eb !important;
-        color: #ffffff !important;
-        border: 1.5px solid #1d4ed8 !important;
+      /* LIGHT MAGIC MULTI-COLOR BUTTON SYSTEM (GREEN, ORANGE, APPLE, POMEGRANATE) */
+      button, .wac-btn-primary, .btn-full, .primary-btn {
+        background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%) !important;
+        color: #0f172a !important;
+        border: 1.5px solid #22c55e !important;
         min-height: 48px !important;
-        border-radius: 8px !important;
+        border-radius: 10px !important;
         font-weight: 700 !important;
         cursor: pointer !important;
         display: inline-flex !important;
@@ -929,64 +927,104 @@ def build_unique_light_bg_css(path: str) -> str:
         justify-content: center !important;
         text-decoration: none !important;
         box-sizing: border-box !important;
-        transition: background 0.15s ease, transform 0.1s ease !important;
+        box-shadow: 0 3px 8px rgba(22, 163, 74, 0.12) !important;
       }
-      button:hover, .wac-btn-primary:hover, .btn-full:hover, .primary-btn:hover {
-        background: #1d4ed8 !important;
+      button *, .wac-btn-primary *, .btn-full *, .primary-btn * {
+        color: #0f172a !important;
       }
-      button:focus, a:focus {
-        outline: 3px solid #93c5fd !important;
-        outline-offset: 2px !important;
+      /* 1. Soft Mint-Green Magic (Start Advertising, Advertise, Approve, Submit, Book B2) */
+      a[href="/advertise"], a[href="/advertise/booking"], a[href*="block=B2"],
+      button[onclick*="approve"], button[onclick*="submit"], button[onclick*="save"] {
+        background: linear-gradient(135deg, #dcfce7 0%, #86efac 100%) !important;
+        color: #0f172a !important;
+        border: 1.5px solid #16a34a !important;
       }
-      button *, .wac-btn-primary *, .btn-full *, .primary-btn *,
-      a[href="/advertise"] *, a[href="/advertise/booking"] *, a[href="/my-ads/renew"] *,
-      a[href="/deposit"] *, a[href="/tenders"] *, a[href="/guide"] * {
-        color: #ffffff !important;
+      /* 2. Soft Tangerine-Orange Magic (Browse Tenders, Tenders, Book B3, Renew My Ad) */
+      a[href="/tenders"], a[href*="block=B3"], a[href="/my-ads/renew"],
+      button[onclick*="Renew"], button[onclick*="renew"], button[onclick*="extend"] {
+        background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%) !important;
+        color: #0f172a !important;
+        border: 1.5px solid #f97316 !important;
+      }
+      /* 3. Fresh Apple-Lime Magic (Start Tour, Guide, Book B1, Check Uptime, Load Bookings) */
+      a[href="/guide"], a[href*="block=B1"], button[onclick*="advanceStep"],
+      button[onclick*="checkSysHealth"], button[onclick*="loadBlockBookings"] {
+        background: linear-gradient(135deg, #ecfccb 0%, #bef264 100%) !important;
+        color: #0f172a !important;
+        border: 1.5px solid #65a30d !important;
+      }
+      /* 4. Soft Pomegranate-Rose Magic (Book B4, Danger/Stop/Reject/Delete/Clear, Exit) */
+      a[href*="block=B4"], .wac-btn-danger, button[onclick*="reject"], button[onclick*="stop"],
+      button[onclick*="delete"], button[onclick*="clear"], button[onclick*="Remove"], #wac-menu-exit {
+        background: linear-gradient(135deg, #ffe4e6 0%, #fecdd3 100%) !important;
+        color: #881337 !important;
+        border: 1.5px solid #f43f5e !important;
+      }
+      a[href*="block=B4"] *, .wac-btn-danger *, button[onclick*="reject"] *,
+      button[onclick*="stop"] *, button[onclick*="delete"] *, button[onclick*="clear"] *, #wac-menu-exit * {
+        color: #881337 !important;
+      }
+      /* 5. Secondary Soft Pearl-Mint & Warm Apricot (View, Track, Download, Agencies, Directory, My Payments, Contact) */
+      .wac-btn-secondary, a[href="/status"], a[href="/my-payments"], a[href="/directory"],
+      a[href="/agencies"], a[href="/contact"], a[href="/deposit"], button.skip-btn,
+      button[onclick*="export"], button[onclick*="download"], button[onclick*="print"], button[onclick*="load"] {
+        background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 55%, #fff7ed 100%) !important;
+        color: #0f172a !important;
+        border: 1.5px solid #4ade80 !important;
+        min-height: 44px !important;
+        border-radius: 10px !important;
+        font-weight: 700 !important;
+      }
+      .wac-btn-secondary *, a[href="/status"] *, a[href="/my-payments"] *,
+      a[href="/directory"] *, a[href="/agencies"] *, a[href="/contact"] *, a[href="/deposit"] *,
+      button.skip-btn *, button[onclick*="export"] *, button[onclick*="download"] *,
+      button[onclick*="print"] *, button[onclick*="load"] * {
+        color: #0f172a !important;
+      }
+      /* Top 5 Quick-Nav Pills: Distinct Mint, Apple, Orange, Pomegranate & Pearl tints (NO blue) */
+      nav a:nth-child(1), div[style*="grid-template-columns:repeat(5"] a:nth-child(1) {
+        background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%) !important;
+        border: 1.5px solid #4ade80 !important;
+      }
+      nav a:nth-child(2), div[style*="grid-template-columns:repeat(5"] a:nth-child(2) {
+        background: linear-gradient(180deg, #f7fee7 0%, #ecfccb 100%) !important;
+        border: 1.5px solid #84cc16 !important;
+      }
+      nav a:nth-child(3), div[style*="grid-template-columns:repeat(5"] a:nth-child(3) {
+        background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%) !important;
+        border: 1.5px solid #fb923c !important;
+      }
+      nav a:nth-child(4), div[style*="grid-template-columns:repeat(5"] a:nth-child(4) {
+        background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%) !important;
+        border: 1.5px solid #fb7185 !important;
+      }
+      nav a:nth-child(5), div[style*="grid-template-columns:repeat(5"] a:nth-child(5) {
+        background: linear-gradient(180deg, #fefce8 0%, #fef08a 100%) !important;
+        border: 1.5px solid #eab308 !important;
+      }
+      /* Fix Admin PIN Show/Hide Eye Button so it stays compact inside the PIN input without overlapping */
+      button[onclick*="admPin"], button[onclick*="togglePin"], button[style*="position:absolute"] {
+        width: auto !important;
+        min-width: 40px !important;
+        min-height: 34px !important;
+        padding: 4px 10px !important;
+        background: #f0fdf4 !important;
+        border: 1px solid #86efac !important;
       }
       @media (max-width: 767px) {
         button, .wac-btn-primary, .btn-full, .primary-btn {
           width: 100% !important;
         }
+        button[onclick*="admPin"], button[onclick*="togglePin"], button[style*="position:absolute"] {
+          width: auto !important;
+        }
       }
-      /* Secondary Action (View, Track, Download, My Payments, Directory): White background, Blue border, Blue text */
-      .wac-btn-secondary, a[href="/status"], a[href="/my-payments"], a[href="/directory"],
-      a[href="/agencies"], a[href="/contact"], button.skip-btn,
-      button[onclick*="export"], button[onclick*="download"], button[onclick*="print"], button[onclick*="load"] {
-        background: #ffffff !important;
-        color: #2563eb !important;
-        border: 1.5px solid #2563eb !important;
-        min-height: 44px !important;
-        border-radius: 8px !important;
-        font-weight: 700 !important;
-        cursor: pointer !important;
-      }
-      .wac-btn-secondary *, a[href="/status"] *, a[href="/my-payments"] *,
-      a[href="/directory"] *, a[href="/agencies"] *, a[href="/contact"] *,
-      button.skip-btn *, button[onclick*="export"] *, button[onclick*="download"] *,
-      button[onclick*="print"] *, button[onclick*="load"] * {
-        color: #2563eb !important;
-      }
-      /* Danger Action (Stop, Reject, Delete, Clear): White background, Red border, Red text */
-      .wac-btn-danger, button[onclick*="reject"], button[onclick*="stop"],
-      button[onclick*="delete"], button[onclick*="clear"], #wac-menu-exit {
-        background: #ffffff !important;
-        color: #dc2626 !important;
-        border: 1.5px solid #dc2626 !important;
-        min-height: 44px !important;
-        border-radius: 8px !important;
-        font-weight: 700 !important;
-        cursor: pointer !important;
-      }
-      .wac-btn-danger *, button[onclick*="reject"] *, button[onclick*="stop"] *,
-      button[onclick*="delete"] *, button[onclick*="clear"] *, #wac-menu-exit * {
-        color: #dc2626 !important;
-      }
-      /* Text Links (Disclaimer, Promise, Commitment, About, Ads Policy, Privacy, Terms): Blue + Underline only */
+      /* Text Links (Disclaimer, Promise, Commitment, About, Ads Policy, Privacy, Terms): Crisp Pomegranate/Forest + Underline */
       a[href="/disclaimer"], a[href="/promise"], a[href="/commitment"],
       a[href="/about"], a[href="/ads-policy"], a[href="/privacy"], a[href="/terms"] {
         background: transparent !important;
         border: none !important;
-        color: #2563eb !important;
+        color: #be123c !important;
         text-decoration: underline !important;
         min-height: auto !important;
         padding: 4px 8px !important;
