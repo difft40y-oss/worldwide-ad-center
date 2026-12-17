@@ -486,7 +486,7 @@ def render_nav(active_title: str, breadcrumb: str = "Home"):
     </script>
 </div>"""
 
-FOOTER = '<div class="wac-bottom-nav" style="max-width:1200px;margin:18px auto 10px auto;display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;align-items:stretch;"><button type="button" onclick="if(history.length>1){{history.back();}}else{{location.href=\'/\';}}" style="height:46px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#475569 0%,#334155 100%) !important;color:#ffffff !important;border:1px solid #1e293b !important;border-radius:10px;font-weight:bold;font-size:12px;cursor:pointer;">&#9664; Back</button><a href="/" style="height:46px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#14b8a6 0%,#0d9488 100%) !important;color:#ffffff !important;border:1px solid #0f766e !important;border-radius:10px;font-weight:bold;font-size:12px;text-decoration:none;">&#127968; Main Hub</a><button type="button" onclick="history.forward()" style="height:46px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#38bdf8 0%,#0284c7 100%) !important;color:#ffffff !important;border:1px solid #0369a1 !important;border-radius:10px;font-weight:bold;font-size:12px;cursor:pointer;">Forward &#9654;</button></div><div style="max-width:1200px;margin:10px auto 24px auto;padding:16px;background:#ffffff;border:1px solid #cbd5e1;border-radius:14px;text-align:center;font-size:12px;"><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:12px;"><a href="/disclaimer" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Read Disclaimer</a><a href="/promise" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Our Promise</a><a href="/commitment" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Our Commitment</a><a href="/about" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">About WAC</a><a href="/ads-policy" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Ads Policy</a><a href="/privacy" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Privacy</a><a href="/terms" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Terms</a><a href="/sitemap" style="padding:7px 11px;border-radius:8px;background:#e0f2fe;border:1px solid #38bdf8;font-weight:bold;text-decoration:none;">Sitemap</a></div><div style="margin-bottom:6px;font-weight:bold;color:#0f766e;">&#9679; System: Operational</div><div>&copy; 2026 Worldwide Ad Center (WAC). All rights reserved.</div></div>' 
+FOOTER = '<div class="wac-bottom-nav" style="max-width:1200px;margin:18px auto 10px auto;display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;align-items:stretch;"><button type="button" onclick="if(history.length>1){{history.back();}}else{{location.href=\'/\';}}" style="height:46px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffe4e6 0%,#fecdd3 100%) !important;color:#0f172a !important;border:1.5px solid #fb7185 !important;border-radius:10px;font-weight:bold;font-size:12px;cursor:pointer;">&#9664; Back</button><a href="/" style="height:46px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#dcfce7 0%,#bbf7d0 100%) !important;color:#0f172a !important;border:1.5px solid #22c55e !important;border-radius:10px;font-weight:bold;font-size:12px;text-decoration:none;">&#127968; Main Hub</a><button type="button" onclick="history.forward()" style="height:46px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffedd5 0%,#fed7aa 100%) !important;color:#0f172a !important;border:1.5px solid #f97316 !important;border-radius:10px;font-weight:bold;font-size:12px;cursor:pointer;">Forward &#9654;</button></div><div style="max-width:1200px;margin:10px auto 24px auto;padding:16px;background:#ffffff;border:1px solid #cbd5e1;border-radius:14px;text-align:center;font-size:12px;"><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:12px;"><a href="/disclaimer" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Read Disclaimer</a><a href="/promise" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Our Promise</a><a href="/commitment" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Our Commitment</a><a href="/about" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">About WAC</a><a href="/ads-policy" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Ads Policy</a><a href="/privacy" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Privacy</a><a href="/terms" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Terms</a><a href="/sitemap" style="padding:7px 11px;border-radius:8px;background:#e0f2fe;border:1px solid #38bdf8;font-weight:bold;text-decoration:none;">Sitemap</a></div><div style="margin-bottom:6px;font-weight:bold;color:#0f766e;">&#9679; System: Operational</div><div>&copy; 2026 Worldwide Ad Center (WAC). All rights reserved.</div></div>' 
 
 class AutoTrReq(BaseModel):
     target: str
@@ -1214,6 +1214,92 @@ def build_unique_light_bg_css(path: str) -> str:
         height: auto !important;
         padding: 9px 14px !important;
       }
+    
+      /* 1. Gentle Rotating Magic Tints for EVERY Inner Mini-Card (Tenders, Directory, Stats) */
+      .box > div[style*="border-radius"]:nth-child(5n+1) {
+        background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%) !important;
+        border: 1.5px solid #86efac !important;
+      }
+      .box > div[style*="border-radius"]:nth-child(5n+2) {
+        background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%) !important;
+        border: 1.5px solid #fdba74 !important;
+      }
+      .box > div[style*="border-radius"]:nth-child(5n+3) {
+        background: linear-gradient(135deg, #f7fee7 0%, #ecfccb 100%) !important;
+        border: 1.5px solid #bef264 !important;
+      }
+      .box > div[style*="border-radius"]:nth-child(5n+4) {
+        background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%) !important;
+        border: 1.5px solid #fda4af !important;
+      }
+      .box > div[style*="border-radius"]:nth-child(5n+5) {
+        background: linear-gradient(135deg, #fefce8 0%, #fef9c3 100%) !important;
+        border: 1.5px solid #fde047 !important;
+      }
+      /* 2. Distinct Gentle Magic Colors for ALL 5 Top Quick-Nav Pills & ALL 5 Directory Filter Pills */
+      div[style*="grid-template-columns:repeat(5"] > a:nth-child(1),
+      div[style*="grid-template-columns: repeat(5"] > a:nth-child(1) {
+        background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%) !important;
+        border: 1.5px solid #4ade80 !important;
+      }
+      div[style*="grid-template-columns:repeat(5"] > a:nth-child(2),
+      div[style*="grid-template-columns: repeat(5"] > a:nth-child(2) {
+        background: linear-gradient(180deg, #f7fee7 0%, #ecfccb 100%) !important;
+        border: 1.5px solid #84cc16 !important;
+      }
+      div[style*="grid-template-columns:repeat(5"] > a:nth-child(3),
+      div[style*="grid-template-columns: repeat(5"] > a:nth-child(3) {
+        background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%) !important;
+        border: 1.5px solid #fb923c !important;
+      }
+      div[style*="grid-template-columns:repeat(5"] > a:nth-child(4),
+      div[style*="grid-template-columns: repeat(5"] > a:nth-child(4) {
+        background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%) !important;
+        border: 1.5px solid #fb7185 !important;
+      }
+      div[style*="grid-template-columns:repeat(5"] > a:nth-child(5),
+      div[style*="grid-template-columns: repeat(5"] > a:nth-child(5) {
+        background: linear-gradient(180deg, #fefce8 0%, #fef08a 100%) !important;
+        border: 1.5px solid #eab308 !important;
+      }
+      /* Directory 5 Region Filter Buttons: 5 Distinct Gentle Magic Tints */
+      a[href="/directory"], a[href="/directory?region=all"] {
+        background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%) !important;
+        border: 1.5px solid #22c55e !important;
+      }
+      a[href*="un-world-bank"], a[href*="UN"] {
+        background: linear-gradient(135deg, #ecfccb 0%, #d9f99d 100%) !important;
+        border: 1.5px solid #84cc16 !important;
+      }
+      a[href*="europe-americas"], a[href*="Europe"] {
+        background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%) !important;
+        border: 1.5px solid #fb923c !important;
+      }
+      a[href*="asia-pacific"], a[href*="Asia"] {
+        background: linear-gradient(135deg, #ffe4e6 0%, #fecdd3 100%) !important;
+        border: 1.5px solid #fb7185 !important;
+      }
+      a[href*="middle-east"], a[href*="Middle"] {
+        background: linear-gradient(135deg, #fef9c3 0%, #fef08a 100%) !important;
+        border: 1.5px solid #eab308 !important;
+      }
+      /* 3. Purge any remaining dark badge/pill backgrounds (#0f172a, #1e293b, #334155, #0d9488) */
+      span[style*="background:#334155"], span[style*="background:#0f172a"],
+      span[style*="background:#1e293b"], span[style*="background:#0d9488"],
+      a[style*="background:#0d9488"] {
+        background: linear-gradient(135deg, #dcfce7 0%, #ecfccb 100%) !important;
+        color: #0f172a !important;
+        border: 1px solid #4ade80 !important;
+      }
+      /* 4. Compact height for View Bid / Contact & Book Now buttons */
+      a[href*="block="], a[href*="/tenders/"], a[href*="/bid/"], a[href*="mailto:"] {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-height: 36px !important;
+        height: 38px !important;
+        padding: 6px 14px !important;
+      }
     </style>"""
     return css.replace("__SVG__", enc_svg).replace("__GRAD__", scene_grad).replace("__HUE__", hue)
 
@@ -1344,7 +1430,7 @@ async def campaigns_page(db: DBWrapper = Depends(get_db)):
     for r in rows:
         cid, hl, sub, btn, url = r
         items += f"<div style='background:#f8fafc;padding:12px;border-radius:8px;margin-top:8px;border-left:4px solid #0d9488;'><b style='color:#fff;'>#{cid} &bull; {hl}</b><p style='margin:4px 0;font-size:12px;color:#cbd5e1;'>{sub}</p><small style='color:#38bdf8;'>Button: {btn} &rarr; {url}</small></div>"
-    return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta property="og:title" content="Worldwide Ad Center | Global & Worldwide Ad Network"><meta property="og:description" content="Direct CPC advertising, 35 global sectors, all-Worldwide construction tenders, and verified escrow-protected payouts."><meta property="og:type" content="website"><meta property="og:url" content="https://worldwide-ad-center-1.onrender.com"><style>html,body{{max-width:100%;overflow-x:hidden;}}a,button,input,select,textarea{{min-height:42px;font-size:14px;}}body{{font-family:sans-serif;background:#f8fafc;color:#fff;padding:20px}}.box{{background:#ffffff;padding:20px;border-radius:12px;margin-bottom:15px}}input{{width:100%;padding:12px;margin:8px 0;border-radius:6px;border:1px solid #475569;background:#f8fafc;color:#fff;box-sizing:border-box}}.btn{{width:100%;padding:12px;background:#0d9488;color:#fff;border:none;border-radius:6px;font-weight:bold;margin-top:10px}}</style></head>
+    return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta property="og:title" content="Worldwide Ad Center | Global & Worldwide Ad Network"><meta property="og:description" content="Direct CPC advertising, 35 global sectors, all-Worldwide construction tenders, and verified escrow-protected payouts."><meta property="og:type" content="website"><meta property="og:url" content="https://worldwide-ad-center-1.onrender.com"><style>html,body{{max-width:100%;overflow-x:hidden;}}a,button,input,select,textarea{{min-height:42px;font-size:14px;}}body{{font-family:sans-serif;background:#f8fafc;color:#fff;padding:20px}}.box{{background:#ffffff;padding:20px;border-radius:12px;margin-bottom:15px}}input{{width:100%;padding:12px;margin:8px 0;border-radius:6px;border:1px solid #475569;background:#f8fafc;color:#fff;box-sizing:border-box}}.btn{{width:100%;padding:12px;background:#ecfccb;color:#0f172a;border:1px solid #84cc16;border:none;border-radius:6px;font-weight:bold;margin-top:10px}}</style></head>
     <body>{render_nav("Manage & Rotate Campaigns", "Home / Campaigns")}<div class="box"><h2>Add New Rotating Ad Campaign</h2>
     <input id="hl" placeholder="Ad Headline"><input id="sub" placeholder="Short Description"><input id="btn" placeholder="Button Label (e.g. Visit Site)"><input id="url" placeholder="Destination URL (https://...)">
     <button class="btn" onclick="addC()">ADD TO ROTATION</button><p id="res" style="color:#0d9488"></p></div>
@@ -1702,12 +1788,12 @@ async def documents_hub(db: DBWrapper = Depends(get_db)):
     <input id="crf" placeholder="Txn ID or Reference (e.g. BID-97216)">
     <button class="btn" onclick="mkDoc()">GENERATE SIGNED DOCUMENT</button><div id="lockedSigBar" style="display:none;background:#f8fafc;border:1px solid #0d9488;border-radius:10px;padding:10px;margin:8px 0;justify-content:space-between;align-items:center;">
       <span style="font-size:11px;font-weight:bold;color:#0d9488;">&#128274; SIGNATURE LOCKED PERMANENTLY (AUTO-APPLIED)</span>
-      <button type="button" onclick="document.getElementById('sigPadWrap').style.display='block';this.parentElement.style.display='none';" style="background:#334155;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:10px;font-weight:bold;cursor:pointer;">Unlock / Re-Sign</button>
+      <button type="button" onclick="document.getElementById('sigPadWrap').style.display='block';this.parentElement.style.display='none';" style="background:#dcfce7;color:#0f172a;border:1px solid #4ade80;border:none;padding:5px 10px;border-radius:6px;font-size:10px;font-weight:bold;cursor:pointer;">Unlock / Re-Sign</button>
     </div>
     <div id="sigPadWrap" style="background:#f8fafc;border:1px solid #38bdf8;border-radius:10px;padding:10px;margin:8px 0;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
         <span style="font-size:11px;font-weight:bold;color:#38bdf8;">&#9997;&#65039; DIGITAL SIGNATURE PAD (DRAW WITH FINGER OR UPLOAD)</span>
-        <button type="button" onclick="clrSig()" style="background:#334155;color:#fff;border:none;padding:4px 8px;border-radius:6px;font-size:10px;cursor:pointer;">Clear Pad</button>
+        <button type="button" onclick="clrSig()" style="background:#dcfce7;color:#0f172a;border:1px solid #4ade80;border:none;padding:4px 8px;border-radius:6px;font-size:10px;cursor:pointer;">Clear Pad</button>
       </div>
       <canvas id="sigCanvas" width="320" height="90" style="width:100%;height:90px;background:#fff;border-radius:6px;touch-action:none;cursor:crosshair;display:block;"></canvas>
       <div style="display:flex;gap:6px;margin-top:6px;align-items:center;">
