@@ -379,7 +379,7 @@ def render_nav(active_title: str, breadcrumb: str = "Home"):
             <button onclick="var m=document.getElementById('wacMenu');m.style.display=m.style.display==='block'?'none':'block';" aria-label="Menu" style="background:#f8fafc;color:#38bdf8;border:1px solid #475569;border-radius:8px;width:40px;height:40px;font-size:18px;font-weight:bold;cursor:pointer;">&#8942;</button>
             <div id="wacMenu" style="display:none;position:absolute;right:0;top:42px;background:#f8fafc;border:1px solid #38bdf8;border-radius:10px;min-width:235px;z-index:999;box-shadow:0 10px 25px rgba(0,0,0,0.7);font-size:12px;">
       
-      <a href="/editor" style="display:block;padding:10px 12px;color:#e2e8f0;text-decoration:none;border-bottom:1px solid #1e293b;">&#127912; Visual Banner Creator</a>
+      
       <a href="/outreach" style="display:block;padding:10px 12px;color:#e2e8f0;text-decoration:none;border-bottom:1px solid #1e293b;">&#127757; Brands, Grants &amp; Outreach</a>
       <a href="/sectors" style="display:block;padding:10px 12px;color:#e2e8f0;text-decoration:none;border-bottom:1px solid #1e293b;">&#127760; 35 Global Sectors</a>
       <a href="/editorial" style="display:block;padding:10px 12px;color:#e2e8f0;text-decoration:none;border-bottom:1px solid #1e293b;">&#128200; Advertising Strategies</a>
@@ -405,7 +405,7 @@ def render_nav(active_title: str, breadcrumb: str = "Home"):
       <button type="button" onclick="if(history.length>1)history.back();else location.href='/';" style="background:#f8fafc;border:1px solid #475569;color:#38bdf8;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:bold;cursor:pointer;white-space:nowrap;">&#9664; Back</button>
       <button type="button" onclick="history.forward();" style="background:#f8fafc;border:1px solid #475569;color:#38bdf8;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:bold;cursor:pointer;white-space:nowrap;"><span>Forward</span> &#9654;</button>
       <select id="langSel" onchange="applyLang(this.value)" style="background:#f8fafc;color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;padding:3px 6px;font-size:11px;font-weight:bold;min-height:28px;width:auto;">
-            <option value="en">&#127760; English</option>
+            <option value="en">&#127760; English</option><option value="ne">🇳🇵 नेपाली (Nepali)</option><option value="hi">🇮🇳 हिन्दी (Hindi)</option><option value="bn">🇧🇩 বাংলা (Bengali)</option>
             <option value="zh">&#127464;&#127475; 中文 (Chinese)</option>
             <option value="ja">&#127471;&#127477; 日本語 (Japanese)</option>
             <option value="ko">&#127472;&#127479; 한국어 (Korean)</option>
@@ -1444,9 +1444,9 @@ async def home_hub(db: DBWrapper = Depends(get_db)):
     <div class="sec">
       <h2 style="font-size:16px;margin-top:0;">Creative &amp; Broadcast Studio</h2>
       <div style="display:flex;flex-direction:column;gap:10px;">
-        <a href="/telecast" class="btn-full" style="margin-top:0;background:linear-gradient(135deg,#dcfce7 0%,#86efac 100%) !important;border:1.5px solid #16a34a !important;">&#128250; Live Video &amp; Telecast Studio &rarr;</a>
-        <a href="/banner-studio" class="btn-full" style="margin-top:0;background:linear-gradient(135deg,#ffedd5 0%,#fed7aa 100%) !important;border:1.5px solid #f97316 !important;">&#127912; Visual Banner Creator &rarr;</a>
-        <a href="/gallery" class="btn-full" style="margin-top:0;background:linear-gradient(135deg,#ecfccb 0%,#bef264 100%) !important;border:1.5px solid #65a30d !important;">&#128444;&#65039; Ad Creative Gallery &rarr;</a>
+        <a href="/telecast" class="btn-full wac-studio-row" style="margin-top:0;justify-content:flex-start !important;text-align:left !important;padding-left:18px !important;background:linear-gradient(135deg,#dcfce7 0%,#86efac 100%) !important;border:1.5px solid #16a34a !important;">&#128250; Live Video &amp; Telecast Studio &rarr;</a>
+        <a href="/banner-studio" class="btn-full wac-studio-row" style="margin-top:0;justify-content:flex-start !important;text-align:left !important;padding-left:18px !important;background:linear-gradient(135deg,#ffedd5 0%,#fed7aa 100%) !important;border:1.5px solid #f97316 !important;">&#127912; Visual Banner Creator &rarr;</a>
+        <a href="/gallery" class="btn-full wac-studio-row" style="margin-top:0;justify-content:flex-start !important;text-align:left !important;padding-left:18px !important;background:linear-gradient(135deg,#ecfccb 0%,#bef264 100%) !important;border:1.5px solid #65a30d !important;">&#128444;&#65039; Ad Creative Gallery &rarr;</a>
       </div>
     </div>
 
@@ -1788,7 +1788,7 @@ async def ad_tag_js(db: DBWrapper = Depends(get_db)):
         try: db.rollback()
         except Exception: pass
     rows = db.execute("SELECT headline, body, cta, url FROM ad_campaigns WHERE active=1").fetchall()
-    hl, sub, btn, url = random.choice(rows) if rows else ("Worldwide Ad Center Network", "Monetize global traffic with verified payouts.", "Learn More", "https://onrender.com")
+    hl, sub, btn, url = random.choice(rows) if rows else ("Worldwide Ad Center Network", "Monetize global traffic with verified payouts.", "Learn More", "<span style="white-space:nowrap;font-size:10px;display:inline-block;">https://onrender.com</span>")
     js = f'document.write(\'<div style="background:#f8fafc;color:#fff;padding:12px;border-radius:8px;border:1px solid #38bdf8;font-family:sans-serif;"><small style="color:#38bdf8;">SPONSORED</small><div style="font-weight:bold;margin:4px 0;">{hl}</div><div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">{sub}</div><a href="{url}" target="_blank" style="background:#0d9488;color:#0f172a;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:bold;text-decoration:none;">{btn}</a></div>\');'
     return Response(content=js, media_type="application/javascript")
 
