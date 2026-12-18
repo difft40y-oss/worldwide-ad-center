@@ -1374,6 +1374,11 @@ def build_unique_light_bg_css(path: str) -> str:
         height: auto !important;
         padding: 8px 12px !important;
       }
+    
+      /* Hide Google Translate default top bar & keep mobile layout intact */
+      body { top: 0px !important; position: static !important; }
+      .goog-te-banner-frame, .skiptranslate, #goog-gt-tt, .goog-te-balloon-frame { display: none !important; }
+      .goog-text-highlight { background: transparent !important; box-shadow: none !important; }
     </style>"""
     return css.replace("__SVG__", enc_svg).replace("__GRAD__", scene_grad).replace("__HUE__", hue)
 
@@ -5186,8 +5191,69 @@ async def my_payments_page():
 @app.get("/static/wac-tr.js")
 async def wac_translator_js():
     from starlette.responses import Response
-    payload = "const WAC_TR_MAP = " + '{\n  "ne": {"Home":"गृहपृष्ठ","Directory":"निर्देशिका","Tenders":"टेन्डरहरू","Agencies":"एजेन्सीहरू","Advertise":"विज्ञापन","Advertise Worldwide":"विश्वव्यापी विज्ञापन गर्नुहोस्","START ADVERTISING":"विज्ञापन सुरु गर्नुहोस्","BROWSE TENDERS":"टेन्डरहरू हेर्नुहोस्","Your Ad Here - Book Now":"तपाईंको विज्ञापन यहाँ - बुक गर्नुहोस्","Quick Actions":"द्रुत कार्यहरू","Track My Ad / BID":"मेरो विज्ञापन / BID ट्र्याक गर्नुहोस्","Renew My Ad":"मेरो विज्ञापन नवीकरण गर्नुहोस्","My Payments":"मेरो भुक्तानीहरू","Contact Admin":"एडमिनलाई सम्पर्क गर्नुहोस्","Read Disclaimer":"अस्वीकरण पढ्नुहोस्","Our Promise":"हाम्रो प्रतिज्ञा","Our Commitment":"हाम्रो प्रतिबद्धता","About WAC":"WAC को बारेमा","Ads Policy":"विज्ञापन नीति","Privacy":"गोपनीयता","Terms":"सर्तहरू","Sitemap":"साइटम्याप"},\n  "hi": {"Home":"होम","Directory":"निर्देशिका","Tenders":"टेंडर","Agencies":"एजेंसियां","Advertise":"विज्ञापन","Advertise Worldwide":"विश्व स्तर पर विज्ञापन करें","START ADVERTISING":"विज्ञापन शुरू करें","BROWSE TENDERS":"टेंडर देखें","Your Ad Here - Book Now":"आपका विज्ञापन यहाँ - अभी बुक करें","Quick Actions":"त्वरित कार्य","Track My Ad / BID":"मेरा विज्ञापन / BID ट्रैक करें","Renew My Ad":"मेरा विज्ञापन नवीनीकृत करें","My Payments":"मेरे भुगतान","Contact Admin":"एडमिन से संपर्क करें","Read Disclaimer":"अस्वीकरण पढ़ें","Our Promise":"हमारा वादा","Our Commitment":"हमारी प्रतिबद्धता","About WAC":"WAC के बारे में","Ads Policy":"विज्ञापन नीति","Privacy":"गोपनीयता","Terms":"नियम","Sitemap":"साइटमैप"},\n  "bn": {"Home":"হোম","Directory":"ডিরেক্টরি","Tenders":"টেন্ডার","Agencies":"এজেন্সি","Advertise":"বিজ্ঞাপন","Advertise Worldwide":"বিশ্বব্যাপী বিজ্ঞাপন দিন","START ADVERTISING":"বিজ্ঞাপন শুরু করুন","BROWSE TENDERS":"টেন্ডার দেখুন","Your Ad Here - Book Now":"আপনার বিজ্ঞাপন এখানে - বুক করুন","Quick Actions":"দ্রুত কার্যক্রম","Track My Ad / BID":"আমার বিজ্ঞাপন / BID ট্র্যাক করুন","Renew My Ad":"আমার বিজ্ঞাপন নবায়ন করুন","My Payments":"আমার পেমেন্টসমূহ","Contact Admin":"অ্যাডমিনের সাথে যোগাযোগ করুন","Read Disclaimer":"অস্বীকৃতি পড়ুন","Our Promise":"আমাদের প্রতিশ্রুতি","Our Commitment":"আমাদের অঙ্গীকার","About WAC":"WAC সম্পর্কে","Ads Policy":"বিজ্ঞাপন নীতি","Privacy":"গোপনীয়তা","Terms":"শর্তাবলী","Sitemap":"সাইটম্যাপ"},\n  "zh": {"Home":"首页","Directory":"行业目录","Tenders":"招标公告","Agencies":"代理机构","Advertise":"投放广告","Advertise Worldwide":"面向全球投放广告","START ADVERTISING":"开始投放广告","BROWSE TENDERS":"浏览招标公告","Your Ad Here - Book Now":"广告位招租 - 立即预订","Quick Actions":"快捷操作","Track My Ad / BID":"追踪我的广告 / BID","Renew My Ad":"续订我的广告","My Payments":"我的付款记录","Contact Admin":"联系管理员","Read Disclaimer":"阅读免责声明","Our Promise":"我们的承诺","Our Commitment":"我们的责任","About WAC":"关于 WAC","Ads Policy":"广告政策","Privacy":"隐私政策","Terms":"服务条款","Sitemap":"网站地图"},\n  "ja": {"Home":"ホーム","Directory":"ディレクトリ","Tenders":"入札案件","Agencies":"代理店","Advertise":"広告出稿","Advertise Worldwide":"世界中に広告を配信","START ADVERTISING":"広告を開始する","BROWSE TENDERS":"入札案件を見る","Your Ad Here - Book Now":"広告募集中 - 今すぐ予約","Quick Actions":"クイックアクション","Track My Ad / BID":"広告 / BID を追跡","Renew My Ad":"広告を更新する","My Payments":"お支払い履歴","Contact Admin":"管理者に連絡","Read Disclaimer":"免責事項を読む","Our Promise":"私たちの約束","Our Commitment":"私たちの取り組み","About WAC":"WACについて","Ads Policy":"広告ポリシー","Privacy":"プライバシー","Terms":"利用規約","Sitemap":"サイトマップ"},\n  "ko": {"Home":"홈","Directory":"디렉토리","Tenders":"입찰 공고","Agencies":"에이전시","Advertise":"광고하기","Advertise Worldwide":"전 세계에 광고하기","START ADVERTISING":"광고 시작하기","BROWSE TENDERS":"입찰 공고 보기","Your Ad Here - Book Now":"광고 배너 모집 - 지금 예약","Quick Actions":"빠른 작업","Track My Ad / BID":"내 광고 / BID 추적","Renew My Ad":"내 광고 갱신","My Payments":"내 결제 내역","Contact Admin":"관리자 문의","Read Disclaimer":"면책조항 읽기","Our Promise":"우리의 약속","Our Commitment":"우리의 책무","About WAC":"WAC 소개","Ads Policy":"광고 정책","Privacy":"개인정보처리방침","Terms":"이용약관","Sitemap":"사이트맵"},\n  "es": {"Home":"Inicio","Directory":"Directorio","Tenders":"Licitaciones","Agencies":"Agencias","Advertise":"Anunciar","Advertise Worldwide":"Anuncie en todo el mundo","START ADVERTISING":"COMENZAR A ANUNCIAR","BROWSE TENDERS":"EXPLORAR LICITACIONES","Your Ad Here - Book Now":"Su anuncio aquí - Reserve ahora","Quick Actions":"Acciones Rápidas","Track My Ad / BID":"Rastrear mi anuncio / BID","Renew My Ad":"Renovar mi anuncio","My Payments":"Mis Pagos","Contact Admin":"Contactar al Administrador","Read Disclaimer":"Leer Aviso Legal","Our Promise":"Nuestra Promesa","Our Commitment":"Nuestro Compromiso","About WAC":"Acerca de WAC","Ads Policy":"Política de Anuncios","Privacy":"Privacidad","Terms":"Términos","Sitemap":"Mapa del Sitio"},\n  "ar": {"Home":"الرئيسية","Directory":"الدليل","Tenders":"المناقصات","Agencies":"الوكالات","Advertise":"أعلن معنا","Advertise Worldwide":"أعلن في جميع أنحاء العالم","START ADVERTISING":"ابدأ الإعلان","BROWSE TENDERS":"تصفح المناقصات","Your Ad Here - Book Now":"إعلانك هنا - احجز الآن","Quick Actions":"إجراءات سريعة","Track My Ad / BID":"تتبع إعلاني / BID","Renew My Ad":"تجديد إعلاني","My Payments":"مدفوعاتي","Contact Admin":"تواصل مع الإدارة","Read Disclaimer":"اقرأ إخلاء المسؤولية","Our Promise":"وعدنا","Our Commitment":"التزامنا","About WAC":"حول WAC","Ads Policy":"سياسة الإعلانات","Privacy":"الخصوصية","Terms":"الشروط","Sitemap":"خريطة الموقع"},\n  "nl": {"Home":"Home","Directory":"Directory","Tenders":"Aanbestedingen","Agencies":"Bureaus","Advertise":"Adverteren","Advertise Worldwide":"Adverteer wereldwijd","START ADVERTISING":"START MET ADVERTEREN","BROWSE TENDERS":"BEKIJK AANBESTEDINGEN","Your Ad Here - Book Now":"Uw advertentie hier - Boek nu","Quick Actions":"Snelle Acties","Track My Ad / BID":"Volg mijn advertentie / BID","Renew My Ad":"Verleng mijn advertentie","My Payments":"Mijn Betalingen","Contact Admin":"Contact Beheerder","Read Disclaimer":"Lees Disclaimer","Our Promise":"Onze Belofte","Our Commitment":"Onze Toewijding","About WAC":"Over WAC","Ads Policy":"Advertentiebeleid","Privacy":"Privacy","Terms":"Voorwaarden","Sitemap":"Sitemap"},\n  "fr": {"Home":"Accueil","Directory":"Annuaire","Tenders":"Appels d\'offres","Agencies":"Agences","Advertise":"Publier","Advertise Worldwide":"Faites de la publicité dans le monde entier","START ADVERTISING":"COMMENCER LA PUBLICITÉ","BROWSE TENDERS":"PARCOURIR LES APPELS D\'OFFRES","Your Ad Here - Book Now":"Votre publicité ici - Réservez maintenant","Quick Actions":"Actions Rapides","Track My Ad / BID":"Suivre mon annonce / BID","Renew My Ad":"Renouveler mon annonce","My Payments":"Mes Paiements","Contact Admin":"Contacter l\'Admin","Read Disclaimer":"Lire l\'avis de non-responsabilité","Our Promise":"Notre Promesse","Our Commitment":"Notre Engagement","About WAC":"À propos de WAC","Ads Policy":"Politique publicitaire","Privacy":"Confidentialité","Terms":"Conditions","Sitemap":"Plan du site"},\n  "ru": {"Home":"Главная","Directory":"Каталог","Tenders":"Тендеры","Agencies":"Агентства","Advertise":"Реклама","Advertise Worldwide":"Рекламируйте по всему миру","START ADVERTISING":"НАЧАТЬ РЕКЛАМУ","BROWSE TENDERS":"СМОТРЕТЬ ТЕНДЕРЫ","Your Ad Here - Book Now":"Ваша реклама здесь - Заказать","Quick Actions":"Быстрые действия","Track My Ad / BID":"Отследить рекламу / BID","Renew My Ad":"Продлить рекламу","My Payments":"Мои платежи","Contact Admin":"Связаться с админом","Read Disclaimer":"Отказ от ответственности","Our Promise":"Наши гарантии","Our Commitment":"Наши обязательства","About WAC":"О WAC","Ads Policy":"Правила рекламы","Privacy":"Конфиденциальность","Terms":"Условия","Sitemap":"Карта сайта"},\n  "de": {"Home":"Startseite","Directory":"Verzeichnis","Tenders":"Ausschreibungen","Agencies":"Agenturen","Advertise":"Werben","Advertise Worldwide":"Weltweit werben","START ADVERTISING":"WERBUNG STARTEN","BROWSE TENDERS":"AUSSCHREIBUNGEN DURCHSUCHEN","Your Ad Here - Book Now":"Ihre Anzeige hier - Jetzt buchen","Quick Actions":"Schnellaktionen","Track My Ad / BID":"Meine Anzeige / BID verfolgen","Renew My Ad":"Meine Anzeige verlängern","My Payments":"Meine Zahlungen","Contact Admin":"Admin kontaktieren","Read Disclaimer":"Haftungsausschluss lesen","Our Promise":"Unser Versprechen","Our Commitment":"Unsere Verpflichtung","About WAC":"Über WAC","Ads Policy":"Anzeigenrichtlinie","Privacy":"Datenschutz","Terms":"AGB","Sitemap":"Sitemap"},\n  "pt": {"Home":"Início","Directory":"Diretório","Tenders":"Licitações","Agencies":"Agências","Advertise":"Anunciar","Advertise Worldwide":"Anuncie em todo o mundo","START ADVERTISING":"COMEÇAR A ANUNCIAR","BROWSE TENDERS":"EXPLORAR LICITAÇÕES","Your Ad Here - Book Now":"Seu anúncio aqui - Reserve agora","Quick Actions":"Ações Rápidas","Track My Ad / BID":"Rastrear meu anúncio / BID","Renew My Ad":"Renovar meu anúncio","My Payments":"Meus Pagamentos","Contact Admin":"Contatar Admin","Read Disclaimer":"Ler Aviso Legal","Our Promise":"Nossa Promessa","Our Commitment":"Nosso Compromisso","About WAC":"Sobre a WAC","Ads Policy":"Política de Anúncios","Privacy":"Privacidade","Terms":"Termos","Sitemap":"Mapa do Site"}\n}' + ";\n" + 'async function wacTranslatePage(lang){\n  if(!lang) return;\n  localStorage.setItem(\'wac_lang\', lang);\n  if(lang === \'en\'){ location.reload(); return; }\n  const dict = WAC_TR_MAP[lang] || {};\n  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);\n  const unmapped = [];\n  let n;\n  while((n = walker.nextNode())){\n    const p = n.parentElement;\n    if(!p || [\'SCRIPT\',\'STYLE\',\'OPTION\',\'CODE\'].includes(p.tagName)) continue;\n    const raw = (n.nodeValue || \'\').trim();\n    if(!raw || raw.length < 2) continue;\n    if(dict[raw]){\n      n.nodeValue = n.nodeValue.replace(raw, dict[raw]);\n    } else if(raw.length <= 140 && /[A-Za-z]{2,}/.test(raw) && !raw.startsWith(\'http\')){\n      unmapped.push({node: n, text: raw});\n    }\n  }\n  if(unmapped.length){\n    try{\n      const r = await fetch(\'/api/v1/translate-batch\', {\n        method:\'POST\',\n        headers:{\'Content-Type\':\'application/json\'},\n        body:JSON.stringify({texts: unmapped.slice(0, 60).map(x => x.text), lang})\n      });\n      if(r.ok){\n        const d = await r.json();\n        const arr = d.items || [];\n        unmapped.slice(0, 60).forEach((it, idx) => {\n          if(arr[idx] && arr[idx] !== it.text){\n            it.node.nodeValue = it.node.nodeValue.replace(it.text, arr[idx]);\n          }\n        });\n      }\n    }catch(e){}\n  }\n}\nwindow.setWacLang = wacTranslatePage;\ndocument.addEventListener(\'change\', (e) => {\n  const el = e.target;\n  if(el && el.tagName === \'SELECT\' && el.querySelector(\'option[value="ne"]\')){\n    wacTranslatePage(el.value);\n  }\n});\ndocument.addEventListener(\'DOMContentLoaded\', () => {\n  const saved = localStorage.getItem(\'wac_lang\');\n  if(saved && saved !== \'en\'){\n    document.querySelectorAll(\'select\').forEach(s => { if(s.querySelector(\'option[value="\'+saved+\'"]\')) s.value = saved; });\n    wacTranslatePage(saved);\n  }\n});'
-    return Response(content=payload, media_type="application/javascript")
+    js = """(function(){
+  if(!document.getElementById('google_translate_element')){
+    const d = document.createElement('div');
+    d.id = 'google_translate_element';
+    d.style.display = 'none';
+    document.body.appendChild(d);
+  }
+  window.googleTranslateElementInit = function(){
+    new google.translate.TranslateElement({
+      pageLanguage: 'en',
+      includedLanguages: 'en,ne,hi,bn,zh-CN,ja,ko,es,ar,nl,fr,ru,de,pt',
+      autoDisplay: false
+    }, 'google_translate_element');
+    const saved = localStorage.getItem('wac_lang');
+    if(saved && saved !== 'en'){ setTimeout(() => triggerGoogleLang(saved), 400); }
+  };
+  if(!document.getElementById('wac-gt-script')){
+    const s = document.createElement('script');
+    s.id = 'wac-gt-script';
+    s.src = 'https://google.com';
+    document.head.appendChild(s);
+  }
+})();
+
+function triggerGoogleLang(lang){
+  if(!lang) return;
+  localStorage.setItem('wac_lang', lang);
+  const gtCode = (lang === 'zh') ? 'zh-CN' : lang;
+  if(gtCode === 'en'){
+    document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+    document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=' + location.hostname + ';';
+    location.reload();
+    return;
+  }
+  document.cookie = 'googtrans=/en/' + gtCode + '; path=/;';
+  document.cookie = 'googtrans=/en/' + gtCode + '; path=/; domain=' + location.hostname + ';';
+  const combo = document.querySelector('.goog-te-combo');
+  if(combo){
+    combo.value = gtCode;
+    combo.dispatchEvent(new Event('change'));
+  } else {
+    setTimeout(() => {
+      const retry = document.querySelector('.goog-te-combo');
+      if(retry){ retry.value = gtCode; retry.dispatchEvent(new Event('change')); }
+    }, 600);
+  }
+}
+window.setWacLang = triggerGoogleLang;
+window.wacTranslatePage = triggerGoogleLang;
+
+document.addEventListener('change', (e) => {
+  const el = e.target;
+  if(el && el.tagName === 'SELECT' && el.querySelector('option[value="ne"]')){
+    triggerGoogleLang(el.value);
+  }
+});
+document.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem('wac_lang');
+  if(saved && saved !== 'en'){
+    document.querySelectorAll('select').forEach(s => { if(s.querySelector('option[value="'+saved+'"]')) s.value = saved; });
+  }
+});"""
+    return Response(content=js, media_type="application/javascript")
 
 @app.exception_handler(Exception)
 async def global_err_handler(request, exc):
