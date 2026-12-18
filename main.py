@@ -484,7 +484,7 @@ def render_nav(active_title: str, breadcrumb: str = "Home"):
         if(saved && saved!=='en' && sel){{sel.value=saved;applyLang(saved);}}
     }}, 80);
     </script>
-</div><script src="/static/wac-tr.js?v=20261218d"></script>"""
+</div><script src="/static/wac-tr.js?v=20261218e"></script>"""
 
 FOOTER = '<div class="wac-bottom-nav" style="max-width:1200px;margin:18px auto 10px auto;display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;align-items:stretch;"><button type="button" onclick="if(history.length>1){{history.back();}}else{{location.href=\'/\';}}" style="height:46px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffe4e6 0%,#fecdd3 100%) !important;color:#0f172a !important;border:1.5px solid #fb7185 !important;border-radius:10px;font-weight:bold;font-size:12px;cursor:pointer;">&#9664; Back</button><a href="/" style="height:46px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#dcfce7 0%,#bbf7d0 100%) !important;color:#0f172a !important;border:1.5px solid #22c55e !important;border-radius:10px;font-weight:bold;font-size:12px;text-decoration:none;">&#127968; Main Hub</a><button type="button" onclick="history.forward()" style="height:46px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffedd5 0%,#fed7aa 100%) !important;color:#0f172a !important;border:1.5px solid #f97316 !important;border-radius:10px;font-weight:bold;font-size:12px;cursor:pointer;">Forward &#9654;</button></div><div style="max-width:1200px;margin:10px auto 24px auto;padding:16px;background:#ffffff;border:1px solid #cbd5e1;border-radius:14px;text-align:center;font-size:12px;"><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:12px;"><a href="/disclaimer" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Read Disclaimer</a><a href="/promise" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Our Promise</a><a href="/commitment" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Our Commitment</a><a href="/about" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">About WAC</a><a href="/ads-policy" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Ads Policy</a><a href="/privacy" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Privacy</a><a href="/terms" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Terms</a><a href="/sitemap" style="padding:7px 11px;border-radius:8px;background:#e0f2fe;border:1px solid #38bdf8;font-weight:bold;text-decoration:none;">Sitemap</a></div><div style="margin-bottom:6px;font-weight:bold;color:#0f766e;">&#9679; System: Operational</div><div>&copy; 2026 Worldwide Ad Center (WAC). All rights reserved.</div></div>' 
 
@@ -2157,17 +2157,45 @@ def _tr_one(target_code: str, txt: str) -> str:
     return txt
 
 @app.post("/api/v1/translate-batch")
-async def translate_batch(payload: dict):
-    tl = payload.get("tl", "en")
-    texts = payload.get("texts", [])
-    if tl == "en" or not texts:
-        return {"items": texts}
-    lang_map = {"zh": "zh-CN", "zh-CN": "zh-CN", "ja": "ja-JP", "ko": "ko-KR", "hi": "hi-IN", "es": "es-ES"}
-    target_code = lang_map.get(tl, tl)
-    tasks = [asyncio.to_thread(_tr_one, target_code, t) for t in texts]
-    out = await asyncio.gather(*tasks)
-    return {"items": list(out)}
-
+async def translate_batch_items(req: dict, db: DBWrapper = Depends(get_db)):
+    ensure_all_tables(db)
+    import hashlib, datetime
+    texts = req.get("texts") or []
+    lg = str(req.get("lang") or "en").strip().lower()
+    if lg == "en" or not texts:
+        return {"items": list(texts)}
+    results = []
+    missing_idx = []
+    for i, raw in enumerate(texts[:80]):
+        txt = str(raw or "").strip()
+        if not txt:
+            results.append(raw)
+            continue
+        ck = hashlib.sha256(f"{lg}:{txt}".encode("utf-8")).hexdigest()[:24]
+        row = db.execute("SELECT translated_text FROM wac_tr_cache WHERE cache_key=?", (ck,)).fetchone()
+        if row and row[0]:
+            results.append(row[0])
+        else:
+            results.append(txt)
+            missing_idx.append((i, txt, ck))
+    if missing_idx:
+        try:
+            from deep_translator import GoogleTranslator
+            tr = GoogleTranslator(source="en", target=lg)
+            now_ts = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+            for idx, txt, ck in missing_idx:
+                prot = txt.replace("WAC", "__WAC__").replace("BID", "__BID__").replace("USD", "__USD__")
+                out = tr.translate(prot) or prot
+                out = out.replace("__WAC__", "WAC").replace("__BID__", "BID").replace("__USD__", "USD")
+                results[idx] = out
+                try:
+                    db.execute("INSERT INTO wac_tr_cache (cache_key, lang, source_text, translated_text, updated_at) VALUES (?,?,?,?,?) ON CONFLICT (cache_key) DO UPDATE SET translated_text=EXCLUDED.translated_text", (ck, lg, txt, out, now_ts))
+                except Exception:
+                    pass
+            db.commit()
+        except Exception:
+            pass
+    return {"items": results}
 
 @app.get("/sectors", response_class=HTMLResponse)
 async def global_sectors():
