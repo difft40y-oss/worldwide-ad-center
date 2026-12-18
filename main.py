@@ -5210,7 +5210,7 @@ async def wac_translator_js():
   if(!document.getElementById('wac-gt-script')){
     const s = document.createElement('script');
     s.id = 'wac-gt-script';
-    s.src = 'https://google.com';
+    s.src = 'https://translate.googleapis.com/translate_a/element.js?cb=googleTranslateElementInit';
     document.head.appendChild(s);
   }
 })();
