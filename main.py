@@ -484,7 +484,7 @@ def render_nav(active_title: str, breadcrumb: str = "Home"):
         if(saved && saved!=='en' && sel){{sel.value=saved;applyLang(saved);}}
     }}, 80);
     </script>
-</div>"""
+</div><script src="/static/wac-tr.js?v=20261218"></script>"""
 
 FOOTER = '<div class="wac-bottom-nav" style="max-width:1200px;margin:18px auto 10px auto;display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;align-items:stretch;"><button type="button" onclick="if(history.length>1){{history.back();}}else{{location.href=\'/\';}}" style="height:46px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffe4e6 0%,#fecdd3 100%) !important;color:#0f172a !important;border:1.5px solid #fb7185 !important;border-radius:10px;font-weight:bold;font-size:12px;cursor:pointer;">&#9664; Back</button><a href="/" style="height:46px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#dcfce7 0%,#bbf7d0 100%) !important;color:#0f172a !important;border:1.5px solid #22c55e !important;border-radius:10px;font-weight:bold;font-size:12px;text-decoration:none;">&#127968; Main Hub</a><button type="button" onclick="history.forward()" style="height:46px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffedd5 0%,#fed7aa 100%) !important;color:#0f172a !important;border:1.5px solid #f97316 !important;border-radius:10px;font-weight:bold;font-size:12px;cursor:pointer;">Forward &#9654;</button></div><div style="max-width:1200px;margin:10px auto 24px auto;padding:16px;background:#ffffff;border:1px solid #cbd5e1;border-radius:14px;text-align:center;font-size:12px;"><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:12px;"><a href="/disclaimer" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Read Disclaimer</a><a href="/promise" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Our Promise</a><a href="/commitment" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Our Commitment</a><a href="/about" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">About WAC</a><a href="/ads-policy" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Ads Policy</a><a href="/privacy" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Privacy</a><a href="/terms" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Terms</a><a href="/sitemap" style="padding:7px 11px;border-radius:8px;background:#e0f2fe;border:1px solid #38bdf8;font-weight:bold;text-decoration:none;">Sitemap</a></div><div style="margin-bottom:6px;font-weight:bold;color:#0f766e;">&#9679; System: Operational</div><div>&copy; 2026 Worldwide Ad Center (WAC). All rights reserved.</div></div>' 
 
@@ -5159,6 +5159,7 @@ async def my_payments_page():
 async def wac_translator_js():
     from starlette.responses import Response
     js = """async function wacTranslatePage(lang){
+  if(!lang) return;
   localStorage.setItem('wac_lang', lang);
   if(lang === 'en'){ location.reload(); return; }
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
@@ -5168,19 +5169,21 @@ async def wac_translator_js():
     const p = n.parentElement;
     if(!p || ['SCRIPT','STYLE','OPTION','CODE'].includes(p.tagName)) continue;
     const raw = (n.nodeValue || '').trim();
-    if(raw && raw.length >= 2 && raw.length <= 130 && /[A-Za-z]{2,}/.test(raw) && !raw.startsWith('http')){
+    if(raw && raw.length >= 2 && raw.length <= 140 && /[A-Za-z]{2,}/.test(raw) && !raw.startsWith('http')){
       items.push({node: n, text: raw});
     }
   }
-  await Promise.all(items.slice(0, 50).map(async item => {
+  for(const item of items.slice(0, 60)){
     try{
       const r = await fetch('/api/v1/translate-cache', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text: item.text, lang})});
       if(r.ok){
         const d = await r.json();
-        if(d.translated && d.translated !== item.text){ item.node.nodeValue = item.node.nodeValue.replace(item.text, d.translated); }
+        if(d.translated && d.translated !== item.text){
+          item.node.nodeValue = item.node.nodeValue.replace(item.text, d.translated);
+        }
       }
     }catch(e){}
-  }));
+  }
 }
 document.addEventListener('change', (e) => {
   const el = e.target;
