@@ -361,8 +361,8 @@ def render_nav(active_title: str, breadcrumb: str = "Home"):
                 <span style="color:#fff;font-weight:900;font-size:13px;margin-left:5px;" style="background:#f8fafc;color:#ffffff !important;padding:4px 9px;border-radius:7px;font-weight:900;letter-spacing:0.6px;display:inline-block;">WAC</span>
             </a>
             <div>
-                <div style="font-size:13px;font-weight:800;color:#fff;letter-spacing:0.3px;">WORLDWIDE AD CENTER</div>
-                <div id="wacUrl" style="font-size:9px;color:#38bdf8;overflow-wrap:anywhere;max-width:165px;">https://worldwide-ad-center-1.onrender.com</div><script>document.getElementById("wacUrl").innerText=window.location.href;</script>
+                <div style="font-size:13px;font-weight:800;color:#0f172a;letter-spacing:0.2px;white-space:nowrap;font-size:13px;">WORLDWIDE AD CENTER</div>
+                <div id="wacUrl" style="font-size:8.5px;color:#0f766e;white-space:nowrap;max-width:none;overflow:visible;">https://worldwide-ad-center-1.onrender.com</div><script>document.getElementById("wacUrl").innerText=window.location.href;</script>
             </div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;position:relative;">
@@ -5164,27 +5164,36 @@ async def wac_translator_js():
   if(lang === 'en'){ location.reload(); return; }
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
   const items = [];
+  const uniq = new Set();
   let n;
   while((n = walker.nextNode())){
     const p = n.parentElement;
     if(!p || ['SCRIPT','STYLE','OPTION','CODE'].includes(p.tagName)) continue;
     const raw = (n.nodeValue || '').trim();
-    if(raw && raw.length >= 2 && raw.length <= 140 && /[A-Za-z]{2,}/.test(raw) && !raw.startsWith('http')){
+    if(raw && raw.length >= 2 && raw.length <= 150 && /[A-Za-z]{2,}/.test(raw) && !raw.startsWith('http')){
       items.push({node: n, text: raw});
+      uniq.add(raw);
     }
   }
-  for(const item of items.slice(0, 60)){
-    try{
-      const r = await fetch('/api/v1/translate-cache', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text: item.text, lang})});
-      if(r.ok){
-        const d = await r.json();
-        if(d.translated && d.translated !== item.text){
-          item.node.nodeValue = item.node.nodeValue.replace(item.text, d.translated);
+  if(!uniq.size) return;
+  try{
+    const r = await fetch('/api/v1/translate-batch', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({texts: Array.from(uniq), lang})
+    });
+    if(r.ok){
+      const d = await r.json();
+      const mp = d.map || {};
+      items.forEach(it => {
+        if(mp[it.text] && mp[it.text] !== it.text){
+          it.node.nodeValue = it.node.nodeValue.replace(it.text, mp[it.text]);
         }
-      }
-    }catch(e){}
-  }
+      });
+    }
+  }catch(e){}
 }
+window.setWacLang = wacTranslatePage;
 document.addEventListener('change', (e) => {
   const el = e.target;
   if(el && el.tagName === 'SELECT' && el.querySelector('option[value="ne"]')){
