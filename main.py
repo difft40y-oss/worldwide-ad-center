@@ -1913,7 +1913,7 @@ async def save_permanent_sig(req: dict, db: DBWrapper = Depends(get_db)):
     db.execute("DELETE FROM settings WHERE id=1"); db.execute("INSERT INTO settings (id, perm_sig) VALUES (1, ?)", (sig,))
     return {"message": "Signature locked permanently in Cloud Database!"}
 
-@app.get( response_class=HTMLResponse)
+@app.get("/auto-fixed-1916",  response_class=HTMLResponse)
 async def documents_hub(db: DBWrapper = Depends(get_db)):
     try:
         db.execute("ALTER TABLE settings ADD COLUMN IF NOT EXISTS perm_sig TEXT")
@@ -3019,7 +3019,7 @@ async def advertiser_portal(cid: str = "", dep: str = "", db: DBWrapper = Depend
     </div></div>{FOOTER}
     <script>async function togAd(id){{const r=await fetch('/api/v1/advertiser/toggle',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{cid:id}})}});const d=await r.json();document.getElementById('togMsg').innerText=d.message||d.detail;if(r.ok)setTimeout(()=>location.reload(),900);}}</script><script src="/static/wac-tr.js"></script></body></html>"""
 
-@app.get( response_class=HTMLResponse)
+@app.get("/auto-fixed-3022",  response_class=HTMLResponse)
 async def analytics_hub(db: DBWrapper = Depends(get_db)):
     ensure_all_tables(db)
     imp = db.execute("SELECT COUNT(*) FROM impressions").fetchone()[0] or 0
@@ -3300,7 +3300,7 @@ async def request_payout_handshake(req: dict, db: DBWrapper = Depends(get_db)):
         pass
     return {"message": f"✅ Instant Payout Payment Reference Created: <b>{pid}</b> ({amt} USD ($) via {gw}). Track anytime at /status?id={pid}"}
 
-@app.get( response_class=HTMLResponse)
+@app.get("/auto-fixed-3303",  response_class=HTMLResponse)
 async def payout_hub_page(db: DBWrapper = Depends(get_db)):
     ensure_all_tables(db)
     clk = db.execute("SELECT COUNT(*) FROM clicks WHERE ad credits_status='locked'").fetchone()[0] or 0
