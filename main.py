@@ -356,17 +356,39 @@ def render_nav(active_title: str, breadcrumb: str = "Home"):
     return f"""{build_unique_light_bg_css(active_title)}<div style="background:linear-gradient(180deg,#e0f2fe 0%,#bae6fd 100%);border:1.5px solid #38bdf8;padding:12px 14px;border-radius:12px;border:1px solid #334155;margin-bottom:14px;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
         <div style="display:flex;align-items:center;gap:8px;">
-            <a href="/" aria-label="Home" style="display:flex;align-items:center;justify-content:center;background:#f8fafc;border:1px solid #38bdf8;border-radius:8px;padding:4px 7px;text-decoration:none;">
-                <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://w3.org" style="flex-shrink:0;border-radius:50%;box-shadow:0 2px 6px rgba(14,165,233,0.25);">
-  <circle cx="30" cy="34" r="22" fill="#0284c7"/>
-  <path d="M18 24C21 20 27 19 30 22C32 24 29 28 32 30C35 32 39 29 41 33C43 37 38 45 32 47C27 48 24 43 22 39C20 35 15 28 18 24Z" fill="#22c55e"/>
-  <path d="M36 18C40 19 45 23 46 27C43 28 40 26 38 24C36 22 34 20 36 18Z" fill="#4ade80"/>
-  <ellipse cx="32" cy="34" rx="28" ry="11" transform="rotate(-18 32 34)" stroke="#e2e8f0" stroke-width="3"/>
-  <path d="M44 13L55 8L51 21L44 13Z" fill="#f97316"/>
-  <circle cx="57" cy="7" r="2" fill="#f43f5e"/>
-</svg>
-                <span style="color:#fff;font-weight:900;font-size:13px;margin-left:5px;" style="background:#f8fafc;color:#ffffff !important;padding:4px 9px;border-radius:7px;font-weight:900;letter-spacing:0.6px;display:inline-block;">WAC</span>
-            </a>
+            <a href="/" style="text-decoration:none;display:inline-flex;align-items:center;flex-shrink:0;"><svg width="96" height="38" viewBox="0 0 220 88" fill="none" xmlns="http://w3.org" style="flex-shrink:0;display:block;">
+  <defs>
+    <radialGradient id="wacEarthGrad" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="55%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </radialGradient>
+    <linearGradient id="wacWordGrad" x1="82" y1="18" x2="198" y2="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="32%" stop-color="#f97316"/>
+      <stop offset="58%" stop-color="#16a34a"/>
+      <stop offset="82%" stop-color="#9333ea"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+    <linearGradient id="wacSwooshGrad" x1="78" y1="62" x2="205" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#94a3b8"/>
+      <stop offset="50%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+  </defs>
+  <circle cx="42" cy="45" r="34" fill="url(#wacEarthGrad)"/>
+  <ellipse cx="42" cy="45" rx="22" ry="34" stroke="#7dd3fc" stroke-width="0.9" stroke-opacity="0.55"/>
+  <ellipse cx="42" cy="45" rx="10" ry="34" stroke="#7dd3fc" stroke-width="0.9" stroke-opacity="0.55"/>
+  <line x1="8" y1="45" x2="76" y2="45" stroke="#7dd3fc" stroke-width="0.9" stroke-opacity="0.55"/>
+  <path d="M22 24C28 19 38 18 42 23C45 27 39 32 43 36C47 40 55 36 58 42C61 49 53 62 44 65C36 67 31 58 28 51C25 44 16 30 22 24Z" fill="#4ade80"/>
+  <path d="M51 18C58 20 66 27 68 34C63 35 58 32 54 28C51 25 48 21 51 18Z" fill="#22c55e"/>
+  <text x="82" y="63" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="42" letter-spacing="-1.5" fill="url(#wacWordGrad)">WAC</text>
+  <path d="M78 57C105 75 178 71 204 41C210 33 205 23 195 24C201 28 200 36 192 42C168 61 106 66 78 57Z" fill="url(#wacSwooshGrad)" stroke="#475569" stroke-width="0.8"/>
+  <path d="M174 21L193 10L198 27L177 26Z" fill="#f43f5e"/>
+  <rect x="172" y="20" width="5" height="9" rx="1.5" transform="rotate(-18 172 20)" fill="#1e3a8a"/>
+  <line x1="201" y1="13" x2="207" y2="10" stroke="#f97316" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="164" cy="13" r="2" fill="#6366f1"/>
+</svg></a>
             <div>
                 <div style="font-size:13px;font-weight:800;color:#0f172a;letter-spacing:0.2px;white-space:nowrap;font-size:13px;">WORLDWIDE AD CENTER</div>
                 
@@ -4525,7 +4547,7 @@ def render_ad_block(code: str, db: DBWrapper):
 
     col = meta["color"]
     day_npr = meta["tariffs"]["Day"]
-    day_usd = round(day_npr / 133.50, 2)
+    day_usd = f"{float(day_npr):.2f}"
     sp_js = _js.dumps(SPONSORED_11_LANGS)
 
     if row:
