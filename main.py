@@ -1476,6 +1476,57 @@ def build_unique_light_bg_css(path: str) -> str:
         color: #0f172a !important;
         font-weight: 700 !important;
       }
+    
+      /* Header Language + Bell + 3-Dots Icon Sizing (Never Thrown Out) */
+      div[style*="align-items:center;gap:8px"] button {
+        width: 38px !important;
+        min-width: 38px !important;
+        max-width: 38px !important;
+        height: 38px !important;
+        min-height: 38px !important;
+        padding: 0 !important;
+        flex-shrink: 0 !important;
+      }
+      /* Convert ALL Plain White Boxes into Distinct Non-Repeated Magic Smoothie Colors */
+      .wac-btn-secondary:nth-of-type(4n+1), a[href="/status"] {
+        background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%) !important;
+        border: 1.5px solid #38bdf8 !important;
+      }
+      .wac-btn-secondary:nth-of-type(4n+2), a[href="/my-payments"] {
+        background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%) !important;
+        border: 1.5px solid #c084fc !important;
+      }
+      .wac-btn-secondary:nth-of-type(4n+3), a[href="/contact"] {
+        background: linear-gradient(135deg, #ffe4e6 0%, #fecdd3 100%) !important;
+        border: 1.5px solid #fb7185 !important;
+      }
+      .wac-btn-secondary:nth-of-type(4n+4), a[href="/directory"] {
+        background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%) !important;
+        border: 1.5px solid #4ade80 !important;
+      }
+      a[href="/agencies"] {
+        background: linear-gradient(135deg, #f3e8ff 0%, #ddd6fe 100%) !important;
+        border: 1.5px solid #a78bfa !important;
+      }
+      /* Distinct Smoothie Colors for Wizard Step Pills (1. PLAN, 2. CREATE, 3. PUBLISH, 4. ADVERTISE) & Step 4 Button */
+      button[onclick*="showWizStep(1)"] { background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%) !important; border: 1.5px solid #22c55e !important; }
+      button[onclick*="showWizStep(2)"] { background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%) !important; border: 1.5px solid #f97316 !important; }
+      button[onclick*="showWizStep(3)"] { background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%) !important; border: 1.5px solid #0ea5e9 !important; }
+      button[onclick*="showWizStep(4)"], button[onclick*="showWizStep(4)"] + button, a[href="/my-ads"] {
+        background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%) !important; border: 1.5px solid #a855f7 !important;
+      }
+      /* Distinct Magic Smoothie Shades for Every Dropdown (replacing uniform golden yellow) */
+      select:nth-of-type(6n+1) { background: linear-gradient(135deg, #fefce8 0%, #fef08a 100%) !important; border: 1.5px solid #eab308 !important; }
+      select:nth-of-type(6n+2) { background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%) !important; border: 1.5px solid #22c55e !important; }
+      select:nth-of-type(6n+3) { background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%) !important; border: 1.5px solid #f97316 !important; }
+      select:nth-of-type(6n+4) { background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%) !important; border: 1.5px solid #0ea5e9 !important; }
+      select:nth-of-type(6n+5) { background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%) !important; border: 1.5px solid #a855f7 !important; }
+      select:nth-of-type(6n+6) { background: linear-gradient(135deg, #ffe4e6 0%, #fecdd3 100%) !important; border: 1.5px solid #fb7185 !important; }
+      /* Soft Pastel Tint on Text Inputs (no stark white boxes) */
+      input[type="text"], input[type="number"], input[type="email"], input[type="url"], input[type="date"], textarea {
+        background: linear-gradient(180deg, #f8fafc 0%, #f0fdf4 100%) !important;
+        border: 1.5px solid #86efac !important;
+      }
     </style>"""
     return css.replace("__SVG__", enc_svg).replace("__GRAD__", scene_grad).replace("__HUE__", hue)
 
