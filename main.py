@@ -417,7 +417,7 @@ def render_nav(active_title: str, breadcrumb: str = "Home"):
       <a href="/verify-badge" style="display:block;padding:10px 12px;color:#e2e8f0;text-decoration:none;border-bottom:1px solid #1e293b;">&#9989; Partner Trust Badge</a>
       
       <a href="/feedback" style="display:block;padding:10px 12px;color:#e2e8f0;text-decoration:none;border-bottom:1px solid #1e293b;">&#128172; Complaints &amp; Suggestions</a>
-      <a href="/status" style="display:block;padding:9px 12px;min-height:38px !important;height:auto !important;color:#0d9488;text-decoration:none;">&#128269; Track Application / Ad ID</a><a id="wac-menu-back" href="javascript:void(0)" onclick="if(history.length>1){{history.back();}}else{{location.href='/';}}" style="display:block;padding:11px 12px;margin-top:8px;background:#64748b;color:#ffffff;border-radius:8px;font-weight:bold;text-decoration:none;text-align:center;">&#9664; Back</a>
+      <a href="/status" style="display:block;padding:9px 12px;min-height:38px !important;height:auto !important;color:#0d9488;text-decoration:none;">&#128269; Track Application / Ad ID</a>
     </div>
         </div>
     </div>
@@ -515,7 +515,7 @@ def render_nav(active_title: str, breadcrumb: str = "Home"):
     </script>
 </div><script src="/static/wac-tr.js?v=20261218e"></script>"""
 
-FOOTER = '<div class="wac-bottom-nav" style="max-width:1200px;margin:18px auto 10px auto;display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;align-items:stretch;"><button type="button" onclick="if(history.length>1){{history.back();}}else{{location.href=\'/\';}}" style="height:46px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffe4e6 0%,#fecdd3 100%) !important;color:#0f172a !important;border:1.5px solid #fb7185 !important;border-radius:10px;font-weight:bold;font-size:12px;cursor:pointer;">&#9664; Back</button><a href="/" style="height:46px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#dcfce7 0%,#bbf7d0 100%) !important;color:#0f172a !important;border:1.5px solid #22c55e !important;border-radius:10px;font-weight:bold;font-size:12px;text-decoration:none;">&#127968; Main Hub</a><button type="button" onclick="history.forward()" style="height:46px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffedd5 0%,#fed7aa 100%) !important;color:#0f172a !important;border:1.5px solid #f97316 !important;border-radius:10px;font-weight:bold;font-size:12px;cursor:pointer;">Forward &#9654;</button></div><div style="max-width:1200px;margin:10px auto 24px auto;padding:16px;background:transparent !important;border:1px solid #cbd5e1;border-radius:14px;text-align:center;font-size:12px;"><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:12px;"><a href="/disclaimer" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Read Disclaimer</a><a href="/promise" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Our Promise</a><a href="/commitment" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Our Commitment</a><a href="/about" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">About WAC</a><a href="/ads-policy" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Ads Policy</a><a href="/privacy" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Privacy</a><a href="/terms" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Terms</a><a href="/sitemap" style="padding:7px 11px;border-radius:8px;background:#e0f2fe;border:1px solid #38bdf8;font-weight:bold;text-decoration:none;">Sitemap</a></div><div style="margin-bottom:6px;font-weight:bold;color:#0f766e;">&#9679; System: Operational</div><div>&copy; 2026 Worldwide Ad Center (WAC). All rights reserved.</div></div>' 
+FOOTER = '<div class="wac-bottom-nav" style="max-width:1200px;margin:18px auto 10px auto;display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;align-items:stretch;"><button type="button" onclick="if(history.length>1){{history.back();}}else{{location.href=\'/\';}}" style="height:46px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffe4e6 0%,#fecdd3 100%) !important;color:#0f172a !important;border:1.5px solid #fb7185 !important;border-radius:10px;font-weight:bold;font-size:12px;cursor:pointer;">&#9664; Back</button><a href="/" style="height:46px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#dcfce7 0%,#bbf7d0 100%) !important;color:#0f172a !important;border:1.5px solid #22c55e !important;border-radius:10px;font-weight:bold;font-size:12px;text-decoration:none;">&#127968; Main Hub</a></div><div style="max-width:1200px;margin:10px auto 24px auto;padding:16px;background:transparent !important;border:1px solid #cbd5e1;border-radius:14px;text-align:center;font-size:12px;"><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:12px;"><a href="/disclaimer" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Read Disclaimer</a><a href="/promise" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Our Promise</a><a href="/commitment" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Our Commitment</a><a href="/about" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">About WAC</a><a href="/ads-policy" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Ads Policy</a><a href="/privacy" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Privacy</a><a href="/terms" style="padding:7px 11px;border-radius:8px;background:#f1f5f9;border:1px solid #94a3b8;font-weight:bold;text-decoration:none;">Terms</a><a href="/sitemap" style="padding:7px 11px;border-radius:8px;background:#e0f2fe;border:1px solid #38bdf8;font-weight:bold;text-decoration:none;">Sitemap</a></div><div style="margin-bottom:6px;font-weight:bold;color:#0f766e;">&#9679; System: Operational</div><div>&copy; 2026 Worldwide Ad Center (WAC). All rights reserved.</div></div>' 
 
 class AutoTrReq(BaseModel):
     target: str
@@ -1527,6 +1527,37 @@ def build_unique_light_bg_css(path: str) -> str:
         background: linear-gradient(180deg, #f8fafc 0%, #f0fdf4 100%) !important;
         border: 1.5px solid #86efac !important;
       }
+    
+      /* Displace noisy grid/graph background patterns with smooth, clean Magic Smoothie ambiance */
+      html, body {
+        background-image: none !important;
+        background: linear-gradient(160deg, #f0fdf4 0%, #fefce8 50%, #fff7ed 100%) !important;
+      }
+      /* Keep Bell & 3-Dots icons cleanly aligned beside Language Selector */
+      div[style*="align-items:center;gap:8px"] button {
+        width: 38px !important;
+        min-width: 38px !important;
+        max-width: 38px !important;
+        height: 38px !important;
+        min-height: 38px !important;
+        padding: 0 !important;
+        flex-shrink: 0 !important;
+      }
+      /* Distinct Magic Smoothie colors for Directory region filter pills & remaining white buttons */
+      a[href="/directory"], a[href*="region=all"] { background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%) !important; border: 1.5px solid #22c55e !important; }
+      a[href*="un-world-bank"], a[href*="UN"] { background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%) !important; border: 1.5px solid #0ea5e9 !important; }
+      a[href*="europe-americas"], a[href*="Europe"] { background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%) !important; border: 1.5px solid #f97316 !important; }
+      a[href*="asia-pacific"], a[href*="Asia"] { background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%) !important; border: 1.5px solid #a855f7 !important; }
+      a[href*="middle-east"], a[href*="Middle"] { background: linear-gradient(135deg, #ffe4e6 0%, #fecdd3 100%) !important; border: 1.5px solid #fb7185 !important; }
+      /* Distinct soft Magic Smoothie colors on ALL inputs & Three-Dots Menu items (no plain white boxes) */
+      input:nth-of-type(4n+1), textarea:nth-of-type(4n+1) { background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%) !important; border: 1.5px solid #86efac !important; }
+      input:nth-of-type(4n+2), textarea:nth-of-type(4n+2) { background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%) !important; border: 1.5px solid #fdba74 !important; }
+      input:nth-of-type(4n+3), textarea:nth-of-type(4n+3) { background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%) !important; border: 1.5px solid #7dd3fc !important; }
+      input:nth-of-type(4n+4), textarea:nth-of-type(4n+4) { background: linear-gradient(180deg, #f3e8ff 0%, #e9d5ff 100%) !important; border: 1.5px solid #d8b4fe !important; }
+      #wac-dots-menu a:nth-of-type(4n+1) { background: #f0fdf4 !important; }
+      #wac-dots-menu a:nth-of-type(4n+2) { background: #fff7ed !important; }
+      #wac-dots-menu a:nth-of-type(4n+3) { background: #e0f2fe !important; }
+      #wac-dots-menu a:nth-of-type(4n+4) { background: #fdf4ff !important; }
     </style>"""
     return css.replace("__SVG__", enc_svg).replace("__GRAD__", scene_grad).replace("__HUE__", hue)
 
