@@ -433,7 +433,7 @@ def render_nav(active_title: str, breadcrumb: str = "Home"):
         <div style="display:flex;align-items:center;gap:6px;margin-top:6px;">
       <button type="button" onclick="if(history.length>1)history.back();else location.href='/';" style="background:#f8fafc;border:1px solid #475569;color:#38bdf8;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:bold;cursor:pointer;white-space:nowrap;">&#9664; Back</button>
       <button type="button" onclick="history.forward();" style="background:#f8fafc;border:1px solid #475569;color:#38bdf8;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:bold;cursor:pointer;white-space:nowrap;"><span>Forward</span> &#9654;</button>
-      <select id="langSel" onchange="applyLang(this.value)" style="background:#f8fafc;color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;padding:3px 6px;font-size:11px;font-weight:bold;min-height:28px;width:auto;" onchange="wacTranslatePage(this.value)">
+      <select id="langSel" onchange="applyLang(this.value)" style="width:100%;padding:9px 12px;border-radius:10px;border:1.5px solid #eab308;background:linear-gradient(135deg,#fefce8 0%,#fef08a 100%);color:#0f172a;font-weight:700;font-size:13px;" onchange="wacTranslatePage(this.value)">
             <option value="en">&#127760; English</option><option value="ne">🌐 नेपाली (Nepali)</option><option value="hi">🇮🇳 हिन्दी (Hindi)</option><option value="bn">🇧🇩 বাংলা (Bengali)</option>
             <option value="zh">&#127464;&#127475; 中文 (Chinese)</option>
             <option value="ja">&#127471;&#127477; 日本語 (Japanese)</option>
@@ -1451,6 +1451,23 @@ def build_unique_light_bg_css(path: str) -> str:
         padding: 0 !important;
         flex-shrink: 0 !important;
       }
+    
+      /* Magic Smoothie Pastel Gradients for Form Cards & Publish Tender Notice */
+      .box, .sec {
+        background: linear-gradient(145deg, #f0fdf4 0%, #fefce8 52%, #fff7ed 100%) !important;
+        border: 1.5px solid #86efac !important;
+      }
+      .box:nth-of-type(even), .sec:nth-of-type(even) {
+        background: linear-gradient(145deg, #fff1f2 0%, #fff7ed 52%, #f7fee7 100%) !important;
+        border: 1.5px solid #fdba74 !important;
+      }
+      /* Pineapple Smoothie (🍍) Language Dropdown Everywhere */
+      select[onchange*="wacTranslatePage"], select[onchange*="setWacLang"] {
+        background: linear-gradient(135deg, #fefce8 0%, #fef08a 100%) !important;
+        border: 1.5px solid #eab308 !important;
+        color: #0f172a !important;
+        font-weight: 700 !important;
+      }
     </style>"""
     return css.replace("__SVG__", enc_svg).replace("__GRAD__", scene_grad).replace("__HUE__", hue)
 
@@ -1743,7 +1760,7 @@ async def advertise_portal(db: DBWrapper = Depends(get_db)):
         <div>
           <label style="font-size:11px;color:#94a3b8;">Axis A — Language / Region:</label>
           <select id="p1Lang" style="width:100%;padding:8px;margin:4px 0 8px 0;border-radius:8px;border:1px solid #334155;background:#f8fafc;color:#fff;font-size:11px;">
-            <option>Worldwide Global (All 11 Languages)</option><option>English</option><option>Chinese (中文)</option><option>Japanese (日本語)</option><option>Korean (한국어)</option><option>Spanish (Español)</option><option>Arabic (العربية)</option><option>Dutch (Nederlands)</option><option>French (Français)</option><option>Russian (Русский)</option><option>German (Deutsch)</option><option>Portuguese (Português)</option>
+            <option>Worldwide Global (All 14 Languages)</option><option>English</option><option>Chinese (中文)</option><option>Japanese (日本語)</option><option>Korean (한국어)</option><option>Spanish (Español)</option><option>Arabic (العربية)</option><option>Dutch (Nederlands)</option><option>French (Français)</option><option>Russian (Русский)</option><option>German (Deutsch)</option><option>Portuguese (Português)</option>
           </select>
         </div>
         <div>
@@ -4252,7 +4269,7 @@ async def live_telecast_studio():
       </div>
       <div class="g2">
         <select id="tcReg">
-          <option value="Worldwide Global (All 11 Languages)">Target: Worldwide (11 Languages)</option>
+          <option value="Worldwide Global (All 14 Languages)">Target: Worldwide (11 Languages)</option>
           <option value="Gen Z & Millennial Mobile">Target: Gen Z &amp; Millennials</option>
           <option value="Enterprise & B2B">Target: Enterprise &amp; B2B</option>
         </select>
