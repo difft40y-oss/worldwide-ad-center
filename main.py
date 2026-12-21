@@ -357,7 +357,14 @@ def render_nav(active_title: str, breadcrumb: str = "Home"):
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
         <div style="display:flex;align-items:center;gap:8px;">
             <a href="/" aria-label="Home" style="display:flex;align-items:center;justify-content:center;background:#f8fafc;border:1px solid #38bdf8;border-radius:8px;padding:4px 7px;text-decoration:none;">
-                <svg width="20" height="26" viewBox="0 0 30 38"><polygon points="0,0 30,15 11,15 30,38 0,38" fill="#DC143C" stroke="#003893" stroke-width="2.5"/><circle cx="8" cy="10" r="2.5" fill="#fff"/><circle cx="8" cy="28" r="3.5" fill="#fff"/></svg>
+                <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://w3.org" style="flex-shrink:0;border-radius:50%;box-shadow:0 2px 6px rgba(14,165,233,0.25);">
+  <circle cx="30" cy="34" r="22" fill="#0284c7"/>
+  <path d="M18 24C21 20 27 19 30 22C32 24 29 28 32 30C35 32 39 29 41 33C43 37 38 45 32 47C27 48 24 43 22 39C20 35 15 28 18 24Z" fill="#22c55e"/>
+  <path d="M36 18C40 19 45 23 46 27C43 28 40 26 38 24C36 22 34 20 36 18Z" fill="#4ade80"/>
+  <ellipse cx="32" cy="34" rx="28" ry="11" transform="rotate(-18 32 34)" stroke="#e2e8f0" stroke-width="3"/>
+  <path d="M44 13L55 8L51 21L44 13Z" fill="#f97316"/>
+  <circle cx="57" cy="7" r="2" fill="#f43f5e"/>
+</svg>
                 <span style="color:#fff;font-weight:900;font-size:13px;margin-left:5px;" style="background:#f8fafc;color:#ffffff !important;padding:4px 9px;border-radius:7px;font-weight:900;letter-spacing:0.6px;display:inline-block;">WAC</span>
             </a>
             <div>
@@ -1452,9 +1459,7 @@ async def home_hub(db: DBWrapper = Depends(get_db)):
     </div>
 
     <!-- Section 3: Trust Stats (2x2 Grid Mobile) -->
-    <div class="sec">
-      <div class="grid2">
-        <div style="padding:14px;border-radius:10px;background:#dcfce7;border:1px solid #86efac;text-align:center;"><div style="font-size:20px;font-weight:900;">20</div><div style="font-size:11px;font-weight:bold;">VERIFIED IMPRESSIONS</div></div>
+    <!-- Tiny early-stage stats hidden from public Home -->
         <div style="padding:14px;border-radius:10px;background:#e2e8f0;border:1px solid #94a3b8;text-align:center;"><div style="font-size:20px;font-weight:900;">1</div><div style="font-size:11px;font-weight:bold;">VERIFIED CLICK</div></div>
         <div style="padding:14px;border-radius:10px;background:#e0f2fe;border:1px solid #7dd3fc;text-align:center;"><div style="font-size:20px;font-weight:900;">1</div><div style="font-size:11px;font-weight:bold;">ACTIVE AD</div></div>
         <div style="padding:14px;border-radius:10px;background:#fefce8;border:1px solid #eab308;text-align:center;"><div style="font-size:20px;font-weight:900;">10</div><div style="font-size:11px;font-weight:bold;">LIVE TENDERS</div></div>
@@ -1913,7 +1918,7 @@ async def save_permanent_sig(req: dict, db: DBWrapper = Depends(get_db)):
     db.execute("DELETE FROM settings WHERE id=1"); db.execute("INSERT INTO settings (id, perm_sig) VALUES (1, ?)", (sig,))
     return {"message": "Signature locked permanently in Cloud Database!"}
 
-@app.get("/auto-fixed-1916",  response_class=HTMLResponse)
+@app.get("/documents",  response_class=HTMLResponse)
 async def documents_hub(db: DBWrapper = Depends(get_db)):
     try:
         db.execute("ALTER TABLE settings ADD COLUMN IF NOT EXISTS perm_sig TEXT")
@@ -3019,7 +3024,7 @@ async def advertiser_portal(cid: str = "", dep: str = "", db: DBWrapper = Depend
     </div></div>{FOOTER}
     <script>async function togAd(id){{const r=await fetch('/api/v1/advertiser/toggle',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{cid:id}})}});const d=await r.json();document.getElementById('togMsg').innerText=d.message||d.detail;if(r.ok)setTimeout(()=>location.reload(),900);}}</script><script src="/static/wac-tr.js"></script></body></html>"""
 
-@app.get("/auto-fixed-3022",  response_class=HTMLResponse)
+@app.get("/analytics",  response_class=HTMLResponse)
 async def analytics_hub(db: DBWrapper = Depends(get_db)):
     ensure_all_tables(db)
     imp = db.execute("SELECT COUNT(*) FROM impressions").fetchone()[0] or 0
@@ -3300,7 +3305,7 @@ async def request_payout_handshake(req: dict, db: DBWrapper = Depends(get_db)):
         pass
     return {"message": f"✅ Instant Payout Payment Reference Created: <b>{pid}</b> ({amt} USD ($) via {gw}). Track anytime at /status?id={pid}"}
 
-@app.get("/auto-fixed-3303",  response_class=HTMLResponse)
+@app.get("/payout-hub",  response_class=HTMLResponse)
 async def payout_hub_page(db: DBWrapper = Depends(get_db)):
     ensure_all_tables(db)
     clk = db.execute("SELECT COUNT(*) FROM clicks WHERE ad credits_status='locked'").fetchone()[0] or 0
