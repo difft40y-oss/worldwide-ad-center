@@ -369,7 +369,7 @@ def render_nav(active_title: str, breadcrumb: str = "Home"):
             </a>
             <div>
                 <div style="font-size:13px;font-weight:800;color:#0f172a;letter-spacing:0.2px;white-space:nowrap;font-size:13px;">WORLDWIDE AD CENTER</div>
-                <div id="wacUrl" style="font-size:8.5px;color:#0f766e;white-space:nowrap;max-width:none;overflow:visible;">https://worldwide-ad-center-1.onrender.com</div><script>document.getElementById("wacUrl").innerText=window.location.href;</script>
+                
             </div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;position:relative;">
