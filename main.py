@@ -396,7 +396,7 @@ def render_nav(active_title: str, breadcrumb: str = "Home"):
         </div>
         <div style="display:flex;align-items:center;gap:6px;position:relative;">
             <button type="button" onclick="var nb=document.getElementById('wacNotifBox');nb.style.display=nb.style.display==='block'?'none':'block';" aria-label="Notifications" style="position:relative;background:#f8fafc;color:#f59e0b;border:1px solid #475569;border-radius:8px;width:36px;height:36px;font-size:15px;cursor:pointer;flex-shrink:0;">&#128276;<span id="wacNotifDot" style="position:absolute;top:6px;right:6px;width:8px;height:8px;background:#0d9488;border-radius:50%;"></span></button>
-            <div id="wacNotifBox" style="display:none;position:absolute;right:44px;top:46px;width:265px;background:#f8fafc;border:1px solid #f59e0b;border-radius:10px;padding:12px;z-index:1000;box-shadow:0 10px 25px rgba(0,0,0,0.75);">
+            <div id="wacNotifBox" style="display:none;position:absolute;right:44px;top:46px;width:265px;background:#f8fafc;border:1px solid #f59e0b;border-radius:10px;padding:12px;z-index:1000;box-shadow:0 10px 25px rgba(0,0,0,0.75);"><div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:linear-gradient(135deg,#fefce8,#ffedd5);border-bottom:1px solid #fdba74;"><b style="font-size:12px;color:#0f172a;">Menu</b><button type="button" onclick="this.parentElement.parentElement.style.display=\'none\'" style="width:28px !important;min-width:28px !important;height:28px !important;min-height:28px !important;padding:0 !important;background:#ffe4e6 !important;color:#881337 !important;border:1px solid #fb7185 !important;border-radius:6px !important;font-weight:bold;">&times;</button></div>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
                 <b style="color:#f59e0b;font-size:11px;">&#128276; INSTANT ALERTS &amp; UPDATES</b>
                 <button type="button" onclick="document.getElementById('wacNotifBox').style.display='none'" style="background:none;border:none;color:#94a3b8;font-size:14px;cursor:pointer;">&times;</button>
@@ -1558,6 +1558,12 @@ def build_unique_light_bg_css(path: str) -> str:
       #wac-dots-menu a:nth-of-type(4n+2) { background: #fff7ed !important; }
       #wac-dots-menu a:nth-of-type(4n+3) { background: #e0f2fe !important; }
       #wac-dots-menu a:nth-of-type(4n+4) { background: #fdf4ff !important; }
+    
+      div[style*="position:absolute"] a:nth-of-type(5n+1) { background: linear-gradient(135deg,#f0fdf4,#dcfce7) !important; }
+      div[style*="position:absolute"] a:nth-of-type(5n+2) { background: linear-gradient(135deg,#fff7ed,#ffedd5) !important; }
+      div[style*="position:absolute"] a:nth-of-type(5n+3) { background: linear-gradient(135deg,#f0f9ff,#e0f2fe) !important; }
+      div[style*="position:absolute"] a:nth-of-type(5n+4) { background: linear-gradient(135deg,#fdf4ff,#f3e8ff) !important; }
+      div[style*="position:absolute"] a:nth-of-type(5n+5) { background: linear-gradient(135deg,#fff1f2,#ffe4e6) !important; }
     </style>"""
     return css.replace("__SVG__", enc_svg).replace("__GRAD__", scene_grad).replace("__HUE__", hue)
 
