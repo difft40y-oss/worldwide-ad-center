@@ -4249,12 +4249,12 @@ async def strategic_outreach_hub():
         <a href="/mail?to=Official WAC Desk (Internal Mail)&subject=Established%20World%20Brand%20Partnership" style="color:#0d9488;font-size:11px;font-weight:bold;">Launch Brand Partnership Inquiry &rarr;</a>
       </div>
       <div class="card" style="border-left-color:#38bdf8;">
-        <b>2. Global Impact Investors &amp; Institutional Partners:</b> Strategic equity, infrastructure syndication, and cross-border digital expansion.<br>
-        <a href="/mail?to=Official WAC Desk (Internal Mail)&subject=Investor%20%26%20Strategic%20Capital%20Inquiry" style="color:#38bdf8;font-size:11px;font-weight:bold;">Connect With Investor Desk &rarr;</a>
+        <b>2. Institutional Brand Sponsorships:</b> Sponsored placements across global directory and notice sections (WAC does not collect investor money).<br>
+        <a href="/mail?to=Official WAC Desk (Internal Mail)&subject=Investor%20%26%20Strategic%20Capital%20Inquiry" style="color:#38bdf8;font-size:11px;font-weight:bold;">Launch Sponsorship Inquiry &rarr;</a>
       </div>
       <div class="card" style="border-left-color:#f59e0b;">
-        <b>3. Philanthropic Donors &amp; Humanitarian Foundations:</b> Transparent campaign reach and verified impact reporting for NGOs and foundations.<br>
-        <a href="/mail?to=Official WAC Desk (Internal Mail)&subject=Philanthropic%20Donor%20%26%20Foundation%20Outreach" style="color:#f59e0b;font-size:11px;font-weight:bold;">Submit Donor / Foundation Notice &rarr;</a>
+        <b>3. Humanitarian &amp; Foundation Notices:</b> Public awareness listings for registered programs (WAC does not collect donor money).<br>
+        <a href="/mail?to=Official WAC Desk (Internal Mail)&subject=Philanthropic%20Donor%20%26%20Foundation%20Outreach" style="color:#f59e0b;font-size:11px;font-weight:bold;">Publish Foundation Notice &rarr;</a>
       </div>
       <div class="card" style="border-left-color:#c084fc;">
         <b>4. International Social Prizes &amp; Innovation Awards:</b> Promote global sustainability prizes, civic awards, and youth innovation challenges.<br>
@@ -4262,7 +4262,7 @@ async def strategic_outreach_hub():
       </div>
       <div class="card" style="border-left-color:#38bdf8;">
         <b>5. Global Grants &amp; Academic Scholarships:</b> Reach students, researchers, and social enterprises across 14 languages with zero barrier.<br>
-        <a href="/mail?to=Official WAC Desk (Internal Mail)&subject=Global%20Grant%20%26%20Scholarship%20Listing" style="color:#38bdf8;font-size:11px;font-weight:bold;">Publish Grant or Scholarship &rarr;</a>
+        <a href="/mail?to=Official WAC Desk (Internal Mail)&subject=Global%20Grant%20%26%20Scholarship%20Listing" style="color:#38bdf8;font-size:11px;font-weight:bold;">Publish Grant Notice / Publish Scholarship Notice &rarr;</a>
       </div>
     </div>{FOOTER}<script src="/static/wac-tr.js"></script></body></html>"""
 
