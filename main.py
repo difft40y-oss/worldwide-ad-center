@@ -1638,11 +1638,15 @@ async def add_security_headers(request, call_next):
             return HTMLResponse("<!DOCTYPE html><html><head><meta name='viewport' content='width=device-width,initial-scale=1.0'><title>Admin Access Only</title></head><body style='font-family:sans-serif;padding:24px;background:#f8fafc;'><div style='max-width:460px;margin:40px auto;background:#fff;padding:20px;border-radius:12px;border:1.5px solid #cbd5e1;'><h2>Admin Login Required</h2><p style='font-size:13px;'>This page is restricted to authorized platform administrators.</p><a href='/admin-desk' style='display:inline-block;padding:10px 16px;background:#dcfce7;color:#0f172a;border:1.5px solid #22c55e;border-radius:8px;font-weight:bold;text-decoration:none;'>Go to Admin Desk &rarr;</a></div></body></html>", status_code=403)
     response = await call_next(request)
     response.headers["X-Frame-Options"] = "DENY"
-    if request.url.path.startswith(("/directory", "/api/v1/directory")):
+    if request.url.path.startswith(("/directory", "/api/v1/directory", "/guide", "/deposit", "/ads-policy")):
         chunks = [chunk async for chunk in response.body_iterator]
         raw = b"".join(chunks).decode("utf-8", "ignore")
         raw = raw.replace("Worldwide Ad Center Network", "Your Ad Here — Sponsored Showcase")
         raw = raw.replace("Join Now", "Book Space")
+        import re as _re
+        raw = _re.sub(r"HSK-\.\.\.,?\s*", "", raw, flags=_re.I)
+        raw = _re.sub(r"HSK-", "AD-", raw, flags=_re.I)
+        raw = _re.sub(r"ADSENSE", "SPONSORED DISCLOSURE", raw, flags=_re.I)
         from starlette.responses import Response as _Resp
         hdrs = {k: v for k, v in response.headers.items() if k.lower() != "content-length"}
         return _Resp(content=raw, status_code=response.status_code, headers=hdrs, media_type=response.media_type)
