@@ -635,7 +635,7 @@ _WAC_EXTRA_TR = {
     "AI Smart Search": {"zh":"AI智能搜索","ja":"AIスマート検索","ko":"AI 스마트 검색","es":"Búsqueda Inteligente IA","ar":"البحث الذكي بالذكاء الاصطناعي","nl":"AI Slim Zoeken","fr":"Recherche Intelligente IA","ru":"Умный ИИ-поиск","de":"KI-Smart-Suche","pt":"Busca Inteligente IA"},
     "Internal Verified Mail": {"zh":"站内实名认证邮件","ja":"サイト内認証メール","ko":"내부 인증 메일","es":"Correo Interno Verificado","ar":"البريد الداخلي الموثق","nl":"Interne Geverifieerde Mail","fr":"Messagerie Interne Vérifiée","ru":"Внутренняя проверенная почта","de":"Interne Verifizierte Post","pt":"Correio Interno Verificado"},
     "Book Space →": {"zh":"立即加入 →","ja":"今すぐ参加 →","ko":"지금 가입 →","es":"Únete Ahora →","ar":"انضم الآن ←","nl":"Nu Deelnemen →","fr":"Rejoindre →","ru":"Присоединиться →","de":"Jetzt Beitreten →","pt":"Participar Agora →"},
-    "Format, Tiered Rate, Daily Cap & Fixed 35-Sector Targeting": {"zh":"广告格式、阶梯费率、每日上限与35个固定行业定向","ja":"フォーマット・段階料金・日次上限・35業種ターゲティング","ko":"광고 형식, 단계별 요율, 일일 한도 및 35개 업종 타겟팅","es":"Formato, Tarifa Escalonada, Límite Diario y 35 Sectores","ar":"التنسيق والسعر المتدرج والحد اليومي واستهداف 35 قطاعًا","nl":"Formaat, Staffeltarief, Daglimiet & 35 Sectoren","fr":"Format, Tarif Échelonné, Plafond Quotidien & 35 Secteurs","ru":"Формат, тарифы, дневной лимит и 35 секторов","de":"Format, Staffelpreis, Tageslimit & 35 Sektoren","pt":"Formato, Tarifa Escalonada, Limite Diário e 35 Setores"},
+    "Format, Flat Rate, Daily Cap & Fixed 35-Sector Targeting": {"zh":"广告格式、阶梯费率、每日上限与35个固定行业定向","ja":"フォーマット・段階料金・日次上限・35業種ターゲティング","ko":"광고 형식, 단계별 요율, 일일 한도 및 35개 업종 타겟팅","es":"Formato, Tarifa Escalonada, Límite Diario y 35 Sectores","ar":"التنسيق والسعر المتدرج والحد اليومي واستهداف 35 قطاعًا","nl":"Formaat, Staffeltarief, Daglimiet & 35 Sectoren","fr":"Format, Tarif Échelonné, Plafond Quotidien & 35 Secteurs","ru":"Формат, тарифы, дневной лимит и 35 секторов","de":"Format, Staffelpreis, Tageslimit & 35 Sektoren","pt":"Formato, Tarifa Escalonada, Limite Diário e 35 Setores"},
     "16:9 Landscape Broadcast": {"zh":"16:9 横屏电视广播模式","ja":"16:9 横向き放送モード","ko":"16:9 가로 방송 모드","es":"Transmisión Horizontal 16:9","ar":"بث أفقي 16:9","nl":"16:9 Landschapsuitzending","fr":"Diffusion Paysage 16:9","ru":"Горизонтальный эфир 16:9","de":"16:9 Querformat-Übertragung","pt":"Transmissão Horizontal 16:9"},
     "9:16 Vertical (Gen Z / Reels)": {"zh":"9:16 竖屏移动模式 (短视频/Z世代)","ja":"9:16 縦型モバイル (Z世代/リール)","ko":"9:16 세로 모바일 (Z세대/릴스)","es":"9:16 Vertical (Gen Z / Reels)","ar":"9:16 عمودي للهاتف","nl":"9:16 Verticaal (Gen Z / Reels)","fr":"9:16 Vertical (Gen Z / Reels)","ru":"9:16 Вертикальный (Reels)","de":"9:16 Hochformat (Gen Z / Reels)","pt":"9:16 Vertical (Gen Z / Reels)"},
     "SUBMIT TELECAST AD TO ADMIN APPROVAL QUEUE": {"zh":"提交直播视频广告至管理员审核队列","ja":"ライブ動画広告を管理者承認キューへ送信","ko":"라이브 비디오 광고를 관리자 승인 대기열에 제출","es":"ENVIAR ANUNCIO DE TELETRANSMISIÓN A APROBACIÓN","ar":"إرسال إعلان البث المباشر إلى قائمة موافقة المسؤول","nl":"UITZENDADVERTENTIE INDIENEN VOOR GOEDKEURING","fr":"SOUMETTRE LA PUBLICITÉ VIDÉO À L'APPROBATION","ru":"ОТПРАВИТЬ ВИДЕОРЕКЛАМУ НА МОДЕРАЦИЮ","de":"SENDEANZEIGE ZUR GENEHMIGUNG EINREICHEN","pt":"ENVIAR ANÚNCIO DE TRANSMISSÃO PARA APROVAÇÃO"},
@@ -1586,6 +1586,46 @@ def build_unique_light_bg_css(path: str) -> str:
       #wacMenu a:nth-of-type(8n+6) { background: linear-gradient(135deg, #fefce8 0%, #fef9c3 100%) !important; }
       #wacMenu a:nth-of-type(8n+7) { background: linear-gradient(135deg, #f7fee7 0%, #ecfccb 100%) !important; }
       #wacMenu a:nth-of-type(8n+8) { background: linear-gradient(135deg, #ecfeff 0%, #cffafe 100%) !important; }
+    
+      /* Distinct soft pastel shades for /advertise wizard step pills */
+      button:has(> *) { box-sizing: border-box; }
+      div[style*="grid-template-columns:repeat(4"] > button:nth-child(1),
+      div[style*="grid-template-columns: repeat(4"] > button:nth-child(1) {
+        background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%) !important;
+        border: 1.5px solid #22c55e !important;
+      }
+      div[style*="grid-template-columns:repeat(4"] > button:nth-child(2),
+      div[style*="grid-template-columns: repeat(4"] > button:nth-child(2) {
+        background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%) !important;
+        border: 1.5px solid #f97316 !important;
+      }
+      div[style*="grid-template-columns:repeat(4"] > button:nth-child(3),
+      div[style*="grid-template-columns: repeat(4"] > button:nth-child(3) {
+        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%) !important;
+        border: 1.5px solid #0ea5e9 !important;
+      }
+      div[style*="grid-template-columns:repeat(4"] > button:nth-child(4),
+      div[style*="grid-template-columns: repeat(4"] > button:nth-child(4) {
+        background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%) !important;
+        border: 1.5px solid #a855f7 !important;
+      }
+      /* Distinct soft shades for stacked dropdowns inside .box / .sec (header language selector stays pineapple gold) */
+      .box select, .sec select {
+        background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%) !important;
+        border: 1.5px solid #4ade80 !important;
+      }
+      .box div:nth-of-type(2) select, .sec div:nth-of-type(2) select {
+        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%) !important;
+        border: 1.5px solid #38bdf8 !important;
+      }
+      .box div:nth-of-type(3) select, .sec div:nth-of-type(3) select {
+        background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%) !important;
+        border: 1.5px solid #fb923c !important;
+      }
+      .box div:nth-of-type(4) select, .sec div:nth-of-type(4) select {
+        background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%) !important;
+        border: 1.5px solid #c084fc !important;
+      }
     </style>"""
     return css.replace("__SVG__", enc_svg).replace("__GRAD__", scene_grad).replace("__HUE__", hue)
 
@@ -1850,7 +1890,7 @@ async def advertise_portal(db: DBWrapper = Depends(get_db)):
       </div>
       <div class="box" style="border:1px solid #38bdf8;">
       <span style="background:#38bdf8;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">PHASE 1: 5-FORMAT ENGINE &amp; 3-AXIS TARGETING</span>
-      <h3 style="margin-top:8px;">Format, Tiered Rate, Daily Cap &amp; Fixed 35-Sector Targeting</h3>
+      <h3 style="margin-top:8px;">Format, Flat Rate, Daily Cap &amp; Fixed 35-Sector Targeting</h3>
       <label style="font-size:11px;color:#94a3b8;">Primary Ad Format &amp; Verified Rate:</label>
       <select id="p1Fmt" onchange="calcP1()" style="width:100%;padding:9px;margin:4px 0 8px 0;border-radius:8px;border:1px solid #0d9488;background:#f8fafc;color:#fff;font-size:12px;">
         <option value="2.50|Search & Web Display">1. Search &amp; Web Display (Text/Banners) — 2.50 USD ($)/Click</option>
