@@ -125,16 +125,16 @@ def sync_original_global_records(db):
             except Exception: pass
 
 
-def _wac_ensure_sqlite_compat():
+def _wac_ensure_sqlite_compat(db=None):
+    if db is None:
+        return
     try:
-        conn = sqlite3.connect(DB_PATH, timeout=30.0, check_same_thread=False)
-        cur = conn.cursor()
+        cur = db.cursor()
         cols = [r[1] for r in cur.execute("PRAGMA table_info(tenders)").fetchall()]
         if cols and "id" not in cols:
             cur.execute("ALTER TABLE tenders ADD COLUMN id INTEGER")
             cur.execute("UPDATE tenders SET id = rowid WHERE id IS NULL")
-            conn.commit()
-        conn.close()
+            db.commit()
     except Exception:
         pass
 
@@ -151,7 +151,7 @@ def _wac_safe_exec(cur, q, params=()):
             raise
 
 def ensure_all_tables(db):
-    _wac_ensure_sqlite_compat()
+    _wac_ensure_sqlite_compat(db)
     try:
         db.execute("""CREATE TABLE IF NOT EXISTS wac_admin_audit (
             id TEXT PRIMARY KEY,
