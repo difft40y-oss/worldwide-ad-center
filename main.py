@@ -1638,14 +1638,20 @@ async def home_hub(db: DBWrapper = Depends(get_db)):
 
     <!-- Section 3: Trust Stats (2x2 Grid Mobile) -->
     <!-- Tiny early-stage stats hidden from public Home -->
-        <div style="padding:14px;border-radius:10px;background:#e2e8f0;border:1px solid #94a3b8;text-align:center;"><div style="font-size:20px;font-weight:900;">1</div><div style="font-size:11px;font-weight:bold;">VERIFIED CLICK</div></div>
-        <div style="padding:14px;border-radius:10px;background:#e0f2fe;border:1px solid #7dd3fc;text-align:center;"><div style="font-size:20px;font-weight:900;">1</div><div style="font-size:11px;font-weight:bold;">ACTIVE AD</div></div>
-        <div style="padding:14px;border-radius:10px;background:#fefce8;border:1px solid #eab308;text-align:center;"><div style="font-size:20px;font-weight:900;">10</div><div style="font-size:11px;font-weight:bold;">LIVE TENDERS</div></div>
+        <div style="padding:14px;border-radius:10px;background:#e2e8f0;border:1px solid #94a3b8;text-align:center;"><div style="font-size:20px;font-weight:900;">1</div>
+        <div style="padding:14px;border-radius:10px;background:#e0f2fe;border:1px solid #7dd3fc;text-align:center;"><div style="font-size:20px;font-weight:900;">1</div>
+        <div style="padding:14px;border-radius:10px;background:#fefce8;border:1px solid #eab308;text-align:center;"><div style="font-size:20px;font-weight:900;">10</div>
       </div>
     </div>
 
     <!-- Section 4: Ad Blocks Live (B1 Top, B2 Middle) -->
-    {b1_html}
+    <div class="sec" style="background:linear-gradient(145deg,#f0fdf4 0%,#fefce8 50%,#fff1f2 100%) !important;border:1.5px solid #86efac !important;">
+      <h2 style="font-size:16px;margin:0 0 10px 0;">Ad Spaces &amp; Live Tariffs (B1 &ndash; B4)</h2>
+      {b1_html}
+      
+      {b3_html}
+      {b4_html}
+    </div>
     {b2_html}
 
     <!-- Section 5: 3 Cards (Advertise / Agencies / Tenders) -->
@@ -1736,8 +1742,8 @@ async def home_hub(db: DBWrapper = Depends(get_db)):
     </div>
 
     <!-- Section 9: Ad Blocks Bottom (B3 Orange, B4 Purple) -->
-    {b3_html}
-    {b4_html}
+    
+    
 
     <!-- NEW Section 10: Quick Actions (4 Functional Buttons Only — Zero Paragraphs) -->
     <div class="sec">
