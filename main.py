@@ -1655,13 +1655,7 @@ async def home_hub(db: DBWrapper = Depends(get_db)):
     
 
     <!-- Section 5: 3 Cards (Advertise / Agencies / Tenders) -->
-    <div class="sec">
-      <div class="grid3">
-        <a href="/advertise" class="btn-full" style="margin-top:0;">1. Advertise &rarr;</a>
-        <a href="/agencies" class="btn-full" style="margin-top:0;">2. Agencies &rarr;</a>
-        <a href="/tenders" class="btn-full" style="margin-top:0;">3. Tenders &rarr;</a>
-      </div>
-    </div>
+    <!-- Duplicate 1. Advertise / 2. Agencies / 3. Tenders card removed (covered by top nav pills) -->
 
     <!-- Creative & Broadcast Studio (Live Video & Telecast, Visual Banner Creator, Ad Creative Gallery) -->
     <div class="sec">
@@ -1729,8 +1723,8 @@ async def home_hub(db: DBWrapper = Depends(get_db)):
       <div class="grid2">
         <a href="/directory/technology-software" style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:12px;font-weight:bold;text-decoration:none;">01. Technology &amp; Software</a>
         <a href="/directory/construction-infrastructure" style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:12px;font-weight:bold;text-decoration:none;">02. Construction &amp; Infra</a>
-        <a href="/directory/banking-finance" style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:12px;font-weight:bold;text-decoration:none;">04. Banking &amp; Finance</a>
-        <a href="/directory/education-scholarships" style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:12px;font-weight:bold;text-decoration:none;">05. Education &amp; Scholarships</a>
+        <a href="/directory/banking-finance" style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:12px;font-weight:bold;text-decoration:none;">03. Banking &amp; Finance</a>
+        <a href="/directory/education-scholarships" style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:12px;font-weight:bold;text-decoration:none;">04. Education &amp; Scholarships</a>
       </div>
       <a href="/directory" class="btn-full">BROWSE DIRECTORY - 35 CATEGORIES &rarr;</a>
     </div>
