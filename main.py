@@ -406,7 +406,7 @@ def render_nav(active_title: str, breadcrumb: str = "Home"):
               <div style="font-size:11px;color:#e2e8f0;padding:6px 0;">&#128640; <b>4-Step Ad Wizard:</b> Plan, Create, Publish &amp; Track campaigns in <a href="/advertise" style="color:#38bdf8;">/advertise</a>.</div>
             </div>
             
-            <div id="wacMenu" style="display:none;position:absolute;right:0;top:42px;background:#f8fafc;border:1px solid #38bdf8;border-radius:10px;min-width:235px;z-index:999;box-shadow:0 10px 25px rgba(0,0,0,0.7);font-size:12px;"><div style="display:flex;justify-content:flex-end;align-items:center;padding:6px 8px;border-bottom:1px solid #e2e8f0;background:linear-gradient(135deg,#fefce8,#ffedd5);"><button type="button" id="wacMenuCloseX" aria-label="Close Menu" onclick="document.getElementById('wacMenu').style.display='none';" style="width:30px !important;min-width:30px !important;height:30px !important;min-height:30px !important;padding:0 !important;background:#ffe4e6 !important;border:1px solid #fb7185 !important;border-radius:6px !important;font-size:14px;line-height:1;cursor:pointer;">&#10060;</button></div>
+            <div id="wacMenu" style="display:none;position:absolute;right:0;top:42px;background:#f8fafc;border:1px solid #38bdf8;border-radius:10px;min-width:235px;z-index:999;box-shadow:0 10px 25px rgba(0,0,0,0.7);font-size:12px;"><div style="display:flex;justify-content:flex-end;align-items:center;padding:4px 6px;border-bottom:1px solid #bbf7d0;background:linear-gradient(135deg,#f0fdf4,#ecfccb);"><button type="button" id="wacMenuCloseX" aria-label="Close Menu" onclick="document.getElementById('wacMenu').style.display='none';" style="width:22px !important;min-width:22px !important;max-width:22px !important;height:22px !important;min-height:22px !important;padding:0 !important;background:linear-gradient(135deg,#dcfce7,#bbf7d0) !important;color:#15803d !important;border:1px solid #4ade80 !important;border-radius:6px !important;font-size:11px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">&#128154;</button></div>
       
       
       <a href="/outreach" style="display:block;padding:10px 12px;color:#e2e8f0;text-decoration:none;border-bottom:1px solid #1e293b;">&#127757; Brands, Grants &amp; Outreach</a>
@@ -1573,6 +1573,19 @@ def build_unique_light_bg_css(path: str) -> str:
       body.wac-home-hide-bar button[onclick*="history.back"] + a[href="/"] {
         display: none !important;
       }
+    
+      #wacMenu a {
+        color: #0f172a !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+      }
+      #wacMenu a:nth-of-type(8n+1) { background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%) !important; }
+      #wacMenu a:nth-of-type(8n+2) { background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%) !important; }
+      #wacMenu a:nth-of-type(8n+3) { background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%) !important; }
+      #wacMenu a:nth-of-type(8n+4) { background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%) !important; }
+      #wacMenu a:nth-of-type(8n+5) { background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%) !important; }
+      #wacMenu a:nth-of-type(8n+6) { background: linear-gradient(135deg, #fefce8 0%, #fef9c3 100%) !important; }
+      #wacMenu a:nth-of-type(8n+7) { background: linear-gradient(135deg, #f7fee7 0%, #ecfccb 100%) !important; }
+      #wacMenu a:nth-of-type(8n+8) { background: linear-gradient(135deg, #ecfeff 0%, #cffafe 100%) !important; }
     </style>"""
     return css.replace("__SVG__", enc_svg).replace("__GRAD__", scene_grad).replace("__HUE__", hue)
 
