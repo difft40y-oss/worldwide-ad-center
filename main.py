@@ -5542,3 +5542,20 @@ async def global_err_handler(request, exc):
 @app.exception_handler(404)
 async def not_found_redirect(request, exc):
     return HTMLResponse("<script>window.location.href='/';</script>")
+
+
+@app.middleware("http")
+async def wac_legacy_text_scrubber(request: Request, call_next):
+    resp = await call_next(request)
+    if request.url.path in ("/guide", "/deposit", "/ads-policy"):
+        import re as _re
+        from starlette.responses import Response as _Resp
+        body_bytes = b"".join([chunk async for chunk in resp.body_iterator])
+        text = body_bytes.decode("utf-8", "ignore")
+        text = _re.sub(r"<code>\s*HSK-\.\.\.\s*</code>,?\s*", "", text, flags=_re.I)
+        text = _re.sub(r"HSK-\.\.\.,?\s*", "", text, flags=_re.I)
+        text = _re.sub(r"HSK-", "AD-", text, flags=_re.I)
+        text = _re.sub(r"ADSENSE", "SPONSORED DISCLOSURE", text, flags=_re.I)
+        hdrs = {k: v for k, v in resp.headers.items() if k.lower() != "content-length"}
+        return _Resp(content=text, status_code=resp.status_code, headers=hdrs, media_type=resp.media_type)
+    return resp
