@@ -1648,11 +1648,12 @@ async def home_hub(db: DBWrapper = Depends(get_db)):
     <div class="sec" style="background:linear-gradient(145deg,#f0fdf4 0%,#fefce8 50%,#fff1f2 100%) !important;border:1.5px solid #86efac !important;">
       <h2 style="font-size:16px;margin:0 0 10px 0;">Ad Spaces &amp; Live Tariffs (B1 &ndash; B4)</h2>
       {b1_html}
+      {b2_html}
       
       {b3_html}
       {b4_html}
     </div>
-    {b2_html}
+    
 
     <!-- Section 5: 3 Cards (Advertise / Agencies / Tenders) -->
     <div class="sec">
