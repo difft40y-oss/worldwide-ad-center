@@ -68,7 +68,7 @@ def get_live_proof(db):
     except Exception:
         try: db.rollback()
         except Exception: pass
-    return '<!-- Agencies tiny stats hidden --><div style="background:#f8fafc;padding:10px;border-radius:8px;text-align:center;"><b style="font-size:18px;color:#f59e0b;">' + str(cmp) + '</b><div style="font-size:10px;color:#94a3b8;">ACTIVE AD CAMPAIGNS</div></div><div style="background:#f8fafc;padding:10px;border-radius:8px;text-align:center;"><b style="font-size:18px;color:#c084fc;">' + str(tnd) + '</b><div style="font-size:10px;color:#94a3b8;">LIVE GLOBAL TENDERS &amp; RFPS</div></div></div>'
+    return '<!-- Agencies tiny stats hidden --></div>'
 
 def send_email_notice(db, recipient: str, subject: str, body: str):
     import uuid, datetime, smtplib
