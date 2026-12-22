@@ -5537,7 +5537,8 @@ document.addEventListener('DOMContentLoaded', () => {
 async def global_err_handler(request, exc):
     import traceback
     tb = traceback.format_exc()
-    return HTMLResponse("", status_code=500)
+    last = [ln.strip() for ln in tb.splitlines() if ln.strip()][-3:]
+    return HTMLResponse("", status_code=500, headers={"X-WAC-Err": " | ".join(last)[:400]})
 
 @app.exception_handler(404)
 async def not_found_redirect(request, exc):
