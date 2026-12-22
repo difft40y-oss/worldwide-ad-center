@@ -3882,7 +3882,7 @@ async def agencies_portal(db: DBWrapper = Depends(get_db)):
     <body>{render_nav("Agency Partner Program", "Home / For Agencies")}
     <div class="box"><span style="background:linear-gradient(135deg,#bbf7d0 0%,#bae6fd 100%);color:#0f172a;border:1.5px solid #22c55e;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:bold;">AGENCY PARTNER PROGRAM</span>
     <h2 style="margin:8px 0 6px 0;">Agency Media Kit &amp; Rate Card</h2>
-    <p style="font-size:13px;margin:0 0 10px 0;">Scale your clients across Worldwide &amp; global web publishers with transparent CPC pricing, zero cookie friction, and priority dedicated campaign support.</p>
+    <p style="font-size:13px;margin:0 0 10px 0;">Scale your clients across Worldwide &amp; global directory, tender &amp; sponsored placements with transparent CPC pricing, zero cookie friction, and priority dedicated campaign support.</p>
     {proof_html}
     <div class="tier"><b>Standard Agency Rate:</b> 2.50 USD ($) / Verified Click (Free Unlimited Impressions)</div>
     <div class="tier"><b>Growth Tier ($200 / €200+ / mo):</b> 10% Bonus Click Credits + Priority Ad Rotation</div>
@@ -3893,7 +3893,7 @@ async def agencies_portal(db: DBWrapper = Depends(get_db)):
     <p style="font-size:12px;margin-top:0;">Enter your client campaign budget in USD ($) / EUR (€) to calculate estimated clicks (no guarantee) &amp; estimated reach:</p>
     <input id="bud" type="number" value="500" oninput="calc()" placeholder="Campaign Budget (USD ($))">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <div class="stat"><small style="color:#94a3b8;">VERIFIED CLICKS</small><div id="clk" style="font-size:20px;font-weight:bold;color:#0d9488;">200</div></div>
+        <div class="stat"><small style="color:#94a3b8;">ESTIMATED CLICKS</small><div id="clk" style="font-size:20px;font-weight:bold;color:#0d9488;">200</div></div>
         <div class="stat"><small style="color:#94a3b8;">EST. IMPRESSIONS</small><div id="imp" style="font-size:20px;font-weight:bold;color:#38bdf8;">Unlimited</div></div>
     </div></div>
 
