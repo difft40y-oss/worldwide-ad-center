@@ -1564,6 +1564,15 @@ def build_unique_light_bg_css(path: str) -> str:
       div[style*="position:absolute"] a:nth-of-type(5n+3) { background: linear-gradient(135deg,#f0f9ff,#e0f2fe) !important; }
       div[style*="position:absolute"] a:nth-of-type(5n+4) { background: linear-gradient(135deg,#fdf4ff,#f3e8ff) !important; }
       div[style*="position:absolute"] a:nth-of-type(5n+5) { background: linear-gradient(135deg,#fff1f2,#ffe4e6) !important; }
+    
+      body.wac-home-hide-bar nav a[href="/"],
+      body.wac-home-hide-bar div[style*="grid-template-columns:repeat(5"] a[href="/"] {
+        display: inline-flex !important;
+      }
+      body.wac-home-hide-bar button[onclick*="history.back"],
+      body.wac-home-hide-bar button[onclick*="history.back"] + a[href="/"] {
+        display: none !important;
+      }
     </style>"""
     return css.replace("__SVG__", enc_svg).replace("__GRAD__", scene_grad).replace("__HUE__", hue)
 
@@ -1623,7 +1632,7 @@ async def home_hub(db: DBWrapper = Depends(get_db)):
     .grid2{{display:grid;grid-template-columns:1fr 1fr;gap:10px}}
     @media(min-width:768px){{.grid3{{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}}}}
     </style></head>
-    <body><div class="wrap">
+    <body class="wac-home-hide-bar"><div class="wrap">
     {render_nav("Main Control Hub", "Home")}
 
     <!-- Section 2: Hero -->
@@ -1712,20 +1721,14 @@ async def home_hub(db: DBWrapper = Depends(get_db)):
     </div>
 
     <!-- Section 7: Latest Tenders (3 Only: UNDP / World Bank / ADB) -->
-    <div class="sec">
-      <h2 style="font-size:16px;margin-top:0;">Latest Verified Tenders</h2>
-      <div style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;font-size:12px;"><b>1. UNDP Global RFPs</b> &bull; ID: BID-98004</div>
-      <div style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;font-size:12px;"><b>2. The World Bank Group Procurement</b> &bull; ID: BID-97218</div>
-      <div style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;font-size:12px;"><b>3. ADB CMS Infrastructure Notices</b> &bull; ID: BID-97219</div>
-      <a href="/tenders" class="btn-full">VIEW ALL 10 TENDERS &rarr;</a>
-    </div>
+    <!-- Latest Verified Tenders moved exclusively under Tenders pill (/tenders) -->
 
     <!-- Section 8: Directory Preview (4 Featured) -->
     <div class="sec">
       <h2 style="font-size:16px;margin-top:0;">Directory Preview</h2>
       <div class="grid2">
         <a href="/directory/technology-software" style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:12px;font-weight:bold;text-decoration:none;">01. Technology &amp; Software</a>
-        <a href="/directory/construction-infrastructure" style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:12px;font-weight:bold;text-decoration:none;">03. Construction &amp; Infra</a>
+        <a href="/directory/construction-infrastructure" style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:12px;font-weight:bold;text-decoration:none;">02. Construction &amp; Infra</a>
         <a href="/directory/banking-finance" style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:12px;font-weight:bold;text-decoration:none;">04. Banking &amp; Finance</a>
         <a href="/directory/education-scholarships" style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:12px;font-weight:bold;text-decoration:none;">05. Education &amp; Scholarships</a>
       </div>
