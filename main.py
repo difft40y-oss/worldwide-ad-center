@@ -28,7 +28,7 @@ class DBWrapper:
                 return
             except Exception as e:
                 self.err = str(e)
-        self.conn = sqlite3.connect(DB_PATH, check_same_thread=False)
+        self.conn = (lambda _c: (_c.execute('PRAGMA journal_mode=WAL'), _c.execute('PRAGMA busy_timeout=30000'), _c)[2])(sqlite3.connect(DB_PATH, check_same_thread=False))
         self.is_pg = False
     def execute(self, q, params=()):
         if self.is_pg:
@@ -5537,8 +5537,7 @@ document.addEventListener('DOMContentLoaded', () => {
 async def global_err_handler(request, exc):
     import traceback
     tb = traceback.format_exc()
-    last = [ln.strip() for ln in tb.splitlines() if ln.strip()][-3:]
-    return HTMLResponse("", status_code=500, headers={"X-WAC-Err": " | ".join(last)[:400]})
+    return HTMLResponse("", status_code=500)
 
 @app.exception_handler(404)
 async def not_found_redirect(request, exc):
