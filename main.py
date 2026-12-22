@@ -1803,6 +1803,22 @@ async def home_hub(db: DBWrapper = Depends(get_db)):
       </div>
     </div>
 
+        <div class="sec" style="background:linear-gradient(145deg,#f0f9ff 0%,#fefce8 55%,#f0fdf4 100%) !important;border:1.5px solid #7dd3fc !important;">
+      <details>
+        <summary style="cursor:pointer;font-size:14px;font-weight:800;color:#0f172a;list-style:none;display:flex;justify-content:space-between;align-items:center;">
+          <span>Explore All Public Pages</span>
+          <span style="font-size:12px;color:#0f766e;text-decoration:underline;">See More &#9662;</span>
+        </summary>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+          <a href="/advertise/booking" style="padding:10px;border-radius:10px;background:#dcfce7;border:1px solid #4ade80;color:#0f172a;font-size:12px;font-weight:700;text-decoration:none;">Booking Wizard &rarr;</a>
+          <a href="/outreach" style="padding:10px;border-radius:10px;background:#ffedd5;border:1px solid #fb923c;color:#0f172a;font-size:12px;font-weight:700;text-decoration:none;">Outreach &amp; Grants &rarr;</a>
+          <a href="/guide" style="padding:10px;border-radius:10px;background:#e0f2fe;border:1px solid #38bdf8;color:#0f172a;font-size:12px;font-weight:700;text-decoration:none;">Platform Guide &rarr;</a>
+          <a href="/faq" style="padding:10px;border-radius:10px;background:#f3e8ff;border:1px solid #c084fc;color:#0f172a;font-size:12px;font-weight:700;text-decoration:none;">FAQ &amp; Policies &rarr;</a>
+          <a href="/status" style="padding:10px;border-radius:10px;background:#ffe4e6;border:1px solid #fb7185;color:#0f172a;font-size:12px;font-weight:700;text-decoration:none;">Status Lookup &rarr;</a>
+          <a href="/sectors" style="padding:10px;border-radius:10px;background:#fef9c3;border:1px solid #eab308;color:#0f172a;font-size:12px;font-weight:700;text-decoration:none;">35 Sectors Index &rarr;</a>
+        </div>
+      </details>
+    </div>
     {FOOTER}</div><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/campaigns", response_class=HTMLResponse)
@@ -3094,7 +3110,7 @@ async def admin_command_center(db: DBWrapper = Depends(get_db)):
     alert(d.message || d.detail);
     loadBlockBookings();
   }}
-</script>{FOOTER}
+</script><div id="wacAdminFullUrls"></div><script src="/static/wac-admin-urls.js"></script>{FOOTER}
     <script>async function dlBackup(){{const pin=document.getElementById('apin').value;if(!pin){{alert('Enter Admin PIN first!');return;}}window.location.href='/api/v1/backup.json?pin='+encodeURIComponent(pin);}}
     async function upBackup(inp){{const pin=document.getElementById('apin').value;if(!pin){{alert('Enter Admin PIN first!');return;}}const f=inp.files.item(0);if(!f)return;const txt=await f.text();const data=JSON.parse(txt);data.pin=pin;const r=await fetch('/api/v1/restore-backup',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify(data)}});const d=await r.json();document.getElementById('ares').innerText=d.message||d.detail;if(r.ok)setTimeout(()=>location.reload(),1200);}}
     async function act(kind,id,action){{const pin=document.getElementById('apin').value;if(!pin){{alert('Enter Admin PIN first!');return;}}const r=await fetch('/api/v1/admin-action',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{pin:pin,kind:kind,item_id:id,action:action}})}});const d=await r.json();document.getElementById('ares').innerText=d.message||d.detail;if(r.ok)setTimeout(()=>location.reload(),900);}}</script><div id="bidModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.85);z-index:9999;align-items:center;justify-content:center;padding:16px;">
