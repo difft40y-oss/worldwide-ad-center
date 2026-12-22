@@ -28,7 +28,7 @@ class DBWrapper:
                 return
             except Exception as e:
                 self.err = str(e)
-        self.conn = (lambda _c: (_c.execute('PRAGMA busy_timeout=30000'), _c)[1])(sqlite3.connect(DB_PATH, check_same_thread=False))
+        self.conn = sqlite3.connect(DB_PATH, timeout=30.0, check_same_thread=False)
         self.is_pg = False
     def execute(self, q, params=()):
         if self.is_pg:
