@@ -320,7 +320,7 @@ def init_db():
     db.execute("CREATE TABLE IF NOT EXISTS careers (app_id TEXT PRIMARY KEY, role TEXT, name TEXT, region TEXT, contact TEXT, pitch TEXT, ts INTEGER);")
     db.execute("DELETE FROM editorial WHERE ed_id='ED-101'")
     if db.execute("SELECT COUNT(*) FROM editorial").fetchone().__getitem__(0) == 0:
-        db.execute("INSERT INTO editorial (id, ed_id, title, body, status) VALUES ('ED-102', ?, ?, ?, 'published') ON CONFLICT DO NOTHING", ("ED-102", "Multi-Language & Cross-Border Outreach Playbook for Institutions & Brands", "Combining localized landing pages, verified trust badges, and multi-currency billing (USD ($), USD, INR, EUR) to convert international audiences."))
+        db.execute("INSERT OR IGNORE INTO editorial (ed_id, title, body, status) VALUES (?, ?, ?, 'published')", ("ED-102", "Multi-Language & Cross-Border Outreach Playbook for Institutions & Brands", "Combining localized landing pages, verified trust badges, and multi-currency billing (USD ($), USD, INR, EUR) to convert international audiences."))
     db.execute("CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY, default_wallet TEXT, cpc_rate REAL, qr_img TEXT);")
     try:
         db.execute("ALTER TABLE settings ADD COLUMN qr_img TEXT;")
