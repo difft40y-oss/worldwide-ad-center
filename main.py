@@ -3423,7 +3423,7 @@ async def interactive_guide_tour(db: DBWrapper = Depends(get_db)):
     <div id="step5" class="tour-card">
       <div style="font-size:11px;color:#38bdf8;font-weight:bold;">STEP 5 OF 5 &bull; PUBLIC VERIFICATION</div>
       <h2 style="font-size:17px;margin:6px 0;">5. Status — Track Your Campaign, Booking or BID ID</h2>
-      <p style="font-size:13px;">Enter any reference ID (<code>AD-...</code>, <code>BLK-...</code>, <code>BID-...</code>, <code>HSK-...</code>, or <code>MSG-...</code>) on <code>/status</code> anytime for instant live verification.</p>
+      <p style="font-size:13px;">Enter any reference ID (<code>AD-...</code>, <code>BLK-...</code>, <code>BID-...</code>, <code></code>, or <code>MSG-...</code>) on <code>/status</code> anytime for instant live verification.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
         <button id="btn5" type="button" class="t-btn" data-label="Finish Tour" onclick="finishTour()">Finish Tour</button>
         <button type="button" class="skip-btn" onclick="skipTour()">Skip Tour</button>
@@ -3493,7 +3493,7 @@ async def deposit_hub(db: DBWrapper = Depends(get_db)):
       <a href="/deposit" style="background:#0d9488;color:#0f172a;text-align:center;padding:10px;border-radius:8px;font-weight:bold;font-size:12px;text-decoration:none;">&#128179; AD CREDITS PAYMENT</a>
       <a href="/payout-hub" style="background:#ffffff;color:#38bdf8;border:1px solid #38bdf8;text-align:center;padding:10px;border-radius:8px;font-weight:bold;font-size:12px;text-decoration:none;">&#128184; POST-APPROVAL ONLY</a>
     </div>
-    <div style="background:#f8fafc;border:1px solid #0d9488;border-radius:8px;padding:9px 11px;margin-bottom:10px;font-size:11px;color:#cbd5e1;"><b style="color:#0d9488;">&#128279; VERIFIED END-TO-END ESCROW CHAIN:</b><br>1. Advertiser Deposit &rarr; 2. Instant Payment Reference ID (HSK-...) &rarr; 3. Guarded Delivery &rarr; 4. Publisher Payout ID (AD-...)</div>
+    <div style="background:#f8fafc;border:1px solid #0d9488;border-radius:8px;padding:9px 11px;margin-bottom:10px;font-size:11px;color:#cbd5e1;"><b style="color:#0d9488;">&#128279; VERIFIED END-TO-END ESCROW CHAIN:</b><br>1. Advertiser Deposit &rarr; 2. Instant Payment Reference ID () &rarr; 3. Guarded Delivery &rarr; 4. Publisher Payout ID (AD-...)</div>
     <div class="box" style="border:1px solid #38bdf8;">
       <span style="background:#38bdf8;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">UNIFIED GLOBAL &amp; LOCAL GATEWAYS</span>
       <h2 style="margin-top:8px;">Submit Payment Reference After Admin Approval (No Instant Credit)</h2>
@@ -3566,7 +3566,7 @@ async def payout_hub_page(db: DBWrapper = Depends(get_db)):
       <a href="/deposit" style="background:#ffffff;color:#0d9488;border:1px solid #0d9488;text-align:center;padding:10px;border-radius:8px;font-weight:bold;font-size:12px;text-decoration:none;">&#128179; AD CREDITS PAYMENT</a>
       <a href="/payout-hub" style="background:#38bdf8;color:#0f172a;text-align:center;padding:10px;border-radius:8px;font-weight:bold;font-size:12px;text-decoration:none;">&#128184; POST-APPROVAL ONLY</a>
     </div>
-    <div style="background:#f8fafc;border:1px solid #0d9488;border-radius:8px;padding:9px 11px;margin-bottom:10px;font-size:11px;color:#cbd5e1;"><b style="color:#0d9488;">&#128279; VERIFIED END-TO-END ESCROW CHAIN:</b><br>1. Advertiser Deposit &rarr; 2. Instant Payment Reference ID (HSK-...) &rarr; 3. Guarded Delivery &rarr; 4. Publisher Payout ID (AD-...)</div>
+    <div style="background:#f8fafc;border:1px solid #0d9488;border-radius:8px;padding:9px 11px;margin-bottom:10px;font-size:11px;color:#cbd5e1;"><b style="color:#0d9488;">&#128279; VERIFIED END-TO-END ESCROW CHAIN:</b><br>1. Advertiser Deposit &rarr; 2. Instant Payment Reference ID () &rarr; 3. Guarded Delivery &rarr; 4. Publisher Payout ID (AD-...)</div>
     <div class="box" style="border:1px solid #0d9488;">
       <span style="background:#0d9488;color:#0f172a;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:bold;">VERIFIED ESCROW EARNINGS</span>
       <h2 style="margin-top:8px;">Available Ad Credits Pool: {avail} USD ($)</h2>
@@ -4303,7 +4303,7 @@ async def record_deposit_v2(req: dict, db: DBWrapper = Depends(get_db)):
     if dup:
         raise HTTPException(status_code=400, detail="Duplicate transaction reference already recorded.")
     did = "AD-" + uuid.uuid4().hex[:6].upper()
-    hsk = "HSK-" + uuid.uuid4().hex[:6].upper()
+    hsk = "AD-" + uuid.uuid4().hex[:6].upper()
     ts = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
     db.execute("INSERT INTO deposits (id, campaign_id, gateway, amount, txn_ref, handshake_id, status, ts) VALUES (?, ?, ?, ?, ?, ?, 'Pending Verification', ?)", (did, cid, gw, amt, ref, hsk, ts))
     db.commit()
