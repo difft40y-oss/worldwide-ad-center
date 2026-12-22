@@ -3381,7 +3381,7 @@ async def interactive_guide_tour(db: DBWrapper = Depends(get_db)):
     <div id="step1" class="tour-card active-step">
       <div style="font-size:11px;color:#38bdf8;font-weight:bold;">STEP 1 OF 5 &bull; OVERVIEW</div>
       <h2 style="font-size:17px;margin:6px 0;">1. Home — What is Worldwide Ad Center (WAC)?</h2>
-      <p style="font-size:13px;">WAC connects verified advertisers, institutions, and tender desks with multilingual publishers across 14 languages using ad credits-protected CPC/CPV campaigns and verified B1–B4 ad blocks.</p>
+      <p style="font-size:13px;">1. Submit — WAC is an advertising and listing platform across 14 languages with flat $2.50 USD / €2.50 EUR verified click rates and B1–B4 ad blocks.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
         <button id="btn1" type="button" class="t-btn" data-label="Start Tour" onclick="advanceStep(1, 2)">Start Tour</button>
         <button type="button" class="skip-btn" onclick="skipTour()">Skip Tour</button>
@@ -3403,14 +3403,14 @@ async def interactive_guide_tour(db: DBWrapper = Depends(get_db)):
       <h2 style="font-size:17px;margin:6px 0;">3. Directory — 35 Global Sectors &amp; Categories</h2>
       <p style="font-size:13px;">Explore 35 specialized industry directories (from Education &amp; Software to Energy, Healthcare &amp; Public Tenders) localized across 14 languages.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
-        <button id="btn3" type="button" class="t-btn" data-label="Next: Deposit" onclick="advanceStep(3, 4)">Next: Deposit</button>
+        <button id="btn3" type="button" class="t-btn" data-label="Next: Payment" onclick="advanceStep(3, 4)">Next: Payment</button>
         <button type="button" class="skip-btn" onclick="skipTour()">Skip Tour</button>
       </div>
     </div>
 
     <div id="step4" class="tour-card">
-      <div style="font-size:11px;color:#38bdf8;font-weight:bold;">STEP 4 OF 5 &bull; ESCROW &amp; SETTLEMENT</div>
-      <h2 style="font-size:17px;margin:6px 0;">4. Deposit + Payout-Hub — How Payment Works</h2>
+      <div style="font-size:11px;color:#38bdf8;font-weight:bold;">STEP 4 OF 5 &bull; PRIVATE PAYMENT &amp; AD CREDITS</div>
+      <h2 style="font-size:17px;margin:6px 0;">4. Ad Credits Payment — Private Instructions After Approval</h2>
       <p style="font-size:13px;">Advertisers fund ad credits via PayPal, Wise, Western Union, or Bank SWIFT on <code>/deposit</code>; publishers withdraw verified earnings on <code>/payout-hub</code>.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
         <button id="btn4" type="button" class="t-btn" data-label="Next: Status" onclick="advanceStep(4, 5)">Next: Status</button>
@@ -4764,7 +4764,7 @@ WAC_SOCIAL_AND_GATEWAYS_BAR = """
     <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" style="background:#f8fafc;color:#f87171;border:1px solid #f87171;padding:6px 10px;border-radius:7px;font-size:11px;font-weight:bold;text-decoration:none;">&#9654; YouTube</a>
     <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" style="background:#f8fafc;color:#93c5fd;border:1px solid #93c5fd;padding:6px 10px;border-radius:7px;font-size:11px;font-weight:bold;text-decoration:none;">&#128188; LinkedIn</a>
   </div>
-  <div style="font-size:11px;font-weight:bold;color:#0d9488;margin-bottom:8px;">SUPPORTED ESCROW &amp; SETTLEMENT GATEWAYS (OPENS IN NEW TAB)</div>
+  <div style="font-size:11px;font-weight:bold;color:#0d9488;margin-bottom:8px;">SUPPORTED PRIVATE PAYMENT &amp; AD CREDITS GATEWAYS (OPENS IN NEW TAB)</div>
   <div style="display:flex;flex-wrap:wrap;gap:6px;">
     <a href="https://paypal.com" target="_blank" rel="noopener noreferrer" style="background:#f8fafc;color:#38bdf8;border:1px solid #334155;padding:6px 10px;border-radius:7px;font-size:11px;font-weight:bold;text-decoration:none;">&#128179; PayPal</a>
     <a href="https://wise.com" target="_blank" rel="noopener noreferrer" style="background:#f8fafc;color:#0d9488;border:1px solid #334155;padding:6px 10px;border-radius:7px;font-size:11px;font-weight:bold;text-decoration:none;">&#127760; Wise</a>
