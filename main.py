@@ -5559,39 +5559,3 @@ async def wac_legacy_text_scrubber(request: Request, call_next):
         hdrs = {k: v for k, v in resp.headers.items() if k.lower() != "content-length"}
         return _Resp(content=text, status_code=resp.status_code, headers=hdrs, media_type=resp.media_type)
     return resp
-
-
-class _WacFinalScrubber:
-    def __init__(self, inner):
-        self.inner = inner
-
-    async def __call__(self, scope, receive, send):
-        if scope.get("type") != "http" or scope.get("path", "").rstrip("/") not in ("/guide", "/deposit", "/ads-policy"):
-            await self.inner(scope, receive, send)
-            return
-        chunks = []
-        start_msg = None
-        async def capture(message):
-            nonlocal start_msg
-            if message["type"] == "http.response.start":
-                start_msg = message
-            elif message["type"] == "http.response.body":
-                chunks.append(message.get("body", b""))
-                if not message.get("more_body", False):
-                    import re as _re
-                    txt = b"".join(chunks).decode("utf-8", "ignore")
-                    txt = _re.sub(r"<code>\s*HSK-\.\.\.\s*</code>,?\s*", "", txt, flags=_re.I)
-                    txt = _re.sub(r"HSK-\.\.\.,?\s*", "", txt, flags=_re.I)
-                    txt = _re.sub(r"HSK-", "AD-", txt, flags=_re.I)
-                    txt = _re.sub(r"ADSENSE", "SPONSORED DISCLOSURE", txt, flags=_re.I)
-                    out = txt.encode("utf-8")
-                    hdrs = [(k, v) for k, v in start_msg.get("headers", []) if k.lower() != b"content-length"]
-                    hdrs.append((b"content-length", str(len(out)).encode("ascii")))
-                    start_msg["headers"] = hdrs
-                    await send(start_msg)
-                    await send({"type": "http.response.body", "body": out, "more_body": False})
-            else:
-                await send(message)
-        await self.inner(scope, receive, capture)
-
-app = _WacFinalScrubber(app)
