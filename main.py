@@ -3509,13 +3509,7 @@ async def deposit_hub(db: DBWrapper = Depends(get_db)):
     <div class="box" style="border:1px solid #0d9488;">
       <h3>Instant Payment Payment Reference Verification</h3>
       <input id="dpCid" value="AD-1" placeholder="Campaign ID (e.g. AD-1)">
-      <select id="dpGw">
-        <option value="PayPal">PayPal</option>
-        <option value="Wise">Wise (TransferWise)</option>
-        <option value="Western Union (MTCN)">Western Union (MTCN)</option>
-        <option value="SWIFT Bank Wire">International SWIFT Bank Wire</option>
-        <option value="Wise Business Gateway">Wise Business Gateway</option>
-      </select>
+      <select id="dpGw"><option value="PayPal">PayPal</option><option value="Wise">Wise</option><option value="Western Union">Western Union</option><option value="SWIFT">SWIFT</option></select>
       <input id="dpAmt" type="number" value="1250" placeholder="Amount (USD ($) equivalent, e.g. 1250)">
       <input id="dpRef" placeholder="Transaction ID / MTCN / Wire Reference (Required)">
       <button type="button" class="btn" onclick="submitPayment Reference()">GENERATE INSTANT HANDSHAKE &amp; CREDIT ESCROW</button>
@@ -3576,13 +3570,7 @@ async def payout_hub_page(db: DBWrapper = Depends(get_db)):
       <h2 style="margin-top:8px;">Available Ad Credits Pool: {avail} USD ($)</h2>
       <p style="font-size:12px;color:#cbd5e1;">Request direct payout to PayPal, Wise, Western Union, SWIFT Bank Wire, or Wise with an Instant Payout Payment Reference ID:</p>
       <input id="poRec" placeholder="Full Legal / Account Holder Name">
-      <select id="poGw">
-        <option value="PayPal">PayPal (Global Email)</option>
-        <option value="Wise">Wise (Global Multi-Currency)</option>
-        <option value="Western Union">Western Union Cash Pickup</option>
-        <option value="SWIFT Bank Wire">International SWIFT Bank Wire</option>
-        <option value="Wise">Wise Mobile Wallet</option>
-      </select>
+      <select id="poGw"><option value="PayPal">PayPal</option><option value="Wise">Wise</option><option value="Western Union">Western Union</option><option value="SWIFT">SWIFT</option></select>
       <input id="poAcct" placeholder="Payout Email, IBAN/SWIFT, Country/City, or Wise ID">
       <input id="poAmt" type="number" value="{avail if avail > 0 else 500}" placeholder="Payout Amount (USD ($))">
       <button type="button" class="btn" onclick="reqPayout()">INITIATE INSTANT PAYOUT HANDSHAKE</button>
@@ -4845,7 +4833,7 @@ async def advertise_booking_page(block: str = "B1"):
 
       <!-- Step 1: Max 5 Fields -->
       <div id="bkStep1">
-        <h3 style="font-size:14px;margin-top:0;">Step 1 of 3 — Sponsor &amp; Schedule (5 Fields)</h3>
+        <h3 style="font-size:14px;margin-top:0;">Step 1 of 3 — Sponsor &amp; Schedule (6 Fields)</h3>
         <label style="font-size:12px;font-weight:bold;">1. Advertiser Name * (Must match payment name)</label>
         <input id="bkName" placeholder="Full Name">
         <label style="font-size:12px;font-weight:bold;">2. Contact Email * (For Admin &amp; expiry alerts)</label>
@@ -4854,14 +4842,14 @@ async def advertise_booking_page(block: str = "B1"):
         <input id="bkOrg" placeholder="Company / Institution or leave blank">
         <label style="font-size:12px;font-weight:bold;">4. Choose Active Ad Block (B1–B4) *</label>
         <select id="bkBlock" onchange="syncBlockMeta()">
-          <option value="B1" {"selected" if sel_b=="B1" else ""}>B1 Blue — Header Top (Premium)</option>
-          <option value="B2" {"selected" if sel_b=="B2" else ""}>B2 Green — Middle Directory (Standard)</option>
-          <option value="B3" {"selected" if sel_b=="B3" else ""}>B3 Orange — Sidebar Guide (Standard)</option>
-          <option value="B4" {"selected" if sel_b=="B4" else ""}>B4 Purple — Bottom Home (Budget)</option>
+          <option value="B1" {"selected" if sel_b=="B1" else ""}>B1 Mint — Top Home (Premium)</option>
+          <option value="B2" {"selected" if sel_b=="B2" else ""}>B2 Apricot — Mid Directory (Standard)</option>
+          <option value="B3" {"selected" if sel_b=="B3" else ""}>B3 Sky — Side Guide (Standard)</option>
+          <option value="B4" {"selected" if sel_b=="B4" else ""}>B4 Rose — Bottom Home (Budget)</option>
         </select>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <div><label style="font-size:12px;font-weight:bold;">5a. Duration *</label>
-            <select id="bkDur" onchange="syncBlockMeta()"><option value="Day">Day</option><option value="Week" selected>Week</option><option value="Month">Month</option><option value="3M">3M</option><option value="6M">6M</option><option value="Yearly">Yearly</option></select>
+            <select id="bkDur" onchange="syncBlockMeta()"><option value="Day">Day</option><option value="Week" selected>Week</option><option value="Month">Month</option></select>
           </div>
           <div><label style="font-size:12px;font-weight:bold;">5b. Start Date *</label>
             <input id="bkStart" type="date" min="{tomorrow}" value="{tomorrow}">
@@ -4889,10 +4877,10 @@ async def advertise_booking_page(block: str = "B1"):
         <h3 style="font-size:14px;margin-top:0;">Step 3 of 3 — Ad Credits Payment &amp; Agreement (4 Fields)</h3>
         <div id="bkPaySummary" style="padding:10px;border-radius:8px;background:#e0f2fe;border:1px solid #38bdf8;font-size:12px;font-weight:bold;margin-bottom:10px;"></div>
         <label style="font-size:12px;font-weight:bold;">1. Payment Method *</label>
-        <select id="bkPayMethod"><option value="Wise">Wise</option><option value="PayPal">PayPal</option><option value="Wise">Wise</option><option value="PayPal">PayPal</option><option value="Western Union">Western Union</option><option value="Bank">SWIFT / Bank Wire</option></select>
-        <label style="font-size:12px;font-weight:bold;">2. Paid Amount (USD $) * (Must match USD tariff) (Must match tariff)</label>
+        <select id="bkPayMethod"><option value="PayPal">PayPal</option><option value="Wise">Wise</option><option value="Western Union">Western Union</option><option value="SWIFT">SWIFT</option></select>
+        <label style="font-size:12px;font-weight:bold;">2. Paid Amount (USD $) * (Matches USD tariff after Admin approval)</label>
         <input id="bkPaidAmt" type="number" placeholder="Exact USD ($) amount paid">
-        <label style="font-size:12px;font-weight:bold;">3. Payment Proof * (Transaction ID / Receipt Ref)</label>
+        <label style="font-size:12px;font-weight:bold;">3. Payment Reference (Submit after Admin sends private payment instructions)</label>
         <input id="bkProof" placeholder="Transaction ID or Receipt Reference">
         <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:bold;margin:8px 0 12px 0;">
           <input id="bkAgree" type="checkbox" style="width:auto;margin:0;">
