@@ -395,8 +395,8 @@ def render_nav(active_title: str, breadcrumb: str = "Home"):
             </div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;position:relative;">
-            <button type="button" onclick="var nb=document.getElementById('wacNotifBox');nb.style.display=nb.style.display==='block'?'none':'block';" aria-label="Notifications" style="position:relative;background:#f8fafc;color:#f59e0b;border:1px solid #475569;border-radius:8px;width:36px;height:36px;font-size:15px;cursor:pointer;flex-shrink:0;">&#128276;<span id="wacNotifDot" style="position:absolute;top:6px;right:6px;width:8px;height:8px;background:#0d9488;border-radius:50%;"></span></button>
-            <div id="wacNotifBox" style="display:none;position:absolute;right:44px;top:46px;width:265px;background:#f8fafc;border:1px solid #f59e0b;border-radius:10px;padding:12px;z-index:1000;box-shadow:0 10px 25px rgba(0,0,0,0.75);"><div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:linear-gradient(135deg,#fefce8,#ffedd5);border-bottom:1px solid #fdba74;"><b style="font-size:12px;color:#0f172a;">Menu</b><button type="button" id="wac-drawer-x" onclick="this.parentElement.parentElement.style.display=\'none\'" style="width:28px !important;min-width:28px !important;height:28px !important;min-height:28px !important;padding:0 !important;background:#ffe4e6 !important;color:#881337 !important;border:1px solid #fb7185 !important;border-radius:6px !important;font-weight:bold;">&times;</button></div><div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:linear-gradient(135deg,#fefce8,#ffedd5);border-bottom:1px solid #fdba74;"><b style="font-size:12px;color:#0f172a;">Menu</b><button type="button" onclick="this.parentElement.parentElement.style.display=\'none\'" style="width:28px !important;min-width:28px !important;height:28px !important;min-height:28px !important;padding:0 !important;background:#ffe4e6 !important;color:#881337 !important;border:1px solid #fb7185 !important;border-radius:6px !important;font-weight:bold;">&times;</button></div>
+            
+            <div id="wacNotifBox" style="display:none;position:absolute;right:44px;top:46px;width:265px;background:#f8fafc;border:1px solid #f59e0b;border-radius:10px;padding:12px;z-index:1000;box-shadow:0 10px 25px rgba(0,0,0,0.75);"><div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:linear-gradient(135deg,#fefce8,#ffedd5);border-bottom:1px solid #fdba74;"><b style="font-size:12px;color:#0f172a;">Menu</b><button type="button" id="wac-drawer-x" onclick="this.parentElement.parentElement.style.display=\'none\'" style="width:28px !important;min-width:28px !important;height:28px !important;min-height:28px !important;padding:0 !important;background:#ffe4e6 !important;color:#881337 !important;border:1px solid #fb7185 !important;border-radius:6px !important;font-weight:bold;">&times;</button></div>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
                 <b style="color:#f59e0b;font-size:11px;">&#128276; INSTANT ALERTS &amp; UPDATES</b>
                 <button type="button" onclick="document.getElementById('wacNotifBox').style.display='none'" style="background:none;border:none;color:#94a3b8;font-size:14px;cursor:pointer;">&times;</button>
@@ -405,7 +405,7 @@ def render_nav(active_title: str, breadcrumb: str = "Home"):
               <div style="font-size:11px;color:#e2e8f0;padding:6px 0;border-bottom:1px solid #1e293b;">&#127758; <b>Supported Payment Gateways:</b> PayPal, Wise, Western Union, SWIFT &amp; Wise ready.</div>
               <div style="font-size:11px;color:#e2e8f0;padding:6px 0;">&#128640; <b>4-Step Ad Wizard:</b> Plan, Create, Publish &amp; Track campaigns in <a href="/advertise" style="color:#38bdf8;">/advertise</a>.</div>
             </div>
-            <button onclick="var m=document.getElementById('wacMenu');m.style.display=m.style.display==='block'?'none':'block';" aria-label="Menu" style="background:#f8fafc;color:#38bdf8;border:1px solid #475569;border-radius:8px;width:40px;height:40px;font-size:18px;font-weight:bold;cursor:pointer;">&#8942;</button>
+            
             <div id="wacMenu" style="display:none;position:absolute;right:0;top:42px;background:#f8fafc;border:1px solid #38bdf8;border-radius:10px;min-width:235px;z-index:999;box-shadow:0 10px 25px rgba(0,0,0,0.7);font-size:12px;">
       
       
@@ -432,8 +432,8 @@ def render_nav(active_title: str, breadcrumb: str = "Home"):
         <div style="font-size:11px;color:#94a3b8;">Section: <b style="color:#fff;">{active_title}</b></div>
         <div style="display:flex;align-items:center;gap:6px;margin-top:6px;">
       <button type="button" onclick="if(history.length>1)history.back();else location.href='/';" style="background:#f8fafc;border:1px solid #475569;color:#38bdf8;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:bold;cursor:pointer;white-space:nowrap;">&#9664; Back</button>
-      <button type="button" onclick="history.forward();" style="background:#f8fafc;border:1px solid #475569;color:#38bdf8;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:bold;cursor:pointer;white-space:nowrap;"><span>Forward</span> &#9654;</button>
-      <select id="langSel" onchange="applyLang(this.value)" style="width:100%;padding:9px 12px;border-radius:10px;border:1.5px solid #eab308;background:linear-gradient(135deg,#fefce8 0%,#fef08a 100%);color:#0f172a;font-weight:700;font-size:13px;" onchange="wacTranslatePage(this.value)">
+      
+      <div style="display:flex;align-items:center;gap:8px;width:100%;margin-top:6px;"><div style="flex:1;min-width:0;"><select id="langSel" onchange="applyLang(this.value)" style="width:100%;padding:9px 12px;border-radius:10px;border:1.5px solid #eab308;background:linear-gradient(135deg,#fefce8 0%,#fef08a 100%);color:#0f172a;font-weight:700;font-size:13px;" onchange="wacTranslatePage(this.value)">
             <option value="en">&#127760; English</option><option value="ne">🌐 नेपाली (Nepali)</option><option value="hi">🇮🇳 हिन्दी (Hindi)</option><option value="bn">🇧🇩 বাংলা (Bengali)</option>
             <option value="zh">&#127464;&#127475; 中文 (Chinese)</option>
             <option value="ja">&#127471;&#127477; 日本語 (Japanese)</option>
@@ -445,7 +445,7 @@ def render_nav(active_title: str, breadcrumb: str = "Home"):
                     <option value="ru">&#127479;&#127482; Русский (Russian)</option>
                     <option value="de">&#127465;&#127466; Deutsch (German)</option>
                     <option value="pt">&#127477;&#127481; Português (Portuguese)</option>
-        </select></div>
+        </select></div><div style="display:flex;align-items:center;gap:6px;flex-shrink:0;"><button type="button" onclick="var nb=document.getElementById('wacNotifBox');nb.style.display=nb.style.display==='block'?'none':'block';" aria-label="Notifications" style="position:relative;background:#f8fafc;color:#f59e0b;border:1px solid #475569;border-radius:8px;width:36px;height:36px;font-size:15px;cursor:pointer;flex-shrink:0;">&#128276;<span id="wacNotifDot" style="position:absolute;top:6px;right:6px;width:8px;height:8px;background:#0d9488;border-radius:50%;"></span></button><button onclick="var m=document.getElementById('wacMenu');m.style.display=m.style.display==='block'?'none':'block';" aria-label="Menu" style="background:#f8fafc;color:#38bdf8;border:1px solid #475569;border-radius:8px;width:40px;height:40px;font-size:18px;font-weight:bold;cursor:pointer;">&#8942;</button></div></div></div>
     </div>
     <script>
     const exitLbl = {{
@@ -5463,7 +5463,7 @@ document.addEventListener('change', (e) => {
   }
 });
 document.addEventListener('click', (e) => {
-  const m = document.getElementById('wac-dots-menu');
+  const m = document.getElementById('wacMenu');
   if(m && m.style.display === 'block' && !m.contains(e.target) && !e.target.closest('button')){
     m.style.display = 'none';
   }
