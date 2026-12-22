@@ -1622,7 +1622,9 @@ def build_unique_light_bg_css(path: str) -> str:
         background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%) !important;
         border: 1.5px solid #c084fc !important;
       }
-    </style>"""
+    
+      div:has(> div:last-child) { box-sizing: border-box; }
+</style>"""
     return css.replace("__SVG__", enc_svg).replace("__GRAD__", scene_grad).replace("__HUE__", hue)
 
 @app.middleware("http")
@@ -1889,17 +1891,17 @@ async def advertise_portal(db: DBWrapper = Depends(get_db)):
       <h3 style="margin-top:8px;">Format, Flat Rate, Daily Cap &amp; Fixed 35-Sector Targeting</h3>
       <label style="font-size:11px;color:#94a3b8;">Primary Ad Format &amp; Verified Rate:</label>
       <select id="p1Fmt" onchange="calcP1()" style="width:100%;padding:9px;margin:4px 0 8px 0;border-radius:8px;border:1px solid #0d9488;background:#f8fafc;color:#fff;font-size:12px;">
-        <option value="2.50|Search & Web Display">1. Search &amp; Web Display (Text/Banners) — 2.50 USD ($)/Click</option>
-        <option value="3.00|E-Commerce Product">2. E-Commerce Product Listings — 3.00 USD ($)/Click</option>
-        <option value="3.50|Social Feed & Reels">3. Social Feed, Stories &amp; Reels — 3.50 USD ($)/Click</option>
-        <option value="4.50|Vertical Video 9:16">4. Full-Screen Vertical Video (Gen Z/Millennials) — 4.50 USD ($)/View-Click</option>
-        <option value="6.00|B2B Enterprise">5. B2B Enterprise &amp; Direct Outreach — 6.00 USD ($)/Action</option>
+        <option value="2.50|Search & Web Display">1. Search &amp; Web Display (Text/Banners) — $2.50 USD / €2.50 EUR / Click</option>
+        <option value="3.00|E-Commerce Product">2. E-Commerce Product Listings — $2.50 USD / €2.50 EUR / Click</option>
+        <option value="3.50|Social Feed & Reels">3. Social Feed, Stories &amp; Reels — $2.50 USD / €2.50 EUR / Click</option>
+        <option value="4.50|Vertical Video 9:16">4. Full-Screen Vertical Video (Gen Z/Millennials) — $2.50 USD / €2.50 EUR / Click</option>
+        <option value="6.00|B2B Enterprise">5. B2B Enterprise &amp; Direct Outreach — $2.50 USD / €2.50 EUR / Click</option>
       </select>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
         <div>
           <label style="font-size:11px;color:#94a3b8;">Axis A — Language / Region:</label>
           <select id="p1Lang" style="width:100%;padding:8px;margin:4px 0 8px 0;border-radius:8px;border:1px solid #334155;background:#f8fafc;color:#fff;font-size:11px;">
-            <option>Worldwide Global (All 14 Languages)</option><option>English</option><option>Chinese (中文)</option><option>Japanese (日本語)</option><option>Korean (한국어)</option><option>Spanish (Español)</option><option>Arabic (العربية)</option><option>Dutch (Nederlands)</option><option>French (Français)</option><option>Russian (Русский)</option><option>German (Deutsch)</option><option>Portuguese (Português)</option>
+            <option>Worldwide Global (All 14 Languages)</option><option>English</option><option>Nepali (नेपाली)</option><option>Hindi (हिन्दी)</option><option>Bengali (বাংলা)</option><option>Chinese (中文)</option><option>Japanese (日本語)</option><option>Korean (한국어)</option><option>Spanish (Español)</option><option>Arabic (العربية)</option><option>Dutch (Nederlands)</option><option>French (Français)</option><option>Russian (Русский)</option><option>German (Deutsch)</option><option>Portuguese (Português)</option>
           </select>
         </div>
         <div>
@@ -1925,7 +1927,7 @@ async def advertise_portal(db: DBWrapper = Depends(get_db)):
       <input type="range" id="p1Slider" min="100" max="10000" step="100" value="500" oninput="calcP1()" style="width:100%;accent-color:#0d9488;margin:6px 0;">
       <div style="background:#f8fafc;padding:10px;border-radius:8px;border:1px solid #334155;font-size:11px;">
         <div style="display:flex;justify-content:space-between;"><span>Total Ad Credits Estimate:</span><b id="p1Npr" style="color:#0d9488;">1,250.00 USD ($)</b></div>
-        <div style="display:flex;justify-content:space-between;margin-top:4px;"><span>FX Equivalents:</span><b id="p1Fx" style="color:#38bdf8;">$9.36 USD | €8.62 EUR | ¥1,425 JPY | ₩12,875 KRW</b></div>
+        <div style="display:flex;justify-content:space-between;margin-top:4px;"><span>FX Equivalents:</span><b id="p1Fx" style="color:#38bdf8;">$1,250.00 USD | €1,250.00 EUR</b></div>
         <div style="color:#94a3b8;font-size:10px;margin-top:6px;">Master Billing Currency: USD ($) &bull; EUR (€) shown at matching numeric reference.<br>&#128737;&#65039; <b>Fraud &amp; Refund Protection:</b> Deduplicated click validation + daily spend cap enforced; verified invalid clicks auto-credited to ad credits.</div>
       </div>
     </div>
@@ -1936,7 +1938,7 @@ async def advertise_portal(db: DBWrapper = Depends(get_db)):
       const npr=act*rate;
       document.getElementById('p1Act').innerText=act.toLocaleString();
       document.getElementById('p1Npr').innerText=npr.toLocaleString(undefined,{{minimumFractionDigits:2,maximumFractionDigits:2}})+' USD ($)';
-      document.getElementById('p1Fx').innerText='$'+(npr/133.5).toFixed(2)+' USD | €'+(npr/145).toFixed(2)+' EUR | ¥'+Math.round(npr*1.14).toLocaleString()+' JPY | ₩'+Math.round(npr*10.3).toLocaleString()+' KRW';
+      document.getElementById('p1Fx').innerText='$'+(npr* 1).toFixed(2)+' USD | €'+(npr/145).toFixed(2)+' EUR | ¥'+Math.round(npr*1.14).toLocaleString()+' JPY | ₩'+Math.round(npr*10.3).toLocaleString()+' KRW';
     }}
     </script>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;"><a href="/deposit" style="background:#f8fafc;color:#f59e0b;border:1px solid #f59e0b;text-align:center;padding:9px;border-radius:8px;font-size:11px;font-weight:bold;text-decoration:none;">Step 3: Pay for Ad Credits &rarr;</a><a href="/advertiser-portal" style="background:#f8fafc;color:#c084fc;border:1px solid #c084fc;text-align:center;padding:9px;border-radius:8px;font-size:11px;font-weight:bold;text-decoration:none;">Step 4: Track Live Ads &rarr;</a></div>
