@@ -35,7 +35,7 @@ class DBWrapper:
             q = q.replace("?", "%s")
         cur = self.conn.cursor()
         try:
-            cur.execute(q, params)
+            _wac_safe_exec(cur, q, params)
         except Exception:
             if self.is_pg:
                 try: self.conn.rollback()
@@ -124,7 +124,34 @@ def sync_original_global_records(db):
             try: db.rollback()
             except Exception: pass
 
+
+def _wac_ensure_sqlite_compat():
+    try:
+        conn = sqlite3.connect(DB_PATH, timeout=30.0, check_same_thread=False)
+        cur = conn.cursor()
+        cols = [r[1] for r in cur.execute("PRAGMA table_info(tenders)").fetchall()]
+        if cols and "id" not in cols:
+            cur.execute("ALTER TABLE tenders ADD COLUMN id INTEGER")
+            cur.execute("UPDATE tenders SET id = rowid WHERE id IS NULL")
+            conn.commit()
+        conn.close()
+    except Exception:
+        pass
+
+
+def _wac_safe_exec(cur, q, params=()):
+    import time as _t
+    for _attempt in range(8):
+        try:
+            return _wac_safe_exec(cur, q, params)
+        except sqlite3.OperationalError as _e:
+            if "locked" in str(_e).lower() and _attempt < 7:
+                _t.sleep(0.25 * (_attempt + 1))
+                continue
+            raise
+
 def ensure_all_tables(db):
+    _wac_ensure_sqlite_compat()
     try:
         db.execute("""CREATE TABLE IF NOT EXISTS wac_admin_audit (
             id TEXT PRIMARY KEY,
