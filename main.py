@@ -390,7 +390,7 @@ def render_nav(active_title: str, breadcrumb: str = "Home"):
   <circle cx="164" cy="13" r="2" fill="#6366f1"/>
 </svg></a>
             <div>
-                <div style="background:transparent !important;border:none !important;box-shadow:none !important;padding:0 !important;font-size:13px;font-weight:800;color:#0f172a;letter-spacing:0.2px;white-space:nowrap;font-size:13px;"><span class="wac-steel-title" style="display:inline-block;font-weight:900;font-size:13.5px;letter-spacing:0.6px;line-height:1.15;background:linear-gradient(180deg,#f8fafc 0%,#cbd5e1 38%,#475569 52%,#e2e8f0 74%,#334155 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 1px 1px rgba(15,23,42,0.35));">WORLDWIDE AD CENTER</span></div>
+                <div style="background:transparent !important;border:none !important;box-shadow:none !important;padding:0 !important;font-size:13px;font-weight:800;color:#0f172a;letter-spacing:0.2px;white-space:nowrap;font-size:13px;"><span class="wac-steel-title" style="display:inline-block;font-weight:900;font-size:14px;letter-spacing:0.6px;line-height:1.15;background:linear-gradient(155deg,#020617 0%,#1e1b4b 28%,#4338ca 48%,#0f172a 64%,#312e81 84%,#020617 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 1px 0 rgba(255,255,255,0.85)) drop-shadow(0 1px 2px rgba(2,6,23,0.45));">WORLDWIDE AD CENTER</span></div>
                 
             </div>
         </div>
