@@ -4827,7 +4827,7 @@ async def advertise_booking_page(block: str = "B1"):
     <body><div class="wrap">{render_nav("Book Ad Block (B1–B4)", "Home / Advertise / Booking")}
     <div class="box">
       <h1 style="font-size:19px;margin:0 0 6px 0;">Book Verified Ad Block (B1–B4)</h1>
-      <div style="font-size:12px;margin-bottom:12px;">Flow: <b>1. Sponsor &amp; Slot &rarr; 2. Creative &amp; Link &rarr; 3. Ad Credits Payment &rarr; Admin Verify &rarr; Publish</b></div>
+      <div style="font-size:12px;margin-bottom:12px;">Flow: 1. Submit Slot &rarr; 2. Creative &amp; Link &rarr; 3. Ad Credits Request &rarr; Admin Approves &amp; Sends Private Payment Instructions &rarr; Verify &rarr; Publish (Sponsored)</b></div>
 
       <input type="text" id="website_hp" style="display:none;" tabindex="-1" autocomplete="off">
 
