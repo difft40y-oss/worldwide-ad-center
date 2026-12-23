@@ -5081,6 +5081,21 @@ async def create_block_booking(req: dict):
             "refund_note TEXT, created_at TEXT)"
         )
         db.commit()
+        for _col, _ctype in [
+            ("id", "TEXT"), ("block_code", "TEXT"), ("duration", "TEXT"), ("tariff_npr", "REAL"),
+            ("start_date", "TEXT"), ("end_date", "TEXT"), ("advertiser_name", "TEXT"), ("email_whatsapp", "TEXT"),
+            ("company_org", "TEXT"), ("ad_title", "TEXT"), ("media_data", "TEXT"), ("dest_link", "TEXT"),
+            ("payment_method", "TEXT"), ("payment_proof", "TEXT"), ("status", "TEXT"), ("admin_reason", "TEXT"),
+            ("refund_note", "TEXT"), ("created_at", "TEXT"),
+        ]:
+            try:
+                db.execute(f"ALTER TABLE wac_block_bookings ADD COLUMN {_col} {_ctype}")
+                db.commit()
+            except Exception:
+                try:
+                    db.conn.rollback()
+                except Exception:
+                    pass
         db.execute(
             "INSERT INTO wac_block_bookings (id, block_code, duration, tariff_npr, start_date, end_date, advertiser_name, email_whatsapp, company_org, ad_title, media_data, dest_link, payment_method, payment_proof, status, admin_reason, refund_note, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (bk_id, blk, dur, tariff, sd.isoformat(), ed.isoformat(), adv_name, email_wa, org, title, media, link, pay_m, proof, "Pending Approval - Payment After Review", mismatch_note, "", now_ts)
