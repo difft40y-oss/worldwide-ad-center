@@ -4991,7 +4991,7 @@ async def advertise_booking_page(block: str = "B1"):
         const res = await fetch('/api/v1/bookings/create', {{method:'POST', headers:{{'Content-Type':'application/json'}}, body:JSON.stringify(payload)}});
         const data = await res.json();
         const box = document.getElementById('bkResult');
-        if(!res.ok){{ box.innerHTML = `<div style="padding:10px;background:#fee2e2;border:1px solid #ef4444;border-radius:8px;color:#991b1b;"><b>Error:</b> ${{data.detail}}</div>`; return; }}
+        if(!res.ok){{ box.innerHTML = `<div style="padding:10px;background:#fee2e2;border:1px solid #ef4444;border-radius:8px;color:#991b1b;"><b>Error:</b> ${{typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail || data)}}</div>`; return; }}
         box.innerHTML = `<div style="padding:12px;background:#dcfce7;border:1.5px solid #16a34a;border-radius:10px;color:#166534;"><b>&#9989; Booking Submitted!</b><br>Tracker ID: <b>${{data.id}}</b> &bull; Status: <b>${{data.status}}</b><br>${{data.warning ? '<span style="color:#991b1b;font-weight:bold;">'+data.warning+'</span><br>' : ''}}<a href="/my-ads">Track in Advertiser Dashboard (/my-ads) &rarr;</a></div>`;
       }}
       syncBlockMeta();
@@ -5051,10 +5051,12 @@ async def create_block_booking(req: dict, request: Request, db: DBWrapper = Depe
     if link:
         if not link.startswith("https://") or any(s in link.lower() for s in ["bit.ly", "tinyurl.com", "t.co/", "goo.gl", "ow.ly", "is.gd", "rb.gy"]):
             raise HTTPException(status_code=400, detail="Destination Link must start with https:// and cannot be a short link.")
-    if pay_m not in ("PayPal", "Wise", "Western Union", "Wise", "PayPal", "Bank"):
+    if pay_m not in ("PayPal", "Wise", "Western Union", "SWIFT", "Bank"):
         raise HTTPException(status_code=400, detail="Select a valid payment method.")
-    if len(proof) < 4:
-        raise HTTPException(status_code=400, detail="Payment Proof (Screenshot or Transaction ID) is required.")
+    if not proof:
+        proof = "PENDING-APPROVAL"
+    elif len(proof) < 4:
+        raise HTTPException(status_code=400, detail="Payment Reference must be at least 4 characters or left blank until after Admin approval.")
     if not agreed:
         raise HTTPException(status_code=400, detail="You must agree to the Disclaimer + Ads Policy.")
 
