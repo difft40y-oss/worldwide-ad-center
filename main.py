@@ -5000,8 +5000,14 @@ async def advertise_booking_page(block: str = "B1"):
 from fastapi import Request as _FastAPIRequest
 @app.post("/api/v1/bookings/create")
 async def create_block_booking(request: _FastAPIRequest, db: DBWrapper = Depends(get_db)):
-    req = await request.json()
-    ensure_all_tables(db)
+    try:
+        req = await request.json()
+    except Exception as _je:
+        return JSONResponse(status_code=400, content={"detail": f"JSON error: {type(_je).__name__}: {_je}"})
+    try:
+        ensure_all_tables(db)
+    except Exception as _ee:
+        return JSONResponse(status_code=500, content={"detail": f"Table init error: {type(_ee).__name__}: {_ee}"})
     import datetime, secrets, string, time
     # Order #5f: Honeypot + Min 3s Fill Timer + Max 5 booking attempts / hour / IP
     if str(req.get("website_hp") or "").strip():
