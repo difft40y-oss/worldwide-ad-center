@@ -3349,6 +3349,7 @@ async def public_status_tracker(id: str = "", db: DBWrapper = Depends(get_db)):
     found = None
     if qid:
         queries = [
+            ("Ad Block Booking", "SELECT id, block_code, status, start_date, end_date FROM wac_block_bookings WHERE id=?", lambda r: (r[0], f"Block {r[1]} Reservation", r[2] or "Pending Approval", f"Schedule: {r[3]} to {r[4]}")),
             ("Campaign", "SELECT id, headline, body, active FROM ad_campaigns WHERE id=?", lambda r: (r[0], r[1], "Active / Live" if str(r[3])=="1" else "Pending Admin Approval", r[2])),
             ("Tender / RFP", "SELECT tender_id, title, budget, status FROM tenders WHERE tender_id=?", lambda r: (r[0], r[1], r[3] or "Open", f"Budget: {r[2]}")),
             ("Ad Credits Deposit", "SELECT id, gateway, amount, status, handshake_id FROM deposits WHERE id=? OR handshake_id=?", lambda r: (r[0], f"{r[1]} Ad Credits Deposit ({r[2]} USD ($))", r[3] or "Recorded", f"Payment Reference: {r[4] or 'Verified'}")),
@@ -3383,7 +3384,7 @@ async def public_status_tracker(id: str = "", db: DBWrapper = Depends(get_db)):
         </div>"""
     elif qid:
         res_html = f"""<div style="background:#f8fafc;border:1px solid #f59e0b;border-radius:10px;padding:12px;margin-top:14px;font-size:12px;color:#fcd34d;">
-          No record matched <b>{qid}</b> yet. Check exact ID (e.g., <code>AD-E2F4B3</code>, <code>BID-97217</code>, <code>MSG-5669E1</code>, <code>AD-...</code>, <code>AD-...</code>).
+          No record matched <b>{qid}</b> yet. Check exact ID (e.g., <code>AD-E2F4B3</code>, <code>BID-97217</code>, <code>MSG-5669E1</code>).
         </div>"""
 
     return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#f8fafc;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#ffffff;padding:16px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2,h3{{color:#fff;margin-top:0}}input{{width:100%;padding:12px;margin:6px 0 10px 0;border-radius:8px;border:1px solid #38bdf8;background:#f8fafc;color:#fff;box-sizing:border-box;font-size:14px}}.btn{{width:100%;padding:12px;background:#0d9488;color:#0f172a;border:none;border-radius:8px;font-weight:bold;font-size:13px;cursor:pointer}}</style></head>
@@ -4992,7 +4993,7 @@ async def advertise_booking_page(block: str = "B1"):
         const data = await res.json();
         const box = document.getElementById('bkResult');
         if(!res.ok){{ box.innerHTML = `<div style="padding:10px;background:#fee2e2;border:1px solid #ef4444;border-radius:8px;color:#991b1b;"><b>Error:</b> ${{typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail || data)}}</div>`; return; }}
-        box.innerHTML = `<div style="padding:12px;background:#dcfce7;border:1.5px solid #16a34a;border-radius:10px;color:#166534;"><b>&#9989; Booking Submitted!</b><br>Tracker ID: <b>${{data.id}}</b> &bull; Status: <b>${{data.status}}</b><br>${{data.warning ? '<span style="color:#991b1b;font-weight:bold;">'+data.warning+'</span><br>' : ''}}<a href="/my-ads" style="display:inline;min-height:0;padding:0;margin:0;border:none;background:transparent;box-shadow:none;color:#0f766e;font-weight:700;text-decoration:underline;">Track in Advertiser Dashboard (/my-ads) &rarr;</a></div>`;
+        box.innerHTML = `<div style="padding:12px;background:#dcfce7;border:1.5px solid #16a34a;border-radius:10px;color:#166534;"><b>&#9989; Booking Submitted!</b><br>Tracker ID: <b>${{data.id}}</b> &bull; Status: <b>${{data.status}}</b><br>${{data.warning ? '<span style="color:#991b1b;font-weight:bold;">'+data.warning+'</span><br>' : ''}}<a href="/my-ads" style="display:inline !important;min-height:0 !important;padding:0 !important;margin:0 !important;border:0 !important;outline:none !important;background:none !important;box-shadow:none !important;color:#0f766e !important;font-weight:700 !important;text-decoration:underline !important;">Track in Advertiser Dashboard (/my-ads) &rarr;</a></div>`;
       }}
       syncBlockMeta();
     </script><script src="/static/wac-tr.js"></script></body></html>"""
