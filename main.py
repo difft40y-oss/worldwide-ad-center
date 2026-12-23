@@ -2891,10 +2891,9 @@ async def project_roadmap(db: DBWrapper = Depends(get_db)):
     <script>let sc=1;function zm(d){{sc=d===0?1:Math.max(0.6,Math.min(1.5,sc+d));document.getElementById('tCanvas').style.transform='scale('+sc+')';}}async function addRm(){{const r=await fetch('/api/v1/roadmap/add',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{pin:document.getElementById('rpin').value,branch:document.getElementById('rbr').value,title:document.getElementById('rtit').value}})}});const d=await r.json();document.getElementById('rres').innerText=d.message||d.detail;if(r.ok)setTimeout(()=>location.reload(),900);}}</script><script src="/static/wac-tr.js"></script></body></html>"""
 
 
-from fastapi import Form as _FastAPIForm
 @app.post("/admin-desk", response_class=HTMLResponse)
-async def admin_command_center_post(pin: str = _FastAPIForm(""), db: DBWrapper = Depends(get_db)):
-    return await admin_command_center(pin=str(pin), db=db)
+async def admin_command_center_post(req: dict, db: DBWrapper = Depends(get_db)):
+    return await admin_command_center(pin=str(req.get("pin", "")), db=db)
 
 @app.get("/admin-desk", response_class=HTMLResponse)
 async def admin_command_center(pin: str = "", db: DBWrapper = Depends(get_db)):
@@ -2904,7 +2903,7 @@ async def admin_command_center(pin: str = "", db: DBWrapper = Depends(get_db)):
             '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head>'
             '<body style="font-family:sans-serif;padding:20px;max-width:420px;margin:40px auto;">'
             '<h2>Restricted Admin Desk</h2>'
-            '<form method="post" action="/admin-desk">'
+            '<form onsubmit="event.preventDefault();fetch(\'/admin-desk\',{method:\'POST\',headers:{\'Content-Type\':\'application/json\'},body:JSON.stringify({pin:this.pin.value})}).then(async r=>{document.open();document.write(await r.text());document.close();});">'
             '<input type="password" name="pin" placeholder="Admin PIN" required style="width:100%;padding:12px;margin:10px 0;box-sizing:border-box;">'
             '<button type="submit" style="width:100%;padding:12px;font-weight:bold;">Unlock Admin Desk</button>'
             '</form></body></html>',
