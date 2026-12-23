@@ -2733,7 +2733,7 @@ async def export_full_backup(pin: str = "", db: DBWrapper = Depends(get_db)):
 
 @app.post("/api/v1/restore-backup")
 async def restore_full_backup(req: dict, db: DBWrapper = Depends(get_db)):
-    valid_pin = str(os.environ.get("ADMIN_PIN", "1234")).strip()
+    valid_pin = str(os.environ.get("ADMIN_PIN", "")).strip()
     if str(req.get("pin", "")).strip() != valid_pin:
         raise HTTPException(status_code=403, detail="Invalid Admin PIN")
     ensure_all_tables(db)
@@ -2774,7 +2774,7 @@ async def restore_full_backup(req: dict, db: DBWrapper = Depends(get_db)):
 
 @app.post("/api/v1/admin-action")
 async def admin_action(req: AdminActionReq, db: DBWrapper = Depends(get_db)):
-    valid_pin = str(os.environ.get("ADMIN_PIN", "1234")).strip()
+    valid_pin = str(os.environ.get("ADMIN_PIN", "")).strip()
     if req.pin != valid_pin:
         raise HTTPException(status_code=403, detail="Invalid Admin PIN")
     if req.kind == "ad":
@@ -2801,7 +2801,7 @@ class RoadmapReq(BaseModel):
 
 @app.post("/api/v1/roadmap/add")
 async def add_roadmap_item(req: RoadmapReq, db: DBWrapper = Depends(get_db)):
-    valid_pin = str(os.environ.get("ADMIN_PIN", "1234")).strip()
+    valid_pin = str(os.environ.get("ADMIN_PIN", "")).strip()
     if req.pin != valid_pin:
         raise HTTPException(status_code=403, detail="Invalid Admin PIN")
     db.execute("CREATE TABLE IF NOT EXISTS wac_roadmap (item_id TEXT PRIMARY KEY, branch TEXT, title TEXT, ts INTEGER);")
@@ -2890,8 +2890,26 @@ async def project_roadmap(db: DBWrapper = Depends(get_db)):
     <p id="rres" style="color:#0d9488;font-size:12px;"></p></div>{FOOTER}
     <script>let sc=1;function zm(d){{sc=d===0?1:Math.max(0.6,Math.min(1.5,sc+d));document.getElementById('tCanvas').style.transform='scale('+sc+')';}}async function addRm(){{const r=await fetch('/api/v1/roadmap/add',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{pin:document.getElementById('rpin').value,branch:document.getElementById('rbr').value,title:document.getElementById('rtit').value}})}});const d=await r.json();document.getElementById('rres').innerText=d.message||d.detail;if(r.ok)setTimeout(()=>location.reload(),900);}}</script><script src="/static/wac-tr.js"></script></body></html>"""
 
+
+@app.post("/admin-desk", response_class=HTMLResponse)
+async def admin_command_center_post(request: Request, db: DBWrapper = Depends(get_db)):
+    _form = await request.form()
+    return await admin_command_center(pin=str(_form.get("pin", "")), db=db)
+
 @app.get("/admin-desk", response_class=HTMLResponse)
-async def admin_command_center(db: DBWrapper = Depends(get_db)):
+async def admin_command_center(pin: str = "", db: DBWrapper = Depends(get_db)):
+    _valid_pin = str(os.environ.get("ADMIN_PIN", "")).strip()
+    if not _valid_pin or str(pin).strip() != _valid_pin:
+        return HTMLResponse(
+            '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head>'
+            '<body style="font-family:sans-serif;padding:20px;max-width:420px;margin:40px auto;">'
+            '<h2>Restricted Admin Desk</h2>'
+            '<form method="post" action="/admin-desk">'
+            '<input type="password" name="pin" placeholder="Admin PIN" required style="width:100%;padding:12px;margin:10px 0;box-sizing:border-box;">'
+            '<button type="submit" style="width:100%;padding:12px;font-weight:bold;">Unlock Admin Desk</button>'
+            '</form></body></html>',
+            status_code=403
+        )
     ensure_all_tables(db)
     sync_original_global_records(db)
     try:
@@ -3199,7 +3217,7 @@ class DirContactReq(BaseModel):
 
 @app.post("/api/v1/mail/add-contact")
 async def add_dir_contact(req: DirContactReq, db: DBWrapper = Depends(get_db)):
-    valid_pin = str(os.environ.get("ADMIN_PIN", "1234")).strip()
+    valid_pin = str(os.environ.get("ADMIN_PIN", "")).strip()
     if req.pin != valid_pin:
         raise HTTPException(status_code=403, detail="Invalid Admin PIN")
     db.execute("CREATE TABLE IF NOT EXISTS wac_contacts (cid TEXT PRIMARY KEY, sector TEXT, org_name TEXT, email TEXT, tpl_key TEXT, ts INTEGER);")
@@ -3804,8 +3822,8 @@ async def creative_gallery(db: DBWrapper = Depends(get_db)):
 
 @app.get("/settings", response_class=HTMLResponse)
 async def network_settings(pin: str = "", db: DBWrapper = Depends(get_db)):
-    valid_pin = str(os.environ.get("ADMIN_PIN", "1234")).strip()
-    if str(pin).strip() != valid_pin:
+    valid_pin = str(os.environ.get("ADMIN_PIN", "")).strip()
+    if not valid_pin or str(pin).strip() != valid_pin:
         return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#f8fafc;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#ffffff;padding:18px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2{{color:#fff;margin-top:0}}input{{width:100%;padding:11px;margin:8px 0;border-radius:8px;border:1px solid #38bdf8;background:#f8fafc;color:#fff;box-sizing:border-box}}.btn{{width:100%;padding:12px;background:#38bdf8;color:#0f172a;border:none;border-radius:8px;font-weight:bold;cursor:pointer}}</style></head>
         <body>{render_nav("Protected System Configuration", "Home / Restricted Settings")}
         <div class="box" style="border:1px solid #f59e0b;">
@@ -4124,8 +4142,8 @@ function copyBidCnt(){{
 
 @app.get("/api/v1/health/telegram-report")
 async def tg_health_report(pin: str = "", db: DBWrapper = Depends(get_db)):
-    valid_pin = str(os.environ.get("ADMIN_PIN", "1234")).strip()
-    if str(pin).strip() != valid_pin:
+    valid_pin = str(os.environ.get("ADMIN_PIN", "")).strip()
+    if not valid_pin or str(pin).strip() != valid_pin:
         raise HTTPException(status_code=403, detail="Admin PIN required")
     return {"status": "ok", "channel": "secured"}
 
@@ -4192,8 +4210,8 @@ async def submit_public_tender(req: dict, db: DBWrapper = Depends(get_db)):
 
 @app.get("/api/v1/export-ledger.csv")
 async def export_ledger_csv(pin: str = "", db: DBWrapper = Depends(get_db)):
-    valid_pin = str(os.environ.get("ADMIN_PIN", "1234")).strip()
-    if str(pin).strip() != valid_pin:
+    valid_pin = str(os.environ.get("ADMIN_PIN", "")).strip()
+    if not valid_pin or str(pin).strip() != valid_pin:
         raise HTTPException(status_code=403, detail="Invalid or missing Admin PIN")
     ensure_all_tables(db)
     import io, csv
