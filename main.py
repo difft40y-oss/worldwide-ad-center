@@ -1924,7 +1924,7 @@ async def advertise_portal(db: DBWrapper = Depends(get_db)):
     now = int(time.time())
     db.execute("DELETE FROM saved_banners WHERE expires_at < ?", (now,))
     db.commit()
-    rows = db.execute("SELECT id, headline, subtext, img_data, expires_at FROM saved_banners ORDER BY expires_at DESC LIMIT 8").fetchall()
+    rows = db.execute("SELECT draft_id, headline, subtext, img_data, expires_at FROM saved_banners ORDER BY expires_at DESC LIMIT 8").fetchall()
     lib = ""
     for r in rows:
         did, hl, sub, img, exp = r
@@ -3713,7 +3713,7 @@ async def universal_directory(q: str = "", db: DBWrapper = Depends(get_db)):
             db.execute("INSERT INTO tenders (id, tender_id, title, issuer, category, province, deadline, contact_url, approved) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1) ON CONFLICT DO NOTHING", (sd[0], sd[0], sd[1], sd[2], sd[3], sd[4], sd[5], sd[6]))
     db.commit()
     like_q = f"%{q}%"
-    ads = db.execute("SELECT id, headline, body, cta, url FROM ad_campaigns WHERE active=1 AND (headline LIKE ? OR body LIKE ?) ORDER BY id DESC", (like_q, like_q)).fetchall()
+    ads = db.execute("SELECT id, headline, subtext, btn_text, target_url FROM ad_campaigns WHERE active=1 AND (headline LIKE ? OR subtext LIKE ?) ORDER BY id DESC", (like_q, like_q)).fetchall()
     tnds = db.execute("SELECT tender_id, title, issuer, province, deadline, contact_url FROM tenders WHERE approved=1 AND (title LIKE ? OR issuer LIKE ? OR province LIKE ?) ORDER BY tender_id DESC", (like_q, like_q, like_q)).fetchall()
 
     ad_html = ""
@@ -4872,7 +4872,7 @@ async def advertise_booking_page(block: str = "B1"):
         <label style="font-size:12px;font-weight:bold;">1. Advertiser Name * (Must match payment name)</label>
         <input id="bkName" placeholder="Full Name">
         <label style="font-size:12px;font-weight:bold;">2. Contact Email * (For Admin &amp; expiry alerts)</label>
-        <input id="bkContact" placeholder="Email or +977-98XXXXXXXX">
+        <input id="bkContact" placeholder="you@example.com">
         <label style="font-size:12px;font-weight:bold;">3. Company / Org (Optional — blank shows Individual)</label>
         <input id="bkOrg" placeholder="Company / Institution or leave blank">
         <label style="font-size:12px;font-weight:bold;">4. Choose Active Ad Block (B1–B4) *</label>
