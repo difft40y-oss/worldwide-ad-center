@@ -4997,8 +4997,10 @@ async def advertise_booking_page(block: str = "B1"):
       syncBlockMeta();
     </script><script src="/static/wac-tr.js"></script></body></html>"""
 
+from fastapi import Request as _FastAPIRequest
 @app.post("/api/v1/bookings/create")
-async def create_block_booking(req: dict, request: Request, db: DBWrapper = Depends(get_db)):
+async def create_block_booking(request: _FastAPIRequest, db: DBWrapper = Depends(get_db)):
+    req = await request.json()
     ensure_all_tables(db)
     import datetime, secrets, string, time
     # Order #5f: Honeypot + Min 3s Fill Timer + Max 5 booking attempts / hour / IP
