@@ -4997,6 +4997,9 @@ async def advertise_booking_page(block: str = "B1"):
       syncBlockMeta();
     </script><script src="/static/wac-tr.js"></script></body></html>"""
 
+from fastapi.responses import JSONResponse
+WAC_IP_HITS = globals().get("WAC_IP_HITS", {})
+
 @app.post("/api/v1/bookings/create")
 async def create_block_booking(req: dict):
     import datetime, secrets, string, time
