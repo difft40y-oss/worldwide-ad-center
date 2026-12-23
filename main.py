@@ -2903,7 +2903,7 @@ async def admin_command_center(pin: str = "", db: DBWrapper = Depends(get_db)):
             '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head>'
             '<body style="font-family:sans-serif;padding:20px;max-width:420px;margin:40px auto;">'
             '<h2>Restricted Admin Desk</h2>'
-            '<form onsubmit="event.preventDefault();fetch(\'/admin-desk\',{method:\'POST\',headers:{\'Content-Type\':\'application/json\'},body:JSON.stringify({pin:this.pin.value})}).then(async r=>{document.open();document.write(await r.text());document.close();});">'
+            '<form method="get" action="/admin-desk">{document.open();document.write(await r.text());document.close();});">'
             '<input type="password" name="pin" placeholder="Admin PIN" required style="width:100%;padding:12px;margin:10px 0;box-sizing:border-box;">'
             '<button type="submit" style="width:100%;padding:12px;font-weight:bold;">Unlock Admin Desk</button>'
             '</form></body></html>',
