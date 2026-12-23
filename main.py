@@ -37,9 +37,8 @@ class DBWrapper:
         try:
             cur.execute(q, params)
         except Exception:
-            if self.is_pg:
-                try: self.conn.rollback()
-                except Exception: pass
+            try: self.conn.rollback()
+            except Exception: pass
             raise
         return cur
     def commit(self):
@@ -258,9 +257,9 @@ def ensure_all_tables(db):
         "ALTER TABLE ad_campaigns ADD COLUMN IF NOT EXISTS btn_text TEXT DEFAULT 'Learn More'",
         "ALTER TABLE ad_campaigns ADD COLUMN IF NOT EXISTS target_url TEXT DEFAULT '/'",
         "CREATE TABLE IF NOT EXISTS impressions (id TEXT PRIMARY KEY, pub_id TEXT, ts TEXT)",
-        "CREATE TABLE IF NOT EXISTS clicks (id TEXT PRIMARY KEY, pub_id TEXT, payout_credited_npr REAL DEFAULT 2.5, ad credits_status TEXT DEFAULT 'locked')",
+        "CREATE TABLE IF NOT EXISTS clicks (id TEXT PRIMARY KEY, pub_id TEXT, payout_credited_npr REAL DEFAULT 2.5, ad_credits_status TEXT DEFAULT 'locked')",
         "ALTER TABLE clicks ADD COLUMN IF NOT EXISTS payout_credited_npr REAL DEFAULT 2.5",
-        "ALTER TABLE clicks ADD COLUMN IF NOT EXISTS ad credits_status TEXT DEFAULT 'locked'",
+        "ALTER TABLE clicks ADD COLUMN IF NOT EXISTS ad_credits_status TEXT DEFAULT 'locked'",
         "CREATE TABLE IF NOT EXISTS tenders (tender_id TEXT PRIMARY KEY, id TEXT, title TEXT, region TEXT, category TEXT, issuer TEXT, deadline TEXT, contact TEXT, approved INTEGER DEFAULT 1, active INTEGER DEFAULT 1)",
         "ALTER TABLE tenders ADD COLUMN IF NOT EXISTS tender_id TEXT",
         "ALTER TABLE tenders ADD COLUMN IF NOT EXISTS approved INTEGER DEFAULT 1",
@@ -310,7 +309,7 @@ def ensure_all_tables(db):
 def init_db():
     db = DBWrapper()
     db.execute("CREATE TABLE IF NOT EXISTS impressions (impression_id TEXT PRIMARY KEY, publisher_id TEXT, timestamp TEXT);")
-    db.execute("CREATE TABLE IF NOT EXISTS clicks (click_id TEXT PRIMARY KEY, publisher_id TEXT, payout_credited_npr REAL, ad credits_status TEXT);")
+    db.execute("CREATE TABLE IF NOT EXISTS clicks (click_id TEXT PRIMARY KEY, publisher_id TEXT, payout_credited_npr REAL, ad_credits_status TEXT);")
     db.execute("CREATE TABLE IF NOT EXISTS ad_campaigns (id INTEGER PRIMARY KEY, headline TEXT, subtext TEXT, btn_text TEXT, target_url TEXT, active INTEGER);")
     db.execute("CREATE TABLE IF NOT EXISTS payouts (payout_id TEXT PRIMARY KEY, wallet_phone TEXT, amount_npr REAL, status TEXT, created_at TEXT);")
     db.execute("CREATE TABLE IF NOT EXISTS saved_banners (draft_id TEXT PRIMARY KEY, headline TEXT, subtext TEXT, btn_text TEXT, target_url TEXT, img_data TEXT, expires_at INTEGER);")
@@ -318,9 +317,26 @@ def init_db():
     db.execute("CREATE TABLE IF NOT EXISTS deposits (dep_id TEXT PRIMARY KEY, advertiser TEXT, amount REAL, txn_code TEXT, contact TEXT, ts INTEGER);")
     db.execute("CREATE TABLE IF NOT EXISTS editorial (ed_id TEXT PRIMARY KEY, category TEXT, title TEXT, summary TEXT, author TEXT, ts INTEGER);")
     db.execute("CREATE TABLE IF NOT EXISTS careers (app_id TEXT PRIMARY KEY, role TEXT, name TEXT, region TEXT, contact TEXT, pitch TEXT, ts INTEGER);")
+    if not db.is_pg:
+        for _tbl, _col, _ddl in [
+            ("tenders", "id", "ALTER TABLE tenders ADD COLUMN id TEXT"),
+            ("editorial", "body", "ALTER TABLE editorial ADD COLUMN body TEXT"),
+            ("editorial", "status", "ALTER TABLE editorial ADD COLUMN status TEXT DEFAULT 'published'"),
+        ]:
+            try:
+                _cols = [r[1] for r in db.execute(f"PRAGMA table_info({_tbl})").fetchall()]
+                if _cols and _col not in _cols:
+                    db.execute(_ddl)
+            except Exception:
+                pass
+        try:
+            db.execute("UPDATE tenders SET id = tender_id WHERE id IS NULL")
+        except Exception:
+            pass
+        db.commit()
     db.execute("DELETE FROM editorial WHERE ed_id='ED-101'")
     if db.execute("SELECT COUNT(*) FROM editorial").fetchone().__getitem__(0) == 0:
-        db.execute("INSERT OR IGNORE INTO editorial (ed_id, title, body, status) VALUES (?, ?, ?, 'published')", ("ED-102", "Multi-Language & Cross-Border Outreach Playbook for Institutions & Brands", "Combining localized landing pages, verified trust badges, and multi-currency billing (USD ($), USD, INR, EUR) to convert international audiences."))
+        db.execute("INSERT OR IGNORE INTO editorial (ed_id, category, title, summary, author, ts) VALUES (?, ?, ?, ?, ?, ?)", ("ED-102", "Outreach", "Multi-Language & Cross-Border Outreach Playbook for Institutions & Brands", "Combining localized landing pages, verified trust badges, and USD/EUR billing to reach international audiences.", "WAC Desk", 0))
     db.execute("CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY, default_wallet TEXT, cpc_rate REAL, qr_img TEXT);")
     try:
         db.execute("ALTER TABLE settings ADD COLUMN qr_img TEXT;")
