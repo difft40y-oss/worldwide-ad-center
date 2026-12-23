@@ -4998,17 +4998,16 @@ async def advertise_booking_page(block: str = "B1"):
     </script><script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.post("/api/v1/bookings/create")
-async def create_block_booking(request: Request):
+async def create_block_booking(req: dict):
     import datetime, secrets, string, time
     db = None
     try:
-        req = await request.json()
         if str(req.get("website_hp") or "").strip():
             raise HTTPException(status_code=400, detail="Spam submission blocked.")
         started_ts = float(req.get("form_ts") or 0)
         if started_ts and (time.time() - started_ts) < 3.0:
             raise HTTPException(status_code=400, detail="Submission too fast. Please review your details.")
-        client_ip = request.client.host if request.client else "unknown"
+        client_ip = "global"
         now_t = time.time()
         hits = [t for t in WAC_IP_HITS.get(client_ip, []) if now_t - t < 3600]
         if len(hits) >= 20:
