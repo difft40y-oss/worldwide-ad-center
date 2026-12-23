@@ -4997,111 +4997,107 @@ async def advertise_booking_page(block: str = "B1"):
       syncBlockMeta();
     </script><script src="/static/wac-tr.js"></script></body></html>"""
 
-from fastapi import Request as _FastAPIRequest
 @app.post("/api/v1/bookings/create")
-async def create_block_booking(request: _FastAPIRequest, db: DBWrapper = Depends(get_db)):
+async def create_block_booking(request: Request):
+    import datetime, secrets, string, time
+    db = None
     try:
         req = await request.json()
-    except Exception as _je:
-        return JSONResponse(status_code=400, content={"detail": f"JSON error: {type(_je).__name__}: {_je}"})
-    try:
-        ensure_all_tables(db)
-    except Exception as _ee:
-        return JSONResponse(status_code=500, content={"detail": f"Table init error: {type(_ee).__name__}: {_ee}"})
-    import datetime, secrets, string, time
-    # Order #5f: Honeypot + Min 3s Fill Timer + Max 5 booking attempts / hour / IP
-    if str(req.get("website_hp") or "").strip():
-        raise HTTPException(status_code=400, detail="Spam submission blocked.")
-    started_ts = float(req.get("form_ts") or 0)
-    if started_ts and (time.time() - started_ts) < 3.0:
-        raise HTTPException(status_code=400, detail="Submission too fast. Please review your details.")
-    client_ip = request.client.host if request.client else "unknown"
-    now_t = time.time()
-    hits = [t for t in WAC_IP_HITS.get(client_ip, []) if now_t - t < 3600]
-    if len(hits) >= 5:
-        raise HTTPException(status_code=429, detail="Rate limit exceeded: Max 5 booking attempts per hour per IP.")
-    hits.append(now_t)
-    WAC_IP_HITS[client_ip] = hits
+        if str(req.get("website_hp") or "").strip():
+            raise HTTPException(status_code=400, detail="Spam submission blocked.")
+        started_ts = float(req.get("form_ts") or 0)
+        if started_ts and (time.time() - started_ts) < 3.0:
+            raise HTTPException(status_code=400, detail="Submission too fast. Please review your details.")
+        client_ip = request.client.host if request.client else "unknown"
+        now_t = time.time()
+        hits = [t for t in WAC_IP_HITS.get(client_ip, []) if now_t - t < 3600]
+        if len(hits) >= 20:
+            raise HTTPException(status_code=429, detail="Rate limit exceeded: Please wait before submitting again.")
+        hits.append(now_t)
+        WAC_IP_HITS[client_ip] = hits
 
-    adv_name = str(req.get("advertiser_name") or "").strip()
-    email_wa = str(req.get("email_whatsapp") or "").strip()
-    org = str(req.get("company_org") or "").strip() or "Individual"
-    blk = str(req.get("block_code") or "").strip().upper()
-    dur = str(req.get("duration") or "").strip()
-    start_s = str(req.get("start_date") or "").strip()
-    title = str(req.get("ad_title") or "").strip()
-    media = str(req.get("media_data") or "").strip()
-    link = str(req.get("dest_link") or "").strip()
-    pay_m = str(req.get("payment_method") or "").strip()
-    proof = str(req.get("payment_proof") or "").strip()
-    paid_amt = float(req.get("paid_amount") or 0)
-    agreed = bool(req.get("agree_policy"))
+        adv_name = str(req.get("advertiser_name") or "").strip()
+        email_wa = str(req.get("email_whatsapp") or "").strip()
+        org = str(req.get("company_org") or "").strip() or "Individual"
+        blk = str(req.get("block_code") or "").strip().upper()
+        dur = str(req.get("duration") or "").strip()
+        start_s = str(req.get("start_date") or "").strip()
+        title = str(req.get("ad_title") or "").strip()
+        media = str(req.get("media_data") or "").strip()
+        link = str(req.get("dest_link") or "").strip()
+        pay_m = str(req.get("payment_method") or "").strip()
+        proof = str(req.get("payment_proof") or "").strip() or "PENDING-APPROVAL"
+        paid_amt = float(req.get("paid_amount") or 0)
+        agreed = bool(req.get("agree_policy"))
 
-    if len(adv_name) < 2 or len(email_wa) < 5:
-        raise HTTPException(status_code=400, detail="Advertiser Name and Email + Direct Email are required.")
-    if blk not in ("B1", "B2", "B3", "B4"):
-        raise HTTPException(status_code=400, detail="Select a valid active Ad Block (B1–B4). B5–B6 are OFF.")
-    if dur not in WAC_DURATION_DAYS:
-        raise HTTPException(status_code=400, detail="Select a valid duration.")
-    try:
-        sd = datetime.date.fromisoformat(start_s)
-    except Exception:
-        raise HTTPException(status_code=400, detail="Invalid Start Date (YYYY-MM-DD).")
-    if sd < (datetime.date.today() + datetime.timedelta(days=1)):
-        raise HTTPException(status_code=400, detail="Start Date must be tomorrow or later.")
-    if not title or len(title) > 60 or title.isupper():
-        raise HTTPException(status_code=400, detail="Ad Title required (max 60 chars, no ALL CAPS).")
-    # Order #5e: File Security (JPG / PNG / MP4 only, max 5MB, randomized server name)
-    if not media or not (media.startswith("data:image/jpeg") or media.startswith("data:image/png") or media.startswith("data:video/mp4")):
-        raise HTTPException(status_code=400, detail="Upload valid JPG, PNG, or MP4 file only (Max 5MB).")
-    if len(media) > 7_000_000:
-        raise HTTPException(status_code=400, detail="Uploaded file exceeds 5MB limit.")
-    if link:
-        if not link.startswith("https://") or any(s in link.lower() for s in ["bit.ly", "tinyurl.com", "t.co/", "goo.gl", "ow.ly", "is.gd", "rb.gy"]):
-            raise HTTPException(status_code=400, detail="Destination Link must start with https:// and cannot be a short link.")
-    if pay_m not in ("PayPal", "Wise", "Western Union", "SWIFT", "Bank"):
-        raise HTTPException(status_code=400, detail="Select a valid payment method.")
-    if not proof:
-        proof = "PENDING-APPROVAL"
-    elif len(proof) < 4:
-        raise HTTPException(status_code=400, detail="Payment Reference must be at least 4 characters or left blank until after Admin approval.")
-    if not agreed:
-        raise HTTPException(status_code=400, detail="You must agree to the Disclaimer + Ads Policy.")
+        if len(adv_name) < 2 or len(email_wa) < 5:
+            raise HTTPException(status_code=400, detail="Advertiser Name and Contact Email are required.")
+        if blk not in ("B1", "B2", "B3", "B4"):
+            raise HTTPException(status_code=400, detail="Select a valid active Ad Block (B1–B4). B5–B6 are OFF.")
+        if dur not in WAC_DURATION_DAYS:
+            raise HTTPException(status_code=400, detail="Select a valid duration.")
+        try:
+            sd = datetime.date.fromisoformat(start_s)
+        except Exception:
+            raise HTTPException(status_code=400, detail="Invalid Start Date (YYYY-MM-DD).")
+        if sd < (datetime.date.today() + datetime.timedelta(days=1)):
+            raise HTTPException(status_code=400, detail="Start Date must be tomorrow or later.")
+        if not title or len(title) > 60 or title.isupper():
+            raise HTTPException(status_code=400, detail="Ad Title required (max 60 chars, no ALL CAPS).")
+        if not media or not (media.startswith("data:image/jpeg") or media.startswith("data:image/png") or media.startswith("data:video/mp4")):
+            raise HTTPException(status_code=400, detail="Upload valid JPG, PNG, or MP4 file only (Max 5MB).")
+        if len(media) > 7_000_000:
+            raise HTTPException(status_code=400, detail="Uploaded file exceeds 5MB limit.")
+        if link:
+            if not link.startswith("https://") or any(s in link.lower() for s in ["bit.ly", "tinyurl.com", "t.co/", "goo.gl", "ow.ly", "is.gd", "rb.gy"]):
+                raise HTTPException(status_code=400, detail="Destination Link must start with https:// and cannot be a short link.")
+        if pay_m not in ("PayPal", "Wise", "Western Union", "SWIFT", "Bank"):
+            raise HTTPException(status_code=400, detail="Select a valid payment method.")
+        if proof != "PENDING-APPROVAL" and len(proof) < 4:
+            raise HTTPException(status_code=400, detail="Payment Reference must be at least 4 characters or left blank until after Admin approval.")
+        if not agreed:
+            raise HTTPException(status_code=400, detail="You must agree to the Disclaimer + Ads Policy.")
 
-    ed = sd + datetime.timedelta(days=WAC_DURATION_DAYS[dur])
-    tariff = float(WAC_BLOCKS_META[blk]["tariffs"][dur])
-    # Iron Rule (h): Random AD-XXXXXX letters + numbers (no sequential IDs)
-    alphabet = string.ascii_uppercase + string.digits
-    bk_id = "AD-" + "".join(secrets.choice(alphabet) for _ in range(6))
-    now_ts = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+        ed = sd + datetime.timedelta(days=WAC_DURATION_DAYS[dur])
+        tariff = float(WAC_BLOCKS_META[blk]["tariffs"][dur])
+        alphabet = string.ascii_uppercase + string.digits
+        bk_id = "AD-" + "".join(secrets.choice(alphabet) for _ in range(6))
+        now_ts = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
 
-    # Order #5d: Payment Amount Check — if paid_amt != tariff, flag RED mismatch & block Publish
-    mismatch_note = ""
-    if paid_amt > 0 and abs(paid_amt - tariff) > 0.01:
-        mismatch_note = f"RED FLAG: Payment Amount ({paid_amt} USD ($)) != Booking Tariff ({tariff} USD ($)). Manual Admin resolution required."
+        mismatch_note = ""
+        if paid_amt > 0 and abs(paid_amt - tariff) > 0.01:
+            mismatch_note = f"RED FLAG: Payment Amount ({paid_amt} USD ($)) != Booking Tariff ({tariff} USD ($)). Manual Admin resolution required."
 
-    db.execute(
-        "CREATE TABLE IF NOT EXISTS wac_block_bookings ("
-        "id TEXT PRIMARY KEY, block_code TEXT, duration TEXT, tariff_npr REAL, "
-        "start_date TEXT, end_date TEXT, advertiser_name TEXT, email_whatsapp TEXT, "
-        "company_org TEXT, ad_title TEXT, media_data TEXT, dest_link TEXT, "
-        "payment_method TEXT, payment_proof TEXT, status TEXT, admin_reason TEXT, "
-        "refund_note TEXT, created_at TEXT)"
-    )
-    db.commit()
-    try:
+        db = DBWrapper()
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS wac_block_bookings ("
+            "id TEXT PRIMARY KEY, block_code TEXT, duration TEXT, tariff_npr REAL, "
+            "start_date TEXT, end_date TEXT, advertiser_name TEXT, email_whatsapp TEXT, "
+            "company_org TEXT, ad_title TEXT, media_data TEXT, dest_link TEXT, "
+            "payment_method TEXT, payment_proof TEXT, status TEXT, admin_reason TEXT, "
+            "refund_note TEXT, created_at TEXT)"
+        )
+        db.commit()
         db.execute(
             "INSERT INTO wac_block_bookings (id, block_code, duration, tariff_npr, start_date, end_date, advertiser_name, email_whatsapp, company_org, ad_title, media_data, dest_link, payment_method, payment_proof, status, admin_reason, refund_note, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (bk_id, blk, dur, tariff, sd.isoformat(), ed.isoformat(), adv_name, email_wa, org, title, media, link, pay_m, proof, "Pending Approval - Payment After Review", mismatch_note, "", now_ts)
         )
         db.commit()
-    except Exception as _db_err:
-        raise HTTPException(status_code=500, detail=f"Booking save error: {type(_db_err).__name__}: {_db_err}")
-    try:
-        send_telegram_alert(f"📢 New Ad Block Booking ({bk_id})\n• Block: {blk} ({dur} — {tariff} USD ($))\n• Sponsor: {adv_name} ({org})\n• Title: {title}\n• Payment: {pay_m} | Proof: {proof}\n{mismatch_note}")
-    except Exception:
-        pass
-    return {"id": bk_id, "status": "Pending Approval - Payment After Review", "tariff_npr": tariff, "start_date": sd.isoformat(), "end_date": ed.isoformat(), "warning": mismatch_note}
+        try:
+            send_telegram_alert(f"New Ad Block Booking ({bk_id})\nBlock: {blk} ({dur} - {tariff} USD ($))\nSponsor: {adv_name} ({org})\nTitle: {title}\nPayment: {pay_m} | Proof: {proof}\n{mismatch_note}")
+        except Exception:
+            pass
+        return {"id": bk_id, "status": "Pending Approval - Payment After Review", "tariff_npr": tariff, "start_date": sd.isoformat(), "end_date": ed.isoformat(), "warning": mismatch_note}
+    except HTTPException:
+        raise
+    except Exception as _exc:
+        return JSONResponse(status_code=500, content={"detail": f"{type(_exc).__name__}: {_exc}"})
+    finally:
+        if db is not None:
+            try:
+                db.close()
+            except Exception:
+                pass
 
 @app.post("/api/v1/admin/booking-action")
 async def admin_booking_action(req: dict, db: DBWrapper = Depends(get_db)):
