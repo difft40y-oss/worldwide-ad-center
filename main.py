@@ -5075,15 +5075,27 @@ async def create_block_booking(request: _FastAPIRequest, db: DBWrapper = Depends
         mismatch_note = f"RED FLAG: Payment Amount ({paid_amt} USD ($)) != Booking Tariff ({tariff} USD ($)). Manual Admin resolution required."
 
     db.execute(
-        "INSERT INTO wac_block_bookings (id, block_code, duration, tariff_npr, start_date, end_date, advertiser_name, email_whatsapp, company_org, ad_title, media_data, dest_link, payment_method, payment_proof, status, admin_reason, refund_note, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-        (bk_id, blk, dur, tariff, sd.isoformat(), ed.isoformat(), adv_name, email_wa, org, title, media, link, pay_m, proof, "Paid - Pending Admin Review", mismatch_note, "", now_ts)
+        "CREATE TABLE IF NOT EXISTS wac_block_bookings ("
+        "id TEXT PRIMARY KEY, block_code TEXT, duration TEXT, tariff_npr REAL, "
+        "start_date TEXT, end_date TEXT, advertiser_name TEXT, email_whatsapp TEXT, "
+        "company_org TEXT, ad_title TEXT, media_data TEXT, dest_link TEXT, "
+        "payment_method TEXT, payment_proof TEXT, status TEXT, admin_reason TEXT, "
+        "refund_note TEXT, created_at TEXT)"
     )
     db.commit()
+    try:
+        db.execute(
+            "INSERT INTO wac_block_bookings (id, block_code, duration, tariff_npr, start_date, end_date, advertiser_name, email_whatsapp, company_org, ad_title, media_data, dest_link, payment_method, payment_proof, status, admin_reason, refund_note, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (bk_id, blk, dur, tariff, sd.isoformat(), ed.isoformat(), adv_name, email_wa, org, title, media, link, pay_m, proof, "Pending Approval - Payment After Review", mismatch_note, "", now_ts)
+        )
+        db.commit()
+    except Exception as _db_err:
+        raise HTTPException(status_code=500, detail=f"Booking save error: {type(_db_err).__name__}: {_db_err}")
     try:
         send_telegram_alert(f"📢 New Ad Block Booking ({bk_id})\n• Block: {blk} ({dur} — {tariff} USD ($))\n• Sponsor: {adv_name} ({org})\n• Title: {title}\n• Payment: {pay_m} | Proof: {proof}\n{mismatch_note}")
     except Exception:
         pass
-    return {"id": bk_id, "status": "Paid - Pending Admin Review", "tariff_npr": tariff, "start_date": sd.isoformat(), "end_date": ed.isoformat(), "warning": mismatch_note}
+    return {"id": bk_id, "status": "Pending Approval - Payment After Review", "tariff_npr": tariff, "start_date": sd.isoformat(), "end_date": ed.isoformat(), "warning": mismatch_note}
 
 @app.post("/api/v1/admin/booking-action")
 async def admin_booking_action(req: dict, db: DBWrapper = Depends(get_db)):
