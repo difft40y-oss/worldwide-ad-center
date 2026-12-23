@@ -4999,6 +4999,7 @@ async def advertise_booking_page(block: str = "B1"):
 
 from fastapi.responses import JSONResponse
 WAC_IP_HITS = globals().get("WAC_IP_HITS", {})
+WAC_DURATION_DAYS = globals().get("WAC_DURATION_DAYS", {"Day": 1, "Week": 7, "Month": 30, "Quarter": 90, "Half-Year": 180, "Year": 365})
 
 @app.post("/api/v1/bookings/create")
 async def create_block_booking(req: dict):
