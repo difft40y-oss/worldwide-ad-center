@@ -4992,7 +4992,7 @@ async def advertise_booking_page(block: str = "B1"):
         const data = await res.json();
         const box = document.getElementById('bkResult');
         if(!res.ok){{ box.innerHTML = `<div style="padding:10px;background:#fee2e2;border:1px solid #ef4444;border-radius:8px;color:#991b1b;"><b>Error:</b> ${{typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail || data)}}</div>`; return; }}
-        box.innerHTML = `<div style="padding:12px;background:#dcfce7;border:1.5px solid #16a34a;border-radius:10px;color:#166534;"><b>&#9989; Booking Submitted!</b><br>Tracker ID: <b>${{data.id}}</b> &bull; Status: <b>${{data.status}}</b><br>${{data.warning ? '<span style="color:#991b1b;font-weight:bold;">'+data.warning+'</span><br>' : ''}}<a href="/my-ads">Track in Advertiser Dashboard (/my-ads) &rarr;</a></div>`;
+        box.innerHTML = `<div style="padding:12px;background:#dcfce7;border:1.5px solid #16a34a;border-radius:10px;color:#166534;"><b>&#9989; Booking Submitted!</b><br>Tracker ID: <b>${{data.id}}</b> &bull; Status: <b>${{data.status}}</b><br>${{data.warning ? '<span style="color:#991b1b;font-weight:bold;">'+data.warning+'</span><br>' : ''}}<a href="/my-ads" style="display:inline;min-height:0;padding:0;margin:0;border:none;background:transparent;box-shadow:none;color:#0f766e;font-weight:700;text-decoration:underline;">Track in Advertiser Dashboard (/my-ads) &rarr;</a></div>`;
       }}
       syncBlockMeta();
     </script><script src="/static/wac-tr.js"></script></body></html>"""
