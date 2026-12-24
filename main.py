@@ -2955,7 +2955,7 @@ async def admin_command_center(pin: str = "", db: DBWrapper = Depends(get_db)):
     return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#f8fafc;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#ffffff;padding:16px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2,h3{{color:#fff;margin-top:0}}input{{width:100%;padding:11px;margin:6px 0 10px 0;border-radius:8px;border:1px solid #38bdf8;background:#f8fafc;color:#fff;box-sizing:border-box;font-size:14px}}</style></head>
     <body>{render_nav("One-Tap Admin Command Center", "Home / Admin Command Center")}
     <style>.box{{background:transparent !important;border:none !important;box-shadow:none !important;padding:10px 2px !important;margin-bottom:14px !important;}}.box button{{padding:8px 12px !important;margin:4px 6px 4px 0 !important;min-height:38px !important;white-space:nowrap !important;}}</style><div class="box"><h2>Admin Control Security</h2><p style="font-size:12px;margin:0 0 6px 0;">Enter your Admin PIN once to manage campaigns, tenders, and ledger exports:</p>
-    <div style="position:relative;display:flex;align-items:center;"><input id='apin' type='password' inputmode='numeric' autocomplete='new-password' autocapitalize='off' autocorrect='off' spellcheck='false' data-lpignore='true' data-1p-ignore='true' placeholder='Enter Admin PIN' oninput='window._wacPin=this.value;this.type=String.fromCharCode(112,97,115,115,119,111,114,100);' style='width:100%;padding:12px;border-radius:8px;border:1px solid #94a3b8;-webkit-text-security:disc !important;box-sizing:border-box;'></div><p id="ares" style="color:#0d9488;font-size:12px;font-weight:bold;margin:4px 0;"></p><script>(function(){{const u=new URLSearchParams(location.search);window._wacPin=u.get('pin')||'';const el=document.getElementById('apin');if(el){{el.value='';el.type='password';}}if(location.search){{history.replaceState(null,'','/admin-desk');}}}})();</script>
+    <div style="position:relative;display:flex;align-items:center;"><input id='apin' type='password' autocomplete='new-password' autocapitalize='off' autocorrect='off' spellcheck='false' data-lpignore='true' data-1p-ignore='true' placeholder='Enter Admin PIN' oninput='window._wacPin=this.value;this.type=String.fromCharCode(112,97,115,115,119,111,114,100);' style='width:100%;padding:12px;border-radius:8px;border:1px solid #94a3b8;-webkit-text-security:disc !important;box-sizing:border-box;'></div><p id="ares" style="color:#0d9488;font-size:12px;font-weight:bold;margin:4px 0;"></p><script>(function(){{const u=new URLSearchParams(location.search);window._wacPin=u.get('pin')||'';const el=document.getElementById('apin');if(el){{el.value='';el.type='password';}}if(location.search){{history.replaceState(null,'','/admin-desk');}}}})();</script>
     <button type="button" onclick="const p=(document.getElementById('apin').value || window._wacPin || '');if(!p){{alert('Enter Admin PIN first!');return;}}window.location.href='/api/v1/export-ledger.csv?pin='+encodeURIComponent(p);" style="width:100%;display:block;background:#38bdf8;color:#0f172a;text-align:center;padding:11px;border-radius:8px;border:none;font-weight:bold;font-size:12px;margin-top:8px;cursor:pointer;">DOWNLOAD ACCOUNTING LEDGER (.CSV)</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;"><button onclick="dlBackup()" style="background:#0d9488;color:#0f172a;border:none;padding:11px;border-radius:8px;font-weight:bold;font-size:12px;cursor:pointer;">&#128190; 1-TAP FULL JSON BACKUP</button><button type="button" onclick="clearSampleTestRows()" style="width:100%;margin-top:8px;padding:11px;background:#ef4444;color:#fff;border:none;border-radius:8px;font-weight:bold;font-size:12px;cursor:pointer;">&#129529; 1-TAP CLEAR ALL SAMPLE TEST ROWS (PRE-LAUNCH)</button><script>async function clearSampleTestRows(){{const p=document.getElementById('admPin').value;if(!p){{alert('Enter Secret Admin PIN first');return;}}if(!confirm('Delete sample test rows (AD-E2F4B3, WISE-AUDIT-001, AD-E5689D, MSG-5669E1)?'))return;const r=await fetch('/api/v1/admin/clear-test-rows',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{pin:p}})}});const d=await r.json();alert(d.message||d.detail);if(r.ok)location.reload();}}</script><label style="display:flex;align-items:center;justify-content:center;background:#f59e0b;color:#0f172a;padding:11px;border-radius:8px;font-weight:bold;font-size:12px;cursor:pointer;">&#9851;&#65039; RESTORE BACKUP<input type="file" accept=".json" onchange="upBackup(this)" style="display:none;"></label></div></div>
     <div class="box"><h3>Manage Ad Campaigns</h3><p style='font-size:12px;margin:2px 0 8px 0;'>Review submitted ad creatives and pause or activate approved placements.</p><h3 style='display:none'></h3>{ad_rows}</div>
     <div class="box"><h3>Manage Global Tenders &amp; RFPs</h3><p style='font-size:12px;margin:2px 0 8px 0;'>Verify and publish institutional tenders, bids, and RFP notices.</p><h3 style='display:none'></h3>{tn_rows}</div>
@@ -3416,71 +3416,76 @@ function getPin(){{
   if(v)window._wacPin=v;
   return v;
 }}
-function setMsg(txt){{
+function showStatus(msg, nearEl){{
   var st=document.getElementById('ares');
-  if(st)st.textContent=txt;
+  if(st)st.textContent=msg;
+  if(nearEl){{
+    var box=nearEl.closest('.box')||nearEl.parentElement;
+    if(box){{
+      var out=box.querySelector('.wac-live-note');
+      if(!out){{
+        out=document.createElement('p');
+        out.className='wac-live-note';
+        out.style.cssText='font-size:12px;font-weight:bold;color:#0f766e;margin:6px 0 0 0;';
+        box.appendChild(out);
+      }}
+      out.textContent=msg;
+    }}
+  }}
 }}
-async function postAdmin(path, extra){{
+async function postAdmin(path, extra, btn){{
   var p=getPin();
-  if(!p){{setMsg('Enter your Admin PIN in the box above first.');return null;}}
-  var payload=Object.assign({{pin:p}}, extra||{{}});
+  if(!p){{showStatus('Enter your Admin PIN above first.', btn);return null;}}
   var r=await fetch(path,{{
     method:'POST',
     headers:{{'Content-Type':'application/json','X-Admin-Pin':p}},
-    body:JSON.stringify(payload)
+    body:JSON.stringify(Object.assign({{pin:p}}, extra||{{}}))
   }});
-  var d=await r.json().catch(function(){{return {{}};}});
+  var txt=await r.text();
+  var d={{}};
+  try{{d=JSON.parse(txt);}}catch(_e){{}}
   if(!r.ok){{
-    setMsg((d.detail||d.error||('HTTP '+r.status))+' ('+path+')');
+    showStatus('Error '+r.status+': '+(d.detail||d.error||txt.slice(0,120)||path), btn);
     return null;
   }}
   return d;
 }}
-async function doAdAction(action){{
-  var d=await postAdmin('/api/v1/admin-action',{{kind:'ad',type:'ad',id:1,target_id:1,action:action}});
-  if(d)setMsg(d.message||d.status||('Campaign #AD-1 updated: '+action));
-}}
-async function doSystemHealth(){{
-  var d=await postAdmin('/api/v1/admin/system-health');
-  if(!d)return;
-  var msg='Uptime: '+(d.uptime_mins!=null?d.uptime_mins:0)+' mins | Last Error: '+(d.last_error||'None')+' | Failed Payments: '+(d.failed_payments!=null?d.failed_payments:0)+' | Failed Uploads: '+(d.failed_uploads!=null?d.failed_uploads:0);
-  setMsg(msg);
-  var ps=document.querySelectorAll('p');
-  for(var i=0;i<ps.length;i++){{
-    if((ps[i].textContent||'').indexOf('Check Uptime & Errors')!==-1){{
-      ps[i].textContent=msg;
-      break;
-    }}
-  }}
-}}
-async function doDbRestore(){{
-  var fi=document.querySelector('input[type=file]');
-  if(!fi||!fi.files||!fi.files[0]){{
-    setMsg('Select a .json backup file with Choose File first, then tap One-Click Restore Backup.');
-    return;
-  }}
-  var raw=await fi.files[0].text();
-  var parsed=null;
-  try{{parsed=JSON.parse(raw);}}catch(_e){{setMsg('Selected file is not valid JSON.');return;}}
-  var d=await postAdmin('/api/v1/admin/db-restore-json',{{backup:parsed,data:parsed,tables:parsed.tables||parsed}});
-  if(d)setMsg(d.message||d.status||'Backup restored.');
-}}
-document.querySelectorAll('button,a').forEach(function(el){{
+document.addEventListener('click', function(ev){{
+  var el=ev.target&&ev.target.closest?ev.target.closest('button,a'):null;
+  if(!el)return;
   var t=(el.textContent||'').split(String.fromCharCode(10)).join(' ').trim();
   while(t.indexOf('  ')!==-1)t=t.split('  ').join(' ');
-  var fn=null;
-  if(t==='Approve / Live')fn=function(){{doAdAction('approve');}};
-  else if(t==='Pause')fn=function(){{doAdAction('pause');}};
-  else if(t==='Check Uptime & Errors')fn=doSystemHealth;
-  else if(t.indexOf('Restore Backup')!==-1||t.indexOf('RESTORE BACKUP')!==-1)fn=doDbRestore;
-  if(fn){{
-    var clone=el.cloneNode(true);
-    clone.removeAttribute('onclick');
-    if(clone.tagName==='A')clone.removeAttribute('href');
-    clone.addEventListener('click',function(ev){{ev.preventDefault();ev.stopPropagation();fn();}});
-    el.parentNode.replaceChild(clone,el);
+  if(t==='Approve / Live'||t==='Pause'){{
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    var act=(t==='Approve / Live')?'approve':'pause';
+    postAdmin('/api/v1/admin-action',{{kind:'ad',type:'ad',id:1,target_id:1,action:act}},el).then(function(d){{
+      if(d)showStatus(d.message||d.status||('Campaign #AD-1 updated: '+act), el);
+    }});
+  }}else if(t==='Check Uptime & Errors'){{
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    postAdmin('/api/v1/admin/system-health',{{}},el).then(function(d){{
+      if(!d)return;
+      showStatus('Uptime: '+(d.uptime_mins!=null?d.uptime_mins:0)+' mins | Last Error: '+(d.last_error||'None')+' | Failed Payments: '+(d.failed_payments!=null?d.failed_payments:0)+' | Failed Uploads: '+(d.failed_uploads!=null?d.failed_uploads:0), el);
+    }});
+  }}else if(t.indexOf('Restore Backup')!==-1||t.indexOf('RESTORE BACKUP')!==-1){{
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    var fi=document.querySelector('input[type=file]');
+    if(!fi||!fi.files||!fi.files[0]){{
+      showStatus('Tap Choose File to pick your .json backup file first, then tap One-Click Restore Backup.', el);
+      return;
+    }}
+    fi.files[0].text().then(function(raw){{
+      var parsed=null;
+      try{{parsed=JSON.parse(raw);}}catch(_e){{showStatus('Selected file is not valid JSON.', el);return;}}
+      postAdmin('/api/v1/admin/db-restore-json',{{backup:parsed,data:parsed,tables:parsed.tables||parsed}},el).then(function(d){{
+        if(d)showStatus(d.message||d.status||'Backup restored.', el);
+      }});
+    }});
   }}
-}});
+}}, true);
 }})();</script></body></html>"""
 
 class MailReq(BaseModel):
