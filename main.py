@@ -509,7 +509,7 @@ def render_nav(active_title: str, breadcrumb: str = "Home"):
             if(!p || p.tagName==='SCRIPT' || p.tagName==='STYLE' || p.closest('#langSel')) continue;
             if(!node._origRaw) node._origRaw = node.nodeValue;
             const raw = node._origRaw;
-            const t = raw.replace(/\\\s+/g, ' ').trim();
+            const t = raw.replace(/\\s+/g, ' ').trim();
             if(!t || t.length < 2 || /^[0-9.,%+$\\s:/•-]+$/.test(t) || t.startsWith('http') || /^(USD ($)|USD|INR|EUR|WAC|UN|WTO|WHO|IMF|ADB|UNESCO|AI|FIFA)$/.test(t)) continue;
             const cleanT = t.replace(/^[^A-Za-z0-9]+/, '').trim();
             nodes.push({{node, raw, t, cleanT}});
