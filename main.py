@@ -3256,7 +3256,7 @@ async function doSummary(){{
   var d=await postJson('/api/v1/admin/today-summary');
   var box=document.getElementById('todaySumBox');
   if(d&&box){{
-    box.innerHTML='Income: <b>'+d.income_npr+' USD ($)</b> | Refunds/Exp: <b>'+d.expense_npr+' USD ($)</b> | Live Ads: <b>'+d.live_ads+'</b> | Pending: <b>'+d.pending+'</b> | Expiring (3d): <b>'+d.expiring+'</b>';
+    var inc=(d.income_usd!=null?d.income_usd:(d.income_npr!=null?d.income_npr:(d.income!=null?d.income:0)));var exp=(d.expense_usd!=null?d.expense_usd:(d.expense_npr!=null?d.expense_npr:(d.expense!=null?d.expense:0)));var live=(d.live_ads!=null?d.live_ads:(d.live!=null?d.live:(d.active_ads!=null?d.active_ads:0)));var pend=(d.pending!=null?d.pending:(d.pending_bookings!=null?d.pending_bookings:(d.pending_ads!=null?d.pending_ads:0)));var expr=(d.expiring!=null?d.expiring:(d.expiring_3d!=null?d.expiring_3d:(d.expiring_soon!=null?d.expiring_soon:0)));box.innerHTML='Income: <b>'+inc+' USD ($)</b> | Refunds/Exp: <b>'+exp+' USD ($)</b> | Live Ads: <b>'+live+'</b> | Pending: <b>'+pend+'</b> | Expiring (3d): <b>'+expr+'</b>';
     setMsg('Summary refreshed.');
   }}
 }}
