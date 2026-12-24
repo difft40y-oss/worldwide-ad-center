@@ -3042,7 +3042,7 @@ async def admin_command_center(pin: str = "", db: DBWrapper = Depends(get_db)):
           <b>Daily Cash Book (${{cb.date}}):</b> Opening: <b>${{cb.opening}}</b> + Income: <b>${{cb.income}}</b> - Expense: <b>${{cb.expense}}</b> = Closing: <b>${{cb.closing}} USD ($)</b>
         </div>
         <div style="padding:8px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;">
-          <b>Monthly Balance Sheet &amp; P&amp;L:</b> Total Income: <b>${{pl.total_income}} USD ($)</b> | Total Refunds/Expenses: <b>${{pl.total_expense}} USD ($)</b> | Net Profit: <b>${{pl.net_profit}} USD ($)</b> | Pending Ad Credits Liability: <b>${{pl.liabilities_ad credits}} USD ($)</b>
+          <b>Monthly Balance Sheet &amp; P&amp;L:</b> Total Income: <b>${{pl.total_income}} USD ($)</b> | Total Refunds/Expenses: <b>${{pl.total_expense}} USD ($)</b> | Net Profit: <b>${{pl.net_profit}} USD ($)</b> | Pending Ad Credits Liability: <b>${{(pl.liabilities_deposits ?? pl.liabilities_ad_credits ?? 0)}} USD ($)</b>
         </div>
         <div style="font-size:11px;"><b>Recent Invoices (${{d.income.length}}):</b> ${{d.income.map(x => `${{x.inv}} (${{x.party}} — ${{x.amount}} USD ($) [${{x.status}}])`).join(' &bull; ') || 'None'}}</div>`;
     }}
