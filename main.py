@@ -359,7 +359,18 @@ def init_db():
         except Exception:
             pass
     if not db.execute("SELECT id FROM settings WHERE id=1").fetchone():
-        db.execute("INSERT INTO settings (id, default_wallet, cpc_rate, qr_img) VALUES (1, 'VERIFIED_BUSINESS_ESCROW', 2.50, '');")
+        try:
+            db.execute("ALTER TABLE settings ADD COLUMN default_wallet TEXT")
+            db.commit()
+        except Exception:
+            try: db.conn.rollback()
+            except Exception: pass
+        try:
+            db.execute("INSERT OR IGNORE INTO settings (id, default_wallet, cpc_rate, qr_img) VALUES (1, 'VERIFIED_BUSINESS_ESCROW', 2.50, '');")
+            db.commit()
+        except Exception:
+            try: db.conn.rollback()
+            except Exception: pass
     db.execute("UPDATE settings SET default_wallet='VERIFIED_BUSINESS_ESCROW' WHERE default_wallet='9703544008';")
     db.execute("CREATE TABLE IF NOT EXISTS tenders (tender_id TEXT PRIMARY KEY, title TEXT, issuer TEXT, category TEXT, deadline TEXT, contact_url TEXT, approved INTEGER);")
     if not db.execute("SELECT id FROM ad_campaigns WHERE CAST(id AS TEXT)='1'").fetchone():
