@@ -3494,47 +3494,40 @@ document.addEventListener('click', function(ev){{
   }}
 }}, true);
 }})();</script><script id="wac-admin-flat-ui">(function(){{
-var palette=['#38bdf8','#34d399','#fbbf24','#a78bfa','#fb7185','#2dd4bf'];
-function styleAdminDark(){{
-  document.documentElement.style.setProperty('background','#0b1120','important');
-  document.body.style.setProperty('background','#0b1120','important');
+var lines=['#38bdf8','#34d399','#fbbf24','#a78bfa','#fb7185','#2dd4bf'];
+function applyPureBlack(){{
+  document.documentElement.style.setProperty('background','#000000','important');
+  document.body.style.setProperty('background','#000000','important');
   document.querySelectorAll('div.box').forEach(function(b,idx){{
     if(b.querySelector('.wac-bottom-nav'))return;
     if((b.textContent||'').indexOf('All rights reserved.')!==-1)return;
-    var accent=palette[idx%palette.length];
-    b.style.setProperty('background','#111827','important');
-    b.style.setProperty('color','#f8fafc','important');
-    b.style.setProperty('border','1.5px solid '+accent,'important');
-    b.style.setProperty('border-radius','12px','important');
+    var edge=lines[idx%lines.length];
+    b.style.setProperty('background','#000000','important');
+    b.style.setProperty('color','#ffffff','important');
+    b.style.setProperty('border','1px solid '+edge,'important');
+    b.style.setProperty('border-radius','10px','important');
     b.style.setProperty('box-shadow','none','important');
     b.style.setProperty('padding','14px','important');
     b.style.setProperty('margin','0 0 12px 0','important');
     b.querySelectorAll('h1,h2,h3,h4,p,ul,li,b,strong,span,label,div').forEach(function(ch){{
       if(ch.tagName==='BUTTON'||ch.tagName==='INPUT'||ch.tagName==='SELECT')return;
       ch.style.setProperty('background','transparent','important');
-      ch.style.setProperty('color','#f8fafc','important');
+      ch.style.setProperty('color','#ffffff','important');
       ch.style.setProperty('border','0','important');
       ch.style.setProperty('box-shadow','none','important');
     }});
-    b.querySelectorAll('input,select').forEach(function(inp){{
-      inp.style.setProperty('background','#0f172a','important');
-      inp.style.setProperty('color','#f8fafc','important');
-      inp.style.setProperty('border','1px solid '+accent,'important');
-      inp.style.setProperty('border-radius','8px','important');
-      inp.style.setProperty('box-shadow','none','important');
-    }});
-    b.querySelectorAll('button').forEach(function(btn){{
-      btn.style.setProperty('background','#1e293b','important');
-      btn.style.setProperty('color','#ffffff','important');
-      btn.style.setProperty('border','1px solid '+accent,'important');
-      btn.style.setProperty('border-radius','8px','important');
-      btn.style.setProperty('box-shadow','none','important');
+    b.querySelectorAll('input,select,button').forEach(function(ctrl){{
+      ctrl.style.setProperty('background','#000000','important');
+      ctrl.style.setProperty('color','#ffffff','important');
+      ctrl.style.setProperty('border','1px solid '+edge,'important');
+      ctrl.style.setProperty('border-radius','8px','important');
+      ctrl.style.setProperty('box-shadow','none','important');
     }});
   }});
 }}
-styleAdminDark();
-setTimeout(styleAdminDark,150);
-setTimeout(styleAdminDark,600);
+applyPureBlack();
+setTimeout(applyPureBlack,150);
+setTimeout(applyPureBlack,600);
 }})();</script></body></html>"""
 
 class MailReq(BaseModel):
