@@ -3036,7 +3036,7 @@ async def admin_command_center(pin: str = "", db: DBWrapper = Depends(get_db)):
         <div style="font-size:11px;"><b>Recent Invoices (${{d.income.length}}):</b> ${{d.income.map(x => `${{x.inv}} (${{x.party}} — ${{x.amount}} USD ($) [${{x.status}}])`).join(' &bull; ') || 'None'}}</div>`;
     }}
     function exportAccountingCSV(){{
-      if(!lastAcctData){{ alert('Tap Load Ledgers first.'); return; }}
+      if(!lastAcctData){{ alert('Tap <style>body{{background:#f8fafc !important;}}div.box, div.box div{{background:transparent !important;border:0 !important;box-shadow:none !important;}}div.box{{padding:8px 0 !important;margin-bottom:14px !important;border-bottom:1px solid #e2e8f0 !important;border-radius:0 !important;}}div.box button{{width:auto !important;min-width:max-content !important;display:inline-block !important;padding:8px 14px !important;margin:6px 6px 6px 0 !important;min-height:38px !important;white-space:nowrap !important;border:1px solid #cbd5e1 !important;background:#f1f5f9 !important;border-radius:8px !important;}}div.box div[style*='display:flex']{{flex-wrap:wrap !important;gap:8px !important;}}</style>Load Ledgers first.'); return; }}
       const rows = [['Invoice','BookingID','Block','Advertiser','Method','Proof','AmountNPR','Status','Date']];
       lastAcctData.income.forEach(x => rows.push([x.inv, x.id, x.block, x.party, x.method, x.proof, x.amount, x.status, x.date]));
       const csv = rows.map(r => r.map(v => `"${{String(v).replace(/"/g,'""')}}"`).join(',')).join('\n');
@@ -3047,7 +3047,7 @@ async def admin_command_center(pin: str = "", db: DBWrapper = Depends(get_db)):
     }}
   </script>
   <div style="background:#f8fafc;border:1.5px solid #475569;border-radius:10px;padding:12px;margin-bottom:14px;">
-    <b style="font-size:13px;">&#128190; Backup &amp; Restore + System Health + Full Excel/CSV Exports (Order #5a, #5b, #5h, #5i)</b>
+    <b style="font-size:13px;">&#128190; Backup &amp; Restore + System Health + Full Excel/CSV Exports</b>
     <div id="sysHealthBox" style="font-size:12px;margin:6px 0;">Tap <b>Check Uptime &amp; Errors</b> after entering Admin PIN.</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;">
       <button type="button" onclick="checkSysHealth()" style="padding:8px;font-size:11px;border-radius:7px;">Check Uptime &amp; Errors</button>
