@@ -2960,7 +2960,7 @@ async def admin_command_center(pin: str = "", db: DBWrapper = Depends(get_db)):
     <div class="box"><h3>Manage Ad Campaigns</h3><p style='font-size:12px;margin:2px 0 8px 0;'>Review submitted ad creatives and pause or activate approved placements.</p><h3 style='display:none'></h3>{ad_rows}</div>
     <div class="box"><h3>Manage Global Tenders &amp; RFPs</h3><p style='font-size:12px;margin:2px 0 8px 0;'>Verify and publish institutional tenders, bids, and RFP notices.</p><h3 style='display:none'></h3>{tn_rows}</div>
     <div class="box"><h3>Hiring &amp; Brand Ambassador Applications</h3><p style='font-size:12px;margin:2px 0 8px 0;'>Review regional partner and ambassador applications sent for approval.</p><h3 style='display:none'></h3>{ap_rows}</div>
-    <div class="box"><h3>Ad Credits Requests</h3>{dep_rows}</div><div class="box" style="border:1.5px solid #0284c7;">
+    <div class="box"><h3>Ad Credits Requests</h3>{dep_rows}</div><style>#wac-block-settings-vertical select, #wac-block-settings-vertical input, #wac-block-settings-vertical button{{display:block !important;width:100% !important;max-width:100% !important;margin:6px 0 !important;box-sizing:border-box !important;}}</style><div id="wac-block-settings-vertical" class="box" style="border:1.5px solid #0284c7;">
   <div style="background:#fefce8;border:1px solid #eab308;padding:10px;border-radius:8px;font-size:12px;margin-bottom:12px;">
     <b>&#128274; Admin Session Security:</b> 30-minute auto-logout active. Safety rules enforced: No Delete without Confirm, Every action logged, No Publish without Admin check, B5–B6 locked OFF.
   </div>
