@@ -2784,7 +2784,14 @@ async def restore_full_backup(req: dict, db: DBWrapper = Depends(get_db)):
     return {"message": f"Restored {restored} records permanently into Neon PostgreSQL!"}
 
 @app.post("/api/v1/admin-action")
-async def admin_action(req: AdminActionReq, db: DBWrapper = Depends(get_db)):
+async def admin_action(req: dict, db: DBWrapper = Depends(get_db)):
+    from types import SimpleNamespace as _NS
+    req = _NS(
+        pin=str(req.get("pin", "")).strip(),
+        kind=str(req.get("kind", "")).strip(),
+        action=str(req.get("action", "")).strip(),
+        item_id=str(req.get("item_id", "")).strip(),
+    )
     valid_pin = str(os.environ.get("ADMIN_PIN", "")).strip()
     if req.pin != valid_pin:
         raise HTTPException(status_code=403, detail="Invalid Admin PIN")
