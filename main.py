@@ -3493,41 +3493,6 @@ document.addEventListener('click', function(ev){{
     }});
   }}
 }}, true);
-}})();</script><script id="wac-admin-flat-ui">(function(){{
-var lines=['#38bdf8','#34d399','#fbbf24','#a78bfa','#fb7185','#2dd4bf'];
-function applyPureBlack(){{
-  document.documentElement.style.setProperty('background','#000000','important');
-  document.body.style.setProperty('background','#000000','important');
-  document.querySelectorAll('div.box').forEach(function(b,idx){{
-    if(b.querySelector('.wac-bottom-nav'))return;
-    if((b.textContent||'').indexOf('All rights reserved.')!==-1)return;
-    var edge=lines[idx%lines.length];
-    b.style.setProperty('background','#000000','important');
-    b.style.setProperty('color','#ffffff','important');
-    b.style.setProperty('border','1px solid '+edge,'important');
-    b.style.setProperty('border-radius','10px','important');
-    b.style.setProperty('box-shadow','none','important');
-    b.style.setProperty('padding','14px','important');
-    b.style.setProperty('margin','0 0 12px 0','important');
-    b.querySelectorAll('h1,h2,h3,h4,p,ul,li,b,strong,span,label,div').forEach(function(ch){{
-      if(ch.tagName==='BUTTON'||ch.tagName==='INPUT'||ch.tagName==='SELECT')return;
-      ch.style.setProperty('background','transparent','important');
-      ch.style.setProperty('color','#ffffff','important');
-      ch.style.setProperty('border','0','important');
-      ch.style.setProperty('box-shadow','none','important');
-    }});
-    b.querySelectorAll('input,select,button').forEach(function(ctrl){{
-      ctrl.style.setProperty('background','#000000','important');
-      ctrl.style.setProperty('color','#ffffff','important');
-      ctrl.style.setProperty('border','1px solid '+edge,'important');
-      ctrl.style.setProperty('border-radius','8px','important');
-      ctrl.style.setProperty('box-shadow','none','important');
-    }});
-  }});
-}}
-applyPureBlack();
-setTimeout(applyPureBlack,150);
-setTimeout(applyPureBlack,600);
 }})();</script></body></html>"""
 
 class MailReq(BaseModel):
@@ -5995,3 +5960,6 @@ WAC_NAV_ALIGN_JS = (
     "})();</script>"
 )
 FOOTER = FOOTER + WAC_NAV_ALIGN_JS
+
+WAC_ULTRA_DARK_JS = '<script id="wac-hairline-black">(function(){ var lines=[\'#38bdf8\',\'#34d399\',\'#fbbf24\',\'#a78bfa\',\'#fb7185\',\'#2dd4bf\']; function applyHairlineBlack(){   document.documentElement.style.setProperty(\'background\',\'#000000\',\'important\');   document.body.style.setProperty(\'background\',\'#000000\',\'important\');   document.body.style.setProperty(\'color\',\'#ffffff\',\'important\');   document.querySelectorAll(\'header,nav,div.box,div.wrap > div\').forEach(function(b,idx){     if((b.textContent||\'\').indexOf(\'All rights reserved.\')!==-1)return;     var edge=lines[idx%lines.length];     b.style.setProperty(\'background\',\'#000000\',\'important\');     b.style.setProperty(\'color\',\'#ffffff\',\'important\');     b.style.setProperty(\'border\',\'0.5px solid \'+edge,\'important\');     b.style.setProperty(\'border-radius\',\'10px\',\'important\');     b.style.setProperty(\'box-shadow\',\'none\',\'important\');     b.querySelectorAll(\'img,svg\').forEach(function(media){       media.style.setProperty(\'border\',\'0\',\'important\');       media.style.setProperty(\'background\',\'transparent\',\'important\');       media.style.setProperty(\'box-shadow\',\'none\',\'important\');     });     b.querySelectorAll(\'h1,h2,h3,h4,p,ul,li,b,strong,span,label,div\').forEach(function(ch){       if(ch.tagName===\'BUTTON\'||ch.tagName===\'INPUT\'||ch.tagName===\'SELECT\'||ch.tagName===\'A\')return;       if(ch.querySelector(\'img\')||(ch.textContent||\'\').indexOf(\'WORLDWIDE AD CENTER\')!==-1){         ch.style.setProperty(\'border\',\'0\',\'important\');         ch.style.setProperty(\'background\',\'transparent\',\'important\');         ch.style.setProperty(\'box-shadow\',\'none\',\'important\');         return;       }       ch.style.setProperty(\'background\',\'transparent\',\'important\');       ch.style.setProperty(\'color\',\'#ffffff\',\'important\');       ch.style.setProperty(\'border\',\'0\',\'important\');       ch.style.setProperty(\'box-shadow\',\'none\',\'important\');     });     b.querySelectorAll(\'a\').forEach(function(a,ai){       var aEdge=lines[(idx+ai)%lines.length];       a.style.setProperty(\'background\',\'#000000\',\'important\');       a.style.setProperty(\'color\',\'#ffffff\',\'important\');       a.style.setProperty(\'border\',\'0.5px solid \'+aEdge,\'important\');       a.style.setProperty(\'box-shadow\',\'none\',\'important\');       a.style.setProperty(\'flex-direction\',\'column\',\'important\');       a.style.setProperty(\'align-items\',\'center\',\'important\');       a.style.setProperty(\'justify-content\',\'center\',\'important\');     });     b.querySelectorAll(\'input,select,button\').forEach(function(ctrl,ci){       var cEdge=lines[(idx+ci)%lines.length];       ctrl.style.setProperty(\'background\',\'#000000\',\'important\');       ctrl.style.setProperty(\'color\',\'#ffffff\',\'important\');       ctrl.style.setProperty(\'border\',\'0.5px solid \'+cEdge,\'important\');       ctrl.style.setProperty(\'border-radius\',\'8px\',\'important\');       ctrl.style.setProperty(\'box-shadow\',\'none\',\'important\');     });   }); } applyHairlineBlack(); setTimeout(applyHairlineBlack,150); setTimeout(applyHairlineBlack,600); })();</script>'
+FOOTER = FOOTER + WAC_ULTRA_DARK_JS
