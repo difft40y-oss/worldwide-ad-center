@@ -3445,7 +3445,7 @@ async function postAdmin(path, extra, btn){{
   var d={{}};
   try{{d=JSON.parse(txt);}}catch(_e){{}}
   if(!r.ok){{
-    showStatus('Error '+r.status+': '+(d.detail||d.error||txt.slice(0,120)||path), btn);
+    showStatus('Error '+r.status+': '+(typeof d.detail==='string'?d.detail:(d.detail?JSON.stringify(d.detail):(d.error||txt.slice(0,120)||path))), btn);
     return null;
   }}
   return d;
@@ -3472,8 +3472,8 @@ document.addEventListener('click', function(ev){{
   }}else if(t.indexOf('Restore Backup')!==-1||t.indexOf('RESTORE BACKUP')!==-1){{
     ev.preventDefault();
     ev.stopImmediatePropagation();
-    var fi=document.querySelector('input[type=file]');
-    if(!fi||!fi.files||!fi.files[0]){{
+    var fi=document.getElementById('wacRestoreFile')||document.querySelector('input[type=file]');
+    if(!fi){{fi=document.createElement('input');fi.id='wacRestoreFile';fi.type='file';fi.accept='.json,application/json';fi.style.display='none';fi.addEventListener('change',function(){{if(fi.files&&fi.files[0])el.click();}});document.body.appendChild(fi);}}if(!fi.files||!fi.files[0]){{fi.click();
       showStatus('Tap Choose File to pick your .json backup file first, then tap One-Click Restore Backup.', el);
       return;
     }}
