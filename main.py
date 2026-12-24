@@ -3459,7 +3459,7 @@ document.addEventListener('click', function(ev){{
     ev.preventDefault();
     ev.stopImmediatePropagation();
     var act=(t==='Approve / Live')?'approve':'pause';
-    postAdmin('/api/v1/admin-action',{{kind:'ad',type:'ad',id:1,target_id:1,action:act}},el).then(function(d){{
+    postAdmin('/api/v1/admin-action',{{pin:getPin(),kind:'ad',item_id:'1',action:act}},el).then(function(d){{
       if(d)showStatus(d.message||d.status||('Campaign #AD-1 updated: '+act), el);
     }});
   }}else if(t==='Check Uptime & Errors'){{
@@ -3480,7 +3480,7 @@ document.addEventListener('click', function(ev){{
     fi.files[0].text().then(function(raw){{
       var parsed=null;
       try{{parsed=JSON.parse(raw);}}catch(_e){{showStatus('Selected file is not valid JSON.', el);return;}}
-      postAdmin('/api/v1/admin/db-restore-json',{{backup:parsed,data:parsed,tables:parsed.tables||parsed}},el).then(function(d){{
+      postAdmin('/api/v1/admin/db-restore-json',{{pin:getPin(),snapshot:parsed}},el).then(function(d){{
         if(d)showStatus(d.message||d.status||'Backup restored.', el);
       }});
     }});
