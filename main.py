@@ -3409,6 +3409,78 @@ document.querySelectorAll('button,a').forEach(function(el){{
     el.parentNode.replaceChild(clone,el);
   }}
 }});
+}})();</script><script id="wac-admin-exact4">(function(){{
+function getPin(){{
+  var el=document.getElementById('apin');
+  var v=(el&&el.value?el.value.trim():'')||(window._wacPin||'');
+  if(v)window._wacPin=v;
+  return v;
+}}
+function setMsg(txt){{
+  var st=document.getElementById('ares');
+  if(st)st.textContent=txt;
+}}
+async function postAdmin(path, extra){{
+  var p=getPin();
+  if(!p){{setMsg('Enter your Admin PIN in the box above first.');return null;}}
+  var payload=Object.assign({{pin:p}}, extra||{{}});
+  var r=await fetch(path,{{
+    method:'POST',
+    headers:{{'Content-Type':'application/json','X-Admin-Pin':p}},
+    body:JSON.stringify(payload)
+  }});
+  var d=await r.json().catch(function(){{return {{}};}});
+  if(!r.ok){{
+    setMsg((d.detail||d.error||('HTTP '+r.status))+' ('+path+')');
+    return null;
+  }}
+  return d;
+}}
+async function doAdAction(action){{
+  var d=await postAdmin('/api/v1/admin-action',{{kind:'ad',type:'ad',id:1,target_id:1,action:action}});
+  if(d)setMsg(d.message||d.status||('Campaign #AD-1 updated: '+action));
+}}
+async function doSystemHealth(){{
+  var d=await postAdmin('/api/v1/admin/system-health');
+  if(!d)return;
+  var msg='Uptime: '+(d.uptime_mins!=null?d.uptime_mins:0)+' mins | Last Error: '+(d.last_error||'None')+' | Failed Payments: '+(d.failed_payments!=null?d.failed_payments:0)+' | Failed Uploads: '+(d.failed_uploads!=null?d.failed_uploads:0);
+  setMsg(msg);
+  var ps=document.querySelectorAll('p');
+  for(var i=0;i<ps.length;i++){{
+    if((ps[i].textContent||'').indexOf('Check Uptime & Errors')!==-1){{
+      ps[i].textContent=msg;
+      break;
+    }}
+  }}
+}}
+async function doDbRestore(){{
+  var fi=document.querySelector('input[type=file]');
+  if(!fi||!fi.files||!fi.files[0]){{
+    setMsg('Select a .json backup file with Choose File first, then tap One-Click Restore Backup.');
+    return;
+  }}
+  var raw=await fi.files[0].text();
+  var parsed=null;
+  try{{parsed=JSON.parse(raw);}}catch(_e){{setMsg('Selected file is not valid JSON.');return;}}
+  var d=await postAdmin('/api/v1/admin/db-restore-json',{{backup:parsed,data:parsed,tables:parsed.tables||parsed}});
+  if(d)setMsg(d.message||d.status||'Backup restored.');
+}}
+document.querySelectorAll('button,a').forEach(function(el){{
+  var t=(el.textContent||'').split(String.fromCharCode(10)).join(' ').trim();
+  while(t.indexOf('  ')!==-1)t=t.split('  ').join(' ');
+  var fn=null;
+  if(t==='Approve / Live')fn=function(){{doAdAction('approve');}};
+  else if(t==='Pause')fn=function(){{doAdAction('pause');}};
+  else if(t==='Check Uptime & Errors')fn=doSystemHealth;
+  else if(t.indexOf('Restore Backup')!==-1||t.indexOf('RESTORE BACKUP')!==-1)fn=doDbRestore;
+  if(fn){{
+    var clone=el.cloneNode(true);
+    clone.removeAttribute('onclick');
+    if(clone.tagName==='A')clone.removeAttribute('href');
+    clone.addEventListener('click',function(ev){{ev.preventDefault();ev.stopPropagation();fn();}});
+    el.parentNode.replaceChild(clone,el);
+  }}
+}});
 }})();</script></body></html>"""
 
 class MailReq(BaseModel):
