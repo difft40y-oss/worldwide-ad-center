@@ -3320,6 +3320,95 @@ document.querySelectorAll('button,a').forEach(function(el){{
     el.addEventListener('click',function(ev){{ev.preventDefault();ev.stopPropagation();fn();}});
   }}
 }});
+}})();</script><script id="wac-admin-extra5">(function(){{
+function getPin(){{
+  var el=document.getElementById('apin');
+  var v=(el&&el.value?el.value.trim():'')||(window._wacPin||'');
+  if(v)window._wacPin=v;
+  return v;
+}}
+function setMsg(txt, targetId){{
+  var st=document.getElementById('ares');
+  if(st)st.textContent=txt;
+  if(targetId){{
+    var box=document.getElementById(targetId);
+    if(box)box.textContent=txt;
+  }}
+}}
+async function callApi(path, extra){{
+  var p=getPin();
+  if(!p){{setMsg('Enter your Admin PIN in the box above first.');return null;}}
+  var payload=Object.assign({{pin:p}}, extra||{{}});
+  var r=await fetch(path, {{
+    method:'POST',
+    headers:{{'Content-Type':'application/json','X-Admin-Pin':p}},
+    body:JSON.stringify(payload)
+  }});
+  if(r.status===405){{
+    r=await fetch(path+'?pin='+encodeURIComponent(p));
+  }}
+  var d=await r.json().catch(function(){{return {{}};}});
+  if(!r.ok){{
+    setMsg((d.detail||d.error||('HTTP '+r.status))+' ('+path+')');
+    return null;
+  }}
+  return d;
+}}
+async function runCampaign(action){{
+  var d=await callApi('/api/v1/admin/action', {{kind:'ad', id:1, action:action}});
+  if(d)setMsg(d.message||('Campaign updated: '+action));
+}}
+async function runSaveBlock(){{
+  var blkEl=document.getElementById('setBlk')||document.querySelector('#wac-block-settings-vertical select');
+  var onEl=document.getElementById('setOn')||document.querySelectorAll('#wac-block-settings-vertical select')[1];
+  var dayEl=document.getElementById('setDay')||document.querySelector('#wac-block-settings-vertical input');
+  var monEl=document.getElementById('setMonth')||document.querySelectorAll('#wac-block-settings-vertical input')[1];
+  var d=await callApi('/api/v1/admin/block-settings', {{
+    block_code: blkEl ? blkEl.value : 'B1',
+    enabled: onEl ? (onEl.value==='1' || onEl.value.toLowerCase().indexOf('on')!==-1) : true,
+    day_npr: dayEl && dayEl.value ? dayEl.value : null,
+    month_npr: monEl && monEl.value ? monEl.value : null
+  }});
+  if(d)setMsg(d.message||'Block settings saved.');
+}}
+async function runHealth(){{
+  var d=await callApi('/api/v1/health/telegram-report');
+  if(!d){{
+    var r=await fetch('/healthz');
+    d=await r.json().catch(function(){{return {{}};}});
+  }}
+  var msg='System: '+(d.status||'ok')+' | DB: '+(d.db||'connected')+(d.errors!=null?' | Errors: '+d.errors:'');
+  setMsg(msg);
+}}
+async function runRestore(){{
+  var fi=document.querySelector('input[type=file]');
+  if(!fi||!fi.files||!fi.files[0]){{
+    setMsg('Select a .json backup file with Choose File first, then tap One-Click Restore Backup.');
+    return;
+  }}
+  var raw=await fi.files[0].text();
+  var parsed=null;
+  try{{parsed=JSON.parse(raw);}}catch(_e){{setMsg('Selected file is not valid JSON.');return;}}
+  var d=await callApi('/api/v1/restore-backup', {{backup:parsed, data:parsed, tables:parsed.tables||parsed}});
+  if(d)setMsg(d.message||'Backup restored.');
+}}
+document.querySelectorAll('button,a').forEach(function(el){{
+  var t=(el.textContent||'').split(String.fromCharCode(10)).join(' ').trim();
+  while(t.indexOf('  ')!==-1)t=t.split('  ').join(' ');
+  var fn=null;
+  if(t==='Approve / Live')fn=function(){{runCampaign('approve');}};
+  else if(t==='Pause')fn=function(){{runCampaign('pause');}};
+  else if(t==='Save Block Settings')fn=runSaveBlock;
+  else if(t==='Check Uptime & Errors')fn=runHealth;
+  else if(t.indexOf('Restore Backup')!==-1||t.indexOf('RESTORE BACKUP')!==-1)fn=runRestore;
+  if(fn){{
+    var clone=el.cloneNode(true);
+    clone.removeAttribute('onclick');
+    if(clone.tagName==='A')clone.removeAttribute('href');
+    clone.addEventListener('click',function(ev){{ev.preventDefault();ev.stopPropagation();fn();}});
+    el.parentNode.replaceChild(clone,el);
+  }}
+}});
 }})();</script></body></html>"""
 
 class MailReq(BaseModel):
