@@ -3117,7 +3117,7 @@ async def admin_command_center(pin: str = "", db: DBWrapper = Depends(get_db)):
       a.click();
     }}
   </script>
-  <h3 style="font-size:15px;">&#128204; Phase 2 Reservations & Paid Ad Block Bookings (B1–B4)</h3>
+  <h3 style="font-size:15px;">&#128204; Paid Ad Block Bookings Manager (B1–B4)</h3>
   <p style="font-size:12px;">Approve/Reject paid bookings, edit Start/End dates, extend +7 days, stop early, record refund notes, or trigger 3-day expiry alerts.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
     <button type="button" onclick="loadBlockBookings()" style="padding:9px 13px;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer;">Load B1–B4 Bookings</button>
@@ -3135,7 +3135,7 @@ async def admin_command_center(pin: str = "", db: DBWrapper = Depends(get_db)):
     if(!d.bookings.length){{ box.innerHTML = "No B1–B4 bookings submitted yet."; return; }}
     box.innerHTML = d.bookings.map(b => `
       <div style="border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin-bottom:10px;background:#ffffff;">
-        <div><b>${{b.id}}</b> &bull; <b>${{b.block}}</b> (${{b.duration}} — ${{b.tariff}} USD ($)) &bull; Status: <b>${{b.status}}</b></div>
+        <div><b>${{b.id}}</b> &bull; <b>${{b.block}}</b> (${{b.duration}} — ${{b.tariff}} USD ($)) &bull; Status: <b>${{b.status}}</b></div><div class="box"><h3>Phase 2 Reservations (Mapped Orders &mdash; Locked OFF)</h3><p style="font-size:12px;margin:4px 0 8px 0;">Reserved slots and mapped future features held offline until Phase 2 activation:</p><ul style="font-size:12px;line-height:1.6;padding-left:18px;margin:0;"><li><b>Ad Blocks B5 &amp; B6:</b> Locked OFF during Phase 1; reserved for future inventory expansion.</li><li><b>Mapped Future Orders:</b> Preserved backend routes (/roadmap, /telecast, /simulate-app, /media-kit, /verify-badge, /social-partners, /tag-preview) held inactive until approved for Phase 2 launch.</li></ul></div>
         <div>Title: <b>${{b.title}}</b> | Sponsor: ${{b.name}} (${{b.org}})</div>
         <div>Payment: ${{b.method}} (${{b.proof}}) | Dates: <b>${{b.start}}</b> to <b>${{b.end}}</b></div>
         ${{b.reason ? `<div>Admin Note: ${{b.reason}}</div>` : ''}}
