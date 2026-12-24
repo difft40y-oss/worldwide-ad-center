@@ -2987,7 +2987,7 @@ async def admin_command_center(pin: str = "", db: DBWrapper = Depends(get_db)):
     setInterval(() => {{
       if (Date.now() - admLastAct > 30 * 60 * 1000) {{
         const p = document.getElementById('admPin');
-        if (p && p.value) {{ p.value = ''; alert('Admin session auto-logged out after 30 minutes of inactivity.'); }} }}
+        if (p && p.value) {{ p.value = ''; alert('Admin session auto-logged out after 30 minutes of inactivity.'); }}
       }}
     }}, 30000);
     async function loadTodaySummary(){{
@@ -3047,7 +3047,7 @@ async def admin_command_center(pin: str = "", db: DBWrapper = Depends(get_db)):
         <div style="font-size:11px;"><b>Recent Invoices (${{d.income.length}}):</b> ${{d.income.map(x => `${{x.inv}} (${{x.party}} — ${{x.amount}} USD ($) [${{x.status}}])`).join(' &bull; ') || 'None'}}</div>`;
     }}
     function exportAccountingCSV(){{
-      if(!lastAcctData){{ alert('Tap <style>body{{background:#f8fafc !important;}}div.box, div.box div{{background:transparent !important;border:0 !important;box-shadow:none !important;}}div.box{{padding:8px 0 !important;margin-bottom:14px !important;border-bottom:1px solid #e2e8f0 !important;border-radius:0 !important;}}div.box button{{width:auto !important;min-width:max-content !important;display:inline-block !important;padding:8px 14px !important;margin:6px 6px 6px 0 !important;min-height:38px !important;white-space:nowrap !important;border:1px solid #cbd5e1 !important;background:#f1f5f9 !important;border-radius:8px !important;}}div.box div[style*='display:flex']{{flex-wrap:wrap !important;gap:8px !important;}}</style>Load Ledgers first.'); return; }}
+      if(!lastAcctData){{ alert('Tap Load Ledgers first.'); return; }}
       const rows = [['Invoice','BookingID','Block','Advertiser','Method','Proof','AmountNPR','Status','Date']];
       lastAcctData.income.forEach(x => rows.push([x.inv, x.id, x.block, x.party, x.method, x.proof, x.amount, x.status, x.date]));
       const csv = rows.map(r => r.map(v => `"${{String(v).replace(/"/g,'""')}}"`).join(',')).join('\n');
