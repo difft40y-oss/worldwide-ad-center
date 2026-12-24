@@ -3180,7 +3180,7 @@ async def admin_command_center(pin: str = "", db: DBWrapper = Depends(get_db)):
     alert(d.message || d.detail);
     loadBlockBookings();
   }}
-</script><div id="wacAdminFullUrls"></div><script src="/static/wac-admin-urls.js"></script><div class="box"><h3>Phase 2 Reservations (Mapped Orders &mdash; Locked OFF)</h3><p style="font-size:12px;margin:4px 0 8px 0;">Reserved slots and mapped future features held offline until Phase 2 activation:</p><ul style="font-size:12px;line-height:1.6;padding-left:18px;margin:0;"><li><b>Ad Blocks B5 &amp; B6:</b> Locked OFF during Phase 1; reserved for future inventory expansion.</li><li><b>Mapped Future Orders:</b> Preserved backend routes (/publishers waitlist, /roadmap, /telecast, /simulate-app, /media-kit, /verify-badge, /social-partners, /tag-preview) held inactive until approved for Phase 2 launch.</li></ul></div>{FOOTER}
+</script><div id="wacAdminFullUrls"></div><script src="/static/wac-admin-urls.js"></script><div class="box"><h3>Phase 2 Reservations (Mapped Orders &mdash; Locked OFF)</h3><p style="font-size:12px;margin:4px 0 8px 0;">Reserved inventory and mapped future features held offline until Phase 2 approval:</p><ul style="font-size:12px;line-height:1.7;padding-left:18px;margin:0;"><li><b>Ad Blocks B5 &amp; B6:</b> Locked OFF during Phase 1; reserved for future slot expansion.</li><li><b>Publisher Waitlist (/publishers):</b> Held in Phase 2 waitlist mode until network onboarding opens.</li><li><b>Broadcast &amp; Preview Routes:</b> /roadmap, /telecast, /simulate-app, /media-kit, /verify-badge, /social-partners, and /tag-preview kept inactive.</li><li><b>Active Safeguard Codes (Already Enforced in Phase 1):</b> Order #5a (JSON Backup/Restore), Order #5b (System Health), Order #5d (Payment Amount Check), Order #5e (5MB JPG/PNG/MP4 Upload Guard), Order #5f (Honeypot &amp; Timer), Order #5h/#5i (Audit/CSV Exports), and Iron Rule (h) (Random AD-XXXXXX IDs).</li></ul></div>{FOOTER}
     <script>async function dlBackup(){{const pin=(document.getElementById('apin').value || window._wacPin || '');if(!pin){{alert('Enter Admin PIN first!');return;}}window.location.href='/api/v1/backup.json?pin='+encodeURIComponent(pin);}}
     async function upBackup(inp){{const pin=(document.getElementById('apin').value || window._wacPin || '');if(!pin){{alert('Enter Admin PIN first!');return;}}const f=inp.files.item(0);if(!f)return;const txt=await f.text();const data=JSON.parse(txt);data.pin=pin;const r=await fetch('/api/v1/restore-backup',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify(data)}});const d=await r.json();document.getElementById('ares').innerText=d.message||d.detail;if(r.ok)setTimeout(()=>location.reload(),1200);}}
     async function act(kind,id,action){{const pin=(document.getElementById('apin').value || window._wacPin || '');if(!pin){{alert('Enter Admin PIN first!');return;}}const r=await fetch('/api/v1/admin-action',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{pin:pin,kind:kind,item_id:id,action:action}})}});const d=await r.json();document.getElementById('ares').innerText=d.message||d.detail;if(r.ok)setTimeout(()=>location.reload(),900);}}</script><div id="bidModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.85);z-index:9999;align-items:center;justify-content:center;padding:16px;">
@@ -3493,6 +3493,34 @@ document.addEventListener('click', function(ev){{
     }});
   }}
 }}, true);
+}})();</script><script id="wac-admin-flat-ui">(function(){{
+function flattenAdmin(){{
+  document.documentElement.style.setProperty('background','#f8fafc','important');
+  document.body.style.setProperty('background','#f8fafc','important');
+  document.querySelectorAll('div.box').forEach(function(b){{
+    b.style.setProperty('background','transparent','important');
+    b.style.setProperty('border','0','important');
+    b.style.setProperty('border-bottom','1px solid #cbd5e1','important');
+    b.style.setProperty('border-radius','0','important');
+    b.style.setProperty('box-shadow','none','important');
+    b.style.setProperty('padding','12px 2px','important');
+    b.style.setProperty('margin','0 0 10px 0','important');
+    b.querySelectorAll('div,p,ul,li').forEach(function(ch){{
+      ch.style.setProperty('background','transparent','important');
+      ch.style.setProperty('border','0','important');
+      ch.style.setProperty('box-shadow','none','important');
+    }});
+    b.querySelectorAll('input,select').forEach(function(inp){{
+      inp.style.setProperty('background','#ffffff','important');
+      inp.style.setProperty('border','1px solid #94a3b8','important');
+      inp.style.setProperty('border-radius','8px','important');
+      inp.style.setProperty('box-shadow','none','important');
+    }});
+  }});
+}}
+flattenAdmin();
+setTimeout(flattenAdmin,150);
+setTimeout(flattenAdmin,600);
 }})();</script></body></html>"""
 
 class MailReq(BaseModel):
