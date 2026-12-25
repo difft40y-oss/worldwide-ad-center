@@ -5981,11 +5981,13 @@ async def wac_instant_dark_head(request, call_next):
     if "text/html" in ct:
         chunks = [chunk async for chunk in resp.body_iterator]
         body = b"".join(chunks)
-        if b"wac-instant-black" not in body:
-            if b"</head>" in body:
-                body = body.replace(b"</head>", WAC_NO_FLASH_CSS.encode("utf-8") + b"</head>", 1)
-            elif b"<head>" in body:
-                body = body.replace(b"<head>", b"<head>" + WAC_NO_FLASH_CSS.encode("utf-8"), 1)
+        body = body.replace(WAC_NO_FLASH_CSS.encode("utf-8"), b"")
+        tag_bytes = WAC_NO_FLASH_CSS.encode("utf-8")
+        if b"</body>" in body:
+            idx = body.rfind(b"</body>")
+            body = body[:idx] + tag_bytes + body[idx:]
+        else:
+            body = body + tag_bytes
         from starlette.responses import Response as _Resp
         hdrs = {k: v for k, v in resp.headers.items() if k.lower() != "content-length"}
         return _Resp(content=body, status_code=resp.status_code, headers=hdrs, media_type="text/html")
