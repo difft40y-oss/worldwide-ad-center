@@ -5974,6 +5974,13 @@ async def wac_black_curtain(request, call_next):
         import re as _re_h
         if b"wac-curtain" not in body:
             body = _re_h.sub(rb"(<head[^>]*>)", rb"\1" + css, body, count=1, flags=_re_h.I)
+        _ovr = '<style id="wac-final-overrides">@view-transition{navigation:auto;}html,body{background:#000000 !important;background-color:#000000 !important;color:#ffffff !important;}header,nav,div.box{position:relative !important;}button[aria-label*="Alert" i],button[title*="Alert" i],button[onclick*="alert" i],button[onclick*="notif" i]{position:absolute !important;top:18px !important;right:16px !important;border:0 !important;box-shadow:none !important;background:transparent !important;padding:0 !important;}.wac-bottom-nav button,.wac-bottom-nav a{background:#000000 !important;background-image:none !important;color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;border:0 !important;box-shadow:inset 0 0 0 0.25px #facc15 !important;}a[href="/disclaimer"],a[href="/promise"],a[href="/commitment"],a[href="/about"],a[href="/ads-policy"],a[href="/privacy"],a[href="/terms"]{color:#facc15 !important;-webkit-text-fill-color:#facc15 !important;text-decoration:none !important;background:#000000 !important;border:0 !important;box-shadow:inset 0 0 0 0.25px #facc15 !important;border-radius:6px !important;padding:5px 9px !important;display:inline-block !important;}a[href="/terms"] ~ div,a[href="/terms"] ~ span,a[href="/terms"] ~ p,div:has(> a[href="/disclaimer"]) ~ div{color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;opacity:1 !important;}</style>'.encode("utf-8")
+        if b"wac-final-overrides" not in body:
+            if b"</body>" in body:
+                _bi = body.rfind(b"</body>")
+                body = body[:_bi] + _ovr + body[_bi:]
+            else:
+                body = body + _ovr
         from starlette.responses import Response as _Resp
         hdrs = {k: v for k, v in resp.headers.items() if k.lower() != "content-length"}
         return _Resp(content=body, status_code=resp.status_code, headers=hdrs, media_type="text/html")
