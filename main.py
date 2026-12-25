@@ -1766,7 +1766,7 @@ async def home_hub(db: DBWrapper = Depends(get_db)):
     <div class="sec">
       <h2 style="font-size:16px;margin-top:0;">Creative &amp; Broadcast Studio</h2>
       <div style="display:flex;flex-direction:column;gap:10px;">
-        <a href="/telecast" class="btn-full wac-studio-row" style="margin-top:0;justify-content:flex-start !important;text-align:left !important;padding-left:18px !important;background:linear-gradient(135deg,#dcfce7 0%,#86efac 100%) !important;border:1.5px solid #16a34a !important;">&#128250; Live Video &amp; Telecast Studio &rarr;</a>
+        
         <a href="/banner-studio" class="btn-full wac-studio-row" style="margin-top:0;justify-content:flex-start !important;text-align:left !important;padding-left:18px !important;background:linear-gradient(135deg,#ffedd5 0%,#fed7aa 100%) !important;border:1.5px solid #f97316 !important;">&#127912; Visual Banner Creator &rarr;</a>
         <a href="/gallery" class="btn-full wac-studio-row" style="margin-top:0;justify-content:flex-start !important;text-align:left !important;padding-left:18px !important;background:linear-gradient(135deg,#ecfccb 0%,#bef264 100%) !important;border:1.5px solid #65a30d !important;">&#128444;&#65039; Ad Creative Gallery &rarr;</a>
       </div>
@@ -4728,7 +4728,7 @@ async def live_telecast_studio():
     <body>{render_nav("Live Video & Telecast Ad Casting Studio", "Home / Live Telecast Studio")}
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;">
       <a href="/advertise" style="background:#ffffff;color:#0d9488;border:1px solid #0d9488;text-align:center;padding:9px 4px;border-radius:8px;font-weight:bold;font-size:11px;text-decoration:none;">1. Advertise Studio</a>
-      <a href="/telecast" style="background:#38bdf8;color:#0f172a;text-align:center;padding:9px 4px;border-radius:8px;font-weight:bold;font-size:11px;text-decoration:none;">2. Live Telecast</a>
+      
       <a href="/editor" style="background:#ffffff;color:#c084fc;border:1px solid #c084fc;text-align:center;padding:9px 4px;border-radius:8px;font-weight:bold;font-size:11px;text-decoration:none;">3. Banner Creator</a>
     </div>
     <div class="box" style="border:2px solid #38bdf8;">
