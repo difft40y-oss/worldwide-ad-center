@@ -5305,8 +5305,8 @@ async def create_block_booking(req: dict):
 
         if len(adv_name) < 2 or len(email_wa) < 5:
             raise HTTPException(status_code=400, detail="Advertiser Name and Contact Email are required.")
-        if blk not in ("B1", "B2", "B3", "B4"):
-            raise HTTPException(status_code=400, detail="Select a valid active Ad Block (B1–B4). B5–B6 are OFF.")
+        if blk not in ("B1", "B2", "B3", "B4", "B5", "B6"):
+            raise HTTPException(status_code=400, detail="Select a valid active Ad Block (B1–B6).")
         if dur not in WAC_DURATION_DAYS:
             raise HTTPException(status_code=400, detail="Select a valid duration.")
         try:
