@@ -5004,6 +5004,20 @@ WAC_BLOCKS_META = {
         "type": "Invitation / Banner",
         "note": "Invitation - Contact organizer directly",
         "tariffs": {"Day": 3.00, "Week": 21.00, "Month": 90.00}
+    },
+    "B5": {
+        "name": "B5 - Category Spotlight",
+        "color": "#0284c7",
+        "type": "Category Sponsor",
+        "note": "Category Sponsor - Verified by Admin",
+        "tariffs": {"Day": 2.75, "Week": 19.25, "Month": 82.50}
+    },
+    "B6": {
+        "name": "B6 - Footer Showcase",
+        "color": "#0d9488",
+        "type": "Global Footer Banner",
+        "note": "Global Footer Banner - Book this space",
+        "tariffs": {"Day": 2.75, "Week": 19.25, "Month": 82.50}
     }
 }
 
