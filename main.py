@@ -4942,44 +4942,18 @@ async def html_sitemap_page():
     </div>{FOOTER}<script src="/static/wac-tr.js"></script></body></html>"""
 
 @app.get("/sitemap.xml")
-async def clean_xml_sitemap():
-    base = "https://" + "worldwide-ad-center" + ".onrender" + ".com"
-    lastmod = "2026-12-12"
-    langs = ["en", "zh", "ja", "ko", "es", "ar", "nl", "fr", "ru", "de", "pt"]
-    core_urls = [
-        ("/", "1.0", "daily"),
-        ("/advertise", "0.9", "daily"),
-        ("/advertise/booking", "0.9", "daily"),
-        ("/ads-policy", "0.5", "monthly"),
-        ("/directory", "0.9", "daily"),
-        ("/tenders", "0.9", "daily"),
-        ("/agencies", "0.9", "weekly"),
-        ("/outreach", "0.9", "weekly"),
-        ("/sectors", "0.9", "weekly"),
-        ("/deposit", "0.9", "monthly"),
-        ( "0.9", "monthly"),
-        ("/advertiser-portal", "0.9", "daily"),
-        ( "0.9", "monthly"),
-        ("/status", "0.9", "daily"),
-        ("/guide", "0.5", "monthly"),
-        ("/about", "0.5", "monthly"),
-        ("/faq", "0.5", "monthly"),
-        ("/privacy", "0.3", "yearly"),
-        ("/terms", "0.3", "yearly"),
-    ]
-    items = []
-    for path, prio, freq in core_urls:
-        loc = f"{base}{path}"
-        hrefs = "".join([f'\n    <xhtml:link rel="alternate" hreflang="{lg}" href="{loc}?lang={lg}"/>' for lg in langs])
-        hrefs += f'\n    <xhtml:link rel="alternate" hreflang="x-default" href="{loc}"/>'
-        items.append(f"  <url>\n    <loc>{loc}</loc>\n    <lastmod>{lastmod}</lastmod>\n    <changefreq>{freq}</changefreq>\n    <priority>{prio}</priority>{hrefs}\n  </url>")
-    for slug, _ in WAC_35_CATEGORIES:
-        loc = f"{base}/directory/{slug}"
-        hrefs = "".join([f'\n    <xhtml:link rel="alternate" hreflang="{lg}" href="{loc}?lang={lg}"/>' for lg in langs])
-        hrefs += f'\n    <xhtml:link rel="alternate" hreflang="x-default" href="{loc}"/>'
-        items.append(f"  <url>\n    <loc>{loc}</loc>\n    <lastmod>{lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>{hrefs}\n  </url>")
-    xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="https://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(items) + "\n</urlset>"
-    return Response(content=xml, media_type="application/xml")
+def wac_sitemap_xml():
+    from starlette.responses import Response as _XmlResp
+    base = "https://" + "worldwide-ad-center" + ".onrender.com"
+    paths = ['/', '/directory', '/tenders', '/agencies', '/advertise', '/status', '/disclaimer', '/promise', '/commitment', '/about', '/ads-policy', '/privacy', '/terms', '/outreach', '/sectors', '/editorial']
+    items = "".join(f"<url><loc>{base}{p}</loc></url>" for p in paths)
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<urlset xmlns="http://sitemaps.org">'
+        + items
+        + "</urlset>"
+    )
+    return _XmlResp(content=xml, media_type="application/xml")
 
 @app.post("/api/v1/admin/clear-test-rows")
 async def admin_clear_test_rows(req: dict, db: DBWrapper = Depends(get_db)):
