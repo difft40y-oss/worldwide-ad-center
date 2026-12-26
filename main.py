@@ -4943,6 +4943,38 @@ async def html_sitemap_page():
       <ul style="padding-left:18px;font-size:13px;">{cat_html}</ul>
     </div>{FOOTER}<script src="/static/wac-tr.js"></script></body></html>"""
 
+@app.get("/llms.txt")
+def wac_llms_txt():
+    from starlette.responses import PlainTextResponse as _TxtResp
+    base = "https://onrender.com"
+    body = (
+        "# Worldwide Ad Center (WAC)\n\n"
+        "> Global display advertising, public notices, tenders, and agency directory.\n\n"
+        "## Active Ad Slots (B1-B6)\n"
+        "- B1 - Top Home: $3.75 USD / EUR per Day\n"
+        "- B2 - Mid Directory: $2.25 USD / EUR per Day\n"
+        "- B3 - Side Guide: $3.00 USD / EUR per Day\n"
+        "- B4 - Bottom Home: $3.00 USD / EUR per Day\n"
+        "- B5 - Category Spotlight: $2.75 USD / EUR per Day\n"
+        "- B6 - Footer Showcase: $2.75 USD / EUR per Day\n"
+        "- Verified Click Rate: $2.50 USD / EUR per click (free unlimited impressions)\n\n"
+        "## Public Pages\n"
+        f"- [Home]({base}/)\n"
+        f"- [Directory]({base}/directory)\n"
+        f"- [Tenders]({base}/tenders)\n"
+        f"- [Agencies]({base}/agencies)\n"
+        f"- [Advertise]({base}/advertise)\n"
+        f"- [Status Lookup]({base}/status)\n"
+        f"- [Outreach]({base}/outreach)\n"
+        f"- [35 Sectors]({base}/sectors)\n"
+        f"- [Editorial]({base}/editorial)\n"
+        f"- [About]({base}/about)\n"
+        f"- [Ads Policy]({base}/ads-policy)\n"
+        f"- [Privacy]({base}/privacy)\n"
+        f"- [Terms]({base}/terms)\n"
+    )
+    return _TxtResp(content=body)
+
 @app.get("/sitemap.xml")
 def wac_sitemap_xml():
     from starlette.responses import Response as _XmlResp
