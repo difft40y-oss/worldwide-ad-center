@@ -2971,7 +2971,7 @@ async def admin_command_center(pin: str = "", db: DBWrapper = Depends(get_db)):
     <div class="box"><h3>Hiring &amp; Brand Ambassador Applications</h3><p style='font-size:12px;margin:2px 0 8px 0;'>Review regional partner and ambassador applications sent for approval.</p><h3 style='display:none'></h3>{ap_rows}</div>
     <div class="box"><h3>Ad Credits Requests</h3>{dep_rows}</div><style>#wac-block-settings-vertical select, #wac-block-settings-vertical input, #wac-block-settings-vertical button{{display:block !important;width:100% !important;max-width:100% !important;margin:6px 0 !important;box-sizing:border-box !important;}}</style><div id="wac-block-settings-vertical" class="box" style="border:1.5px solid #0284c7;">
   <div style="background:#fefce8;border:1px solid #eab308;padding:10px;border-radius:8px;font-size:12px;margin-bottom:12px;">
-    <b>&#128274; Admin Session Security:</b> 30-minute auto-logout active. Safety rules enforced: No Delete without Confirm, Every action logged, No Publish without Admin check, B5–B6 locked OFF.
+    <b>&#128274; Admin Session Security:</b> 30-minute auto-logout active. Safety rules enforced: No Delete without Confirm, Every action logged, No Publish without Admin check, B1–B6 active.
   </div>
   <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin-bottom:12px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -2981,9 +2981,9 @@ async def admin_command_center(pin: str = "", db: DBWrapper = Depends(get_db)):
     <div id="todaySumBox" style="font-size:12px;font-weight:bold;">Tap Refresh Summary after entering Admin PIN.</div>
   </div>
   <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin-bottom:12px;">
-    <b style="font-size:13px;">&#9881;&#65039; Block Settings &amp; Tariffs (B1–B4 Active | B5–B6 Locked OFF)</b>
+    <b style="font-size:13px;">&#9881;&#65039; Block Settings &amp; Tariffs (B1–B6 Active)</b>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;">
-      <select id="setBlk"><option value="B1">B1 - Top Home</option><option value="B2">B2 - Mid Directory</option><option value="B3">B3 - Side Guide</option><option value="B4">B4 - Bottom Home</option></select>
+      <select id="setBlk"><option value="B1">B1 - Top Home</option><option value="B2">B2 - Mid Directory</option><option value="B3">B3 - Side Guide</option><option value="B4">B4 - Bottom Home</option><option value="B5">B5 - Category Spotlight</option><option value="B6">B6 - Footer Showcase</option></select>
       <select id="setOn"><option value="1">Status: ON (Active)</option><option value="0">Status: OFF (Paused)</option></select>
       <input id="setDay" type="number" placeholder="Day Tariff USD ($) (e.g. 3.75)">
       <input id="setMonth" type="number" placeholder="Month Tariff USD ($) (e.g. 112.50)">
