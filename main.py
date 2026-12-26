@@ -1728,6 +1728,8 @@ async def home_hub(db: DBWrapper = Depends(get_db)):
     b2_html = render_ad_block("B2", db)
     b3_html = render_ad_block("B3", db)
     b4_html = render_ad_block("B4", db)
+    b5_html = render_ad_block("B5", db)
+    b6_html = render_ad_block("B6", db)
     return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="Advertise Worldwide — $2.50 USD / €2.50 EUR per Verified Click. Free Unlimited Impressions."><title>Worldwide Ad Center — Advertise Worldwide</title><style>
     html,body{{max-width:100%;overflow-x:hidden;}}
     body{{font-family:sans-serif;padding:14px;line-height:1.5}}
@@ -1750,12 +1752,12 @@ async def home_hub(db: DBWrapper = Depends(get_db)):
       </div>
     </div>
     <div class="sec" style="background:linear-gradient(145deg,#f0fdf4 0%,#fefce8 50%,#fff1f2 100%) !important;border:1.5px solid #86efac !important;">
-      <h2 style="font-size:16px;margin:0 0 10px 0;">Ad Spaces &amp; Live Tariffs (B1 &ndash; B4)</h2>
+      <h2 style="font-size:16px;margin:0 0 10px 0;">Ad Spaces &amp; Live Tariffs (B1 &ndash; B6)</h2>
       {b1_html}
       {b2_html}
       
       {b3_html}
-      {b4_html}
+      {b4_html}{b5_html}{b6_html}
     </div>
     
 
