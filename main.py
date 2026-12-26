@@ -4946,7 +4946,7 @@ async def html_sitemap_page():
 @app.get("/llms.txt")
 def wac_llms_txt():
     from starlette.responses import PlainTextResponse as _TxtResp
-    base = "https://onrender.com"
+    base = "https://" + "worldwide-ad-center" + ".onrender.com"
     body = (
         "# Worldwide Ad Center (WAC)\n\n"
         "> Global display advertising, public notices, tenders, and agency directory.\n\n"
