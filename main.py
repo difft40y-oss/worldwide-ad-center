@@ -5618,14 +5618,17 @@ async def admin_db_backup_json(req: dict, db: DBWrapper = Depends(get_db)):
         raise HTTPException(status_code=403, detail="Admin PIN required")
     ensure_all_tables(db)
     import datetime
-    bks = db.execute("SELECT id, block_code, duration, tariff_npr, start_date, end_date, advertiser_name, email_whatsapp, company_org, ad_title, dest_link, payment_method, payment_proof, status, admin_reason, refund_note, created_at FROM wac_block_bookings").fetchall()
-    aud = db.execute("SELECT id, action, target_id, detail, created_at FROM wac_admin_audit").fetchall()
-    sets = db.execute("SELECT block_code, enabled, day_npr, week_npr, month_npr FROM wac_block_settings").fetchall()
+    def _dump(tbl):
+        try:
+            rows = db.execute(f"SELECT * FROM {tbl}").fetchall()
+            return [[x if isinstance(x, (int, float, bool, type(None))) else str(x) for x in r] for r in rows]
+        except Exception:
+            return []
     return {
-        "backup_timestamp_utc": datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"),
-        "wac_block_bookings": [list(r) for r in bks],
-        "wac_admin_audit": [list(r) for r in aud],
-        "wac_block_settings": [list(r) for r in sets]
+        "backup_timestamp_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "wac_block_bookings": _dump("wac_block_bookings"),
+        "wac_admin_audit": _dump("wac_admin_audit"),
+        "wac_block_settings": _dump("wac_block_settings"),
     }
 
 @app.post("/api/v1/admin/db-restore-json")
