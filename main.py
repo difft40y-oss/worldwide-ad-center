@@ -5150,7 +5150,7 @@ async def ads_policy_page():
 
 @app.get("/advertise/booking", response_class=HTMLResponse)
 async def advertise_booking_page(block: str = "B1"):
-    sel_b = block.upper() if block.upper() in ("B1", "B2", "B3", "B4") else "B1"
+    sel_b = block.upper() if block.upper() in ("B1", "B2", "B3", "B4", "B5", "B6") else "B1"
     import datetime, json, time
     tomorrow = (datetime.date.today() + datetime.timedelta(days=1)).isoformat()
     meta_json = json.dumps(WAC_BLOCKS_META)
