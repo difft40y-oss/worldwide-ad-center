@@ -49,6 +49,35 @@ def wac_sitemap_redirect():
     from starlette.responses import RedirectResponse as _Rdr
     return _Rdr(url="/sitemap.xml", status_code=302)
 
+@app.get("/campaigns")
+def wac_campaigns_override():
+    from starlette.responses import HTMLResponse as _CResp
+    return _CResp(
+        content=(
+            "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">"
+            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+            "<title>Active Campaigns — Worldwide Ad Center</title></head><body>"
+            "<main role=\"main\" class=\"box\" style=\"padding:16px 14px;margin:12px 0;\">"
+            "<h1>Active Campaigns (B1–B6)</h1>"
+            "<p>Track campaign IDs on Status Lookup or book an open slot across B1–B6.</p>"
+            "<p><a href=\"/status\">Status Lookup</a> | <a href=\"/advertise\">Book Slot</a> | <a href=\"/\">Main Hub</a></p>"
+            "</main>" + FOOTER + "</body></html>"
+        )
+    )
+
+@app.get("/static/styl.css")
+def wac_styl_css():
+    import os as _os
+    from starlette.responses import Response as _CssResp
+    for _p in ("static/styl.css", "static/style.css"):
+        if _os.path.isfile(_p):
+            return _CssResp(content=open(_p, encoding="utf-8").read(), media_type="text/css")
+    css = (
+        "body{background:#000000;color:#ffffff;font-family:system-ui,sans-serif;margin:0;}"
+        ".box{background:#000000;color:#ffffff;border-radius:10px;box-sizing:border-box;}"
+    )
+    return _CssResp(content=css, media_type="text/css")
+
 @app.middleware("http")
 async def wac_security_headers_mw(request, call_next):
     resp = await call_next(request)
