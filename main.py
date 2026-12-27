@@ -443,7 +443,7 @@ def render_nav(active_title: str, breadcrumb: str = "Home"):
     return f"""{build_unique_light_bg_css(active_title)}<div style="background:linear-gradient(180deg,#e0f2fe 0%,#bae6fd 100%);border:1.5px solid #38bdf8;padding:12px 14px;border-radius:12px;border:1px solid #334155;margin-bottom:14px;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
         <div style="display:flex;align-items:center;gap:8px;">
-            <a href="/" style="text-decoration:none;display:inline-flex;align-items:center;flex-shrink:0;"><svg width="96" height="38" viewBox="0 0 220 88" fill="none" xmlns="http://w3.org" style="flex-shrink:0;display:block;">
+            <a href="/" aria-label="Worldwide Ad Center Home" style="text-decoration:none;display:inline-flex;align-items:center;flex-shrink:0;"><svg width="96" height="38" viewBox="0 0 220 88" fill="none" xmlns="http://w3.org" style="flex-shrink:0;display:block;">
   <defs>
     <radialGradient id="wacEarthGrad" cx="35%" cy="30%" r="70%">
       <stop offset="0%" stop-color="#38bdf8"/>
