@@ -5058,6 +5058,7 @@ async def wac_auth_signup(req: dict, db: DBWrapper = Depends(get_db)):
         "INSERT INTO wac_advertiser_users (email, pw_salt, pw_hash, session_token, created_at) VALUES (?, ?, ?, ?, ?)",
         (email, salt, pw_hash, token, now),
     )
+    db.commit()
     return {"email": email, "token": token, "status": "registered"}
 
 @app.post("/api/v1/auth/login")
@@ -5071,6 +5072,7 @@ async def wac_auth_login(req: dict, db: DBWrapper = Depends(get_db)):
         raise HTTPException(status_code=401, detail="Invalid email or password.")
     token = secrets.token_urlsafe(32)
     db.execute("UPDATE wac_advertiser_users SET session_token = ? WHERE email = ?", (token, email))
+    db.commit()
     return {"email": email, "token": token, "status": "authenticated"}
 
 @app.post("/api/v1/auth/reset-password")
@@ -5091,6 +5093,7 @@ async def wac_auth_reset_password(req: dict, db: DBWrapper = Depends(get_db)):
         "UPDATE wac_advertiser_users SET pw_salt = ?, pw_hash = ?, session_token = ? WHERE email = ?",
         (salt, _wac_hash_pw(new_pw, salt), token, email),
     )
+    db.commit()
     return {"email": email, "token": token, "status": "password_updated"}
 
 @app.post("/api/v1/auth/logout")
@@ -5099,6 +5102,7 @@ async def wac_auth_logout(req: dict, db: DBWrapper = Depends(get_db)):
     token = str(req.get("token", "")).strip()
     if token:
         db.execute("UPDATE wac_advertiser_users SET session_token = NULL WHERE session_token = ?", (token,))
+        db.commit()
     return {"status": "signed_out"}
 
 @app.get("/sitemap.xml")
