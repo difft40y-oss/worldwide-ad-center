@@ -6169,3 +6169,175 @@ async def wac_black_curtain(request, call_next):
         hdrs = {k: v for k, v in resp.headers.items() if k.lower() != "content-length"}
         return _Resp(content=body, status_code=resp.status_code, headers=hdrs, media_type="text/html")
     return resp
+
+
+# === WAC_FINAL_CORRECTION_SHEET_1 ===
+from starlette.responses import RedirectResponse as _WacRdr, PlainTextResponse as _WacTxt
+
+for _old_rt in (
+    "/my-ads/renew", "/my-payments", "/deposit",
+    "/sectors", "/campaigns",
+    "/ai-assistant", "/gallery",
+    "/mail", "/feedback",
+    "/faq", "/commitment",
+    "/documents", "/analytics", "/settings",
+):
+    app.router.routes = [
+        rt for rt in app.router.routes
+        if not (getattr(rt, "path", None) == _old_rt and "GET" in (getattr(rt, "methods", set()) or set()))
+    ]
+
+@app.get("/my-ads/renew")
+def _wac_redir_renew():
+    return _WacRdr(url="/advertiser-portal?tab=renew", status_code=302)
+
+@app.get("/my-payments")
+def _wac_redir_payments():
+    return _WacRdr(url="/advertiser-portal?tab=payments", status_code=302)
+
+@app.get("/deposit")
+def _wac_redir_deposit():
+    return _WacRdr(url="/advertiser-portal?tab=credits", status_code=302)
+
+@app.get("/sectors")
+def _wac_redir_sectors():
+    return _WacRdr(url="/directory?tab=sectors", status_code=302)
+
+@app.get("/campaigns")
+def _wac_redir_campaigns():
+    return _WacRdr(url="/directory?tab=campaigns", status_code=302)
+
+@app.get("/ai-assistant")
+def _wac_redir_ai():
+    return _WacRdr(url="/editor?tab=ai", status_code=302)
+
+@app.get("/gallery")
+def _wac_redir_gallery():
+    return _WacRdr(url="/editor?tab=gallery", status_code=302)
+
+@app.get("/mail")
+def _wac_redir_mail():
+    return _WacRdr(url="/contact?type=general", status_code=302)
+
+@app.get("/feedback")
+def _wac_redir_feedback():
+    return _WacRdr(url="/contact?type=suggestion", status_code=302)
+
+@app.get("/faq")
+def _wac_redir_faq():
+    return _WacRdr(url="/guide?tab=faq", status_code=302)
+
+@app.get("/commitment")
+def _wac_redir_commitment():
+    return _WacRdr(url="/promise", status_code=302)
+
+def _wac_check_admin_pin(pin: str) -> bool:
+    import os as _os
+    valid = str(_os.environ.get("ADMIN_PIN", "")).strip()
+    return bool(valid and str(pin or "").strip() == valid)
+
+@app.get("/documents")
+def _wac_priv_documents(pin: str = ""):
+    if not _wac_check_admin_pin(pin):
+        return _WacTxt("Admin login required.", status_code=403)
+    return _WacTxt("Admin Documents (private session verified).", status_code=200)
+
+@app.get("/analytics")
+def _wac_priv_analytics(pin: str = ""):
+    if not _wac_check_admin_pin(pin):
+        return _WacTxt("Admin login required.", status_code=403)
+    return _WacTxt("Admin Analytics (private session verified).", status_code=200)
+
+@app.get("/settings")
+def _wac_priv_settings(pin: str = ""):
+    if not _wac_check_admin_pin(pin):
+        return _WacTxt("Admin login required.", status_code=403)
+    return _WacTxt("Admin Settings (private session verified).", status_code=200)
+
+_WAC_SHEET1_STYLE = (
+    '<style id="wac-sheet1-css">'
+    'html,body{max-width:100vw;overflow-x:hidden;padding-left:16px;padding-right:16px;padding-bottom:180px;box-sizing:border-box;}'
+    '.card,.box,.panel,.modal,.drawer,.menu,.form-card,.ad-space,.sector-card,.tender-card,.agency-card,.guide-card,.trust-card,.portal-card,.admin-card'
+    '{text-align:center !important;padding-left:18px !important;padding-right:18px !important;margin-bottom:16px;box-sizing:border-box;}'
+    '@media(min-width:1024px){'
+    '.card,.box,.panel,.modal,.drawer,.menu,.form-card,.ad-space,.sector-card,.tender-card,.agency-card,.guide-card,.trust-card,.portal-card,.admin-card'
+    '{padding-left:24px !important;padding-right:24px !important;}}'
+    'h1{font-size:28px;line-height:34px;text-align:center !important;}'
+    'h2{font-size:22px;line-height:28px;text-align:center !important;}'
+    'h3,.label,.price,.bullet,button,.btn,label,th,td,li,p,footer{text-align:center !important;margin-left:0;text-indent:0;}'
+    'button,.btn{min-height:52px;text-align:center !important;}'
+    'input:not([type="checkbox"]):not([type="radio"]){height:54px;font-size:16px;text-align:left;box-sizing:border-box;}'
+    'textarea{min-height:120px !important;width:100% !important;font-size:16px;text-align:left;box-sizing:border-box;}'
+    'input::placeholder,textarea::placeholder{text-align:center !important;}'
+    'select{min-height:54px;font-size:16px;text-align:center !important;text-align-last:center !important;}'
+    'input[type="checkbox"]{min-width:20px;min-height:20px;}'
+    '.wac-check-row{min-height:48px;display:flex;align-items:center;justify-content:center;gap:10px;}'
+    '.legal-body p{text-align:left !important;}'
+    '.invoice-address{text-align:left !important;}'
+    '#wac-auth-desk{background:#064e3b !important;background-color:#064e3b !important;color:#ffffff !important;}'
+    '#wac-auth-desk *{color:#ffffff !important;}'
+    '#wac-auth-desk input{background:#ffffff !important;background-color:#ffffff !important;color:#000000 !important;-webkit-text-fill-color:#000000 !important;}'
+    '#wac-auth-desk input::placeholder{color:#475569 !important;-webkit-text-fill-color:#475569 !important;text-align:center !important;}'
+    '#wac-auth-desk button{background:#15803d !important;background-color:#15803d !important;color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;}'
+    '[data-block="B1"],.wac-b1{border-left:6px solid #eab308 !important;}'
+    '[data-block="B2"],.wac-b2{border-left:6px solid #fb923c !important;}'
+    '[data-block="B3"],.wac-b3{border-left:6px solid #38bdf8 !important;}'
+    '[data-block="B4"],.wac-b4{border-left:6px solid #a78bfa !important;}'
+    '[data-block="B5"],.wac-b5{border-left:6px solid #10b981 !important;}'
+    '[data-block="B6"],.wac-b6{border-left:6px solid #fb7185 !important;}'
+    '</style>'
+    '<script id="wac-sheet1-js">(function(){'
+    'var map={B1:"wac-b1",B2:"wac-b2",B3:"wac-b3",B4:"wac-b4",B5:"wac-b5",B6:"wac-b6"};'
+    'document.querySelectorAll("div,section,article").forEach(function(el){'
+    'var t=(el.firstElementChild&&el.firstElementChild.textContent||"").trim();'
+    'Object.keys(map).forEach(function(k){if(t.indexOf(k+" - ")===0){el.classList.add(map[k]);}});'
+    '});'
+    'var p=location.pathname;'
+    'if(p==="/privacy"||p==="/terms"||p==="/disclaimer"||p==="/ads-policy"){'
+    'document.querySelectorAll("main,.box").forEach(function(b){b.classList.add("legal-body");});'
+    '}'
+    'if(p==="/advertise"||p.indexOf("book")!==-1){'
+    'var cInp=document.querySelector("input[name*=click i],input[id*=click i],input[placeholder*=20 i]");'
+    'if(cInp&&!cInp.value){cInp.value="20";}'
+    '}'
+    '})();</script>'
+)
+
+_WAC_SCRUB_PAIRS = [
+    ("VERIFIED_BUSINESS_ESCROW", "VERIFIED_DIRECT_BOOKING"),
+    ("PRIVATE-TAX-RECORD", "BOOKING-RECORD"),
+    ("Worldwide Tax Authority", "Billing Summary"),
+    ("Neon Cloud DB", "Primary Database"),
+    ("verified audiences", "active placements"),
+    ("guaranteed", "scheduled"),
+    ("legalized", "documented"),
+    ("0 ms", "low latency"),
+    ("escrow", "direct booking"),
+    ("Escrow", "Direct Booking"),
+    ("ESCROW", "DIRECT BOOKING"),
+    ("payout-hub", "guide#publisher-waitlist"),
+]
+
+def _wac_transform_sheet1_html(html_text: str) -> str:
+    for _bad, _good in _WAC_SCRUB_PAIRS:
+        html_text = html_text.replace(_bad, _good)
+    if 'id="wac-sheet1-css"' not in html_text:
+        if "</body>" in html_text:
+            html_text = html_text.replace("</body>", _WAC_SHEET1_STYLE + "</body>", 1)
+        else:
+            html_text = html_text + _WAC_SHEET1_STYLE
+    return html_text
+
+@app.middleware("http")
+async def wac_sheet1_response_mw(request, call_next):
+    resp = await call_next(request)
+    ct = resp.headers.get("content-type", "").lower()
+    if "text/html" in ct and hasattr(resp, "body") and isinstance(resp.body, (bytes, bytearray)):
+        try:
+            updated = _wac_transform_sheet1_html(resp.body.decode("utf-8")).encode("utf-8")
+            resp.body = updated
+            resp.headers["content-length"] = str(len(updated))
+        except Exception:
+            pass
+    return resp
+
