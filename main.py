@@ -6330,14 +6330,21 @@ def _wac_transform_sheet1_html(html_text: str) -> str:
 
 @app.middleware("http")
 async def wac_sheet1_response_mw(request, call_next):
+    from starlette.responses import Response as _SResp
     resp = await call_next(request)
     ct = resp.headers.get("content-type", "").lower()
-    if "text/html" in ct and hasattr(resp, "body") and isinstance(resp.body, (bytes, bytearray)):
-        try:
-            updated = _wac_transform_sheet1_html(resp.body.decode("utf-8")).encode("utf-8")
-            resp.body = updated
-            resp.headers["content-length"] = str(len(updated))
-        except Exception:
-            pass
-    return resp
+    if "text/html" not in ct:
+        return resp
+    raw = b""
+    if hasattr(resp, "body_iterator") and resp.body_iterator is not None:
+        async for chunk in resp.body_iterator:
+            raw += chunk if isinstance(chunk, (bytes, bytearray)) else str(chunk).encode("utf-8")
+    elif hasattr(resp, "body") and isinstance(resp.body, (bytes, bytearray)):
+        raw = bytes(resp.body)
+    else:
+        return resp
+    updated = _wac_transform_sheet1_html(raw.decode("utf-8", "ignore")).encode("utf-8")
+    hdrs = dict(resp.headers)
+    hdrs.pop("content-length", None)
+    return _SResp(content=updated, status_code=resp.status_code, headers=hdrs, media_type="text/html")
 
