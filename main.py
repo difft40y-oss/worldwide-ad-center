@@ -65,6 +65,14 @@ def wac_campaigns_override():
         )
     )
 
+@app.get("/static/wac-merged-tabs.js")
+def wac_merged_tabs_js_route():
+    from starlette.responses import Response as _JsResp
+    return _JsResp(
+        content=open("static/wac-merged-tabs.js", encoding="utf-8").read(),
+        media_type="application/javascript",
+    )
+
 @app.get("/static/styl.css")
 def wac_styl_css():
     import os as _os
