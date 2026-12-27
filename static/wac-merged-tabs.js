@@ -117,3 +117,62 @@
   }
   activate(qp || tabs[0][0], false);
 })();
+
+(function () {
+  function applySheet1Inline() {
+    var desk = document.getElementById("wac-auth-desk");
+    if (desk) {
+      desk.style.setProperty("background", "#064e3b", "important");
+      desk.style.setProperty("background-color", "#064e3b", "important");
+      desk.style.setProperty("color", "#ffffff", "important");
+      desk.querySelectorAll("input").forEach(function (inp) {
+        inp.style.setProperty("background", "#ffffff", "important");
+        inp.style.setProperty("background-color", "#ffffff", "important");
+        inp.style.setProperty("color", "#000000", "important");
+        inp.style.setProperty("-webkit-text-fill-color", "#000000", "important");
+      });
+      desk.querySelectorAll("button").forEach(function (btn) {
+        btn.style.setProperty("background", "#15803d", "important");
+        btn.style.setProperty("background-color", "#15803d", "important");
+        btn.style.setProperty("color", "#ffffff", "important");
+        btn.style.setProperty("-webkit-text-fill-color", "#ffffff", "important");
+      });
+    }
+
+    var pad = window.innerWidth >= 1024 ? "24px" : "18px";
+    var isLegal = ["/privacy", "/terms", "/disclaimer", "/ads-policy"].indexOf(location.pathname) !== -1;
+    document.querySelectorAll(".card,.box,.panel,.modal,.drawer,.menu,.form-card,.ad-space,.sector-card,.tender-card,.agency-card,.guide-card,.trust-card,.portal-card,.admin-card").forEach(function (el) {
+      el.style.setProperty("padding-left", pad, "important");
+      el.style.setProperty("padding-right", pad, "important");
+      el.style.setProperty("text-align", "center", "important");
+    });
+    if (isLegal) {
+      document.querySelectorAll("p").forEach(function (p) {
+        if ((p.textContent || "").trim().length > 90) {
+          p.style.setProperty("text-align", "left", "important");
+        }
+      });
+    }
+
+    var colors = {
+      B1: "#eab308",
+      B2: "#fb923c",
+      B3: "#38bdf8",
+      B4: "#a78bfa",
+      B5: "#10b981",
+      B6: "#fb7185"
+    };
+    document.querySelectorAll("div,section,article").forEach(function (el) {
+      var head = (el.firstElementChild && el.firstElementChild.textContent || "").trim();
+      Object.keys(colors).forEach(function (code) {
+        if (head.indexOf(code + " - ") === 0) {
+          el.style.setProperty("border-left", "6px solid " + colors[code], "important");
+        }
+      });
+    });
+  }
+
+  applySheet1Inline();
+  setTimeout(applySheet1Inline, 300);
+  window.addEventListener("resize", applySheet1Inline);
+})();
