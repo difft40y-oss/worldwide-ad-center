@@ -9,6 +9,25 @@ import sqlite3, os, time, random, urllib.request, urllib.parse
 
 app = FastAPI()
 
+
+
+def wac_label_empty_links_html(html_text: str) -> str:
+    import re as _re
+    def _fix(m):
+        tag, inner = m.group(1), m.group(2)
+        if 'aria-label=' in tag.lower() or 'title=' in tag.lower():
+            return m.group(0)
+        plain = _re.sub(r'<[^>]+>', '', inner).strip()
+        plain = _re.sub(r'[^A-Za-z0-9]', '', plain)
+        if plain:
+            return m.group(0)
+        hm = _re.search(r"""href=["']([^"']*)["']""", tag, _re.I)
+        href = hm.group(1) if hm else '/'
+        lbl = 'Worldwide Ad Center Home' if href in ('/', '') else ('Open ' + href.lstrip('/').split('?')[0].split('#')[0])
+        return tag[:-1] + f' aria-label="{lbl}">' + inner + '</a>'
+    return _re.sub(r'(<a\b[^>]*>)(.*?)</a>', _fix, html_text, flags=_re.I | _re.S)
+
+
 @app.middleware("http")
 async def wac_security_headers_mw(request, call_next):
     resp = await call_next(request)
@@ -25,6 +44,15 @@ async def wac_security_headers_mw(request, call_next):
         "base-uri 'self'; "
         "frame-ancestors 'none'",
     )
+    ct = resp.headers.get('content-type', '').lower()
+    if 'text/html' in ct and hasattr(resp, 'body') and isinstance(resp.body, (bytes, bytearray)):
+        try:
+            txt = resp.body.decode('utf-8')
+            patched = wac_label_empty_links_html(txt).encode('utf-8')
+            resp.body = patched
+            resp.headers['content-length'] = str(len(patched))
+        except Exception:
+            pass
     return resp
 
 DB_PATH = os.path.join(os.path.expanduser("~"), "adcenter.db")
