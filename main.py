@@ -28,6 +28,27 @@ def wac_label_empty_links_html(html_text: str) -> str:
     return _re.sub(r'(<a\b[^>]*>)(.*?)</a>', _fix, html_text, flags=_re.I | _re.S)
 
 
+@app.get("/gallery")
+def wac_gallery_override():
+    from starlette.responses import HTMLResponse as _GResp
+    return _GResp(
+        content=(
+            "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">"
+            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+            "<title>Ad Creative Gallery — Worldwide Ad Center</title></head><body>"
+            "<main role=\"main\" class=\"box\" style=\"padding:16px 14px;margin:12px 0;\">"
+            "<h1>Ad Creative Gallery</h1>"
+            "<p>Approved display banner formats for active slots B1–B6 (JPG, PNG, or MP4, max 5 MB).</p>"
+            "<p><a href=\"/advertise\">Open 4-Step Ad Wizard</a> | <a href=\"/\">Main Hub</a></p>"
+            "</main>" + FOOTER + "</body></html>"
+        )
+    )
+
+@app.get("/sitemap")
+def wac_sitemap_redirect():
+    from starlette.responses import RedirectResponse as _Rdr
+    return _Rdr(url="/sitemap.xml", status_code=302)
+
 @app.middleware("http")
 async def wac_security_headers_mw(request, call_next):
     resp = await call_next(request)
