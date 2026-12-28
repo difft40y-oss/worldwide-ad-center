@@ -28,7 +28,7 @@ def wac_label_empty_links_html(html_text: str) -> str:
     return _re.sub(r'(<a\b[^>]*>)(.*?)</a>', _fix, html_text, flags=_re.I | _re.S)
 
 
-@app.get("/gallery")
+# shadowed: @app.get("/gallery")
 def wac_gallery_override():
     from starlette.responses import HTMLResponse as _GResp
     return _GResp(
@@ -44,12 +44,12 @@ def wac_gallery_override():
         )
     )
 
-@app.get("/sitemap")
+# shadowed: @app.get("/sitemap")
 def wac_sitemap_redirect():
     from starlette.responses import RedirectResponse as _Rdr
     return _Rdr(url="/sitemap.xml", status_code=302)
 
-@app.get("/campaigns")
+# shadowed: @app.get("/campaigns")
 def wac_campaigns_override():
     from starlette.responses import HTMLResponse as _CResp
     return _CResp(
@@ -1974,7 +1974,7 @@ async def home_hub(db: DBWrapper = Depends(get_db)):
     </div>
     {FOOTER}</div><script src="/static/wac-tr.js"></script></body></html>"""
 
-@app.get("/campaigns", response_class=HTMLResponse)
+# shadowed: @app.get("/campaigns", response_class=HTMLResponse)
 async def campaigns_page(db: DBWrapper = Depends(get_db)):
     rows = db.execute("SELECT id, headline, body, cta, url FROM ad_campaigns ORDER BY id DESC").fetchall()
     items = ""
@@ -2318,7 +2318,7 @@ async def save_permanent_sig(req: dict, db: DBWrapper = Depends(get_db)):
     db.execute("DELETE FROM settings WHERE id=1"); db.execute("INSERT INTO settings (id, perm_sig) VALUES (1, ?)", (sig,))
     return {"message": "Signature locked permanently in Cloud Database!"}
 
-@app.get("/documents",  response_class=HTMLResponse)
+# shadowed: @app.get("/documents",  response_class=HTMLResponse)
 async def documents_hub(db: DBWrapper = Depends(get_db)):
     try:
         db.execute("ALTER TABLE settings ADD COLUMN IF NOT EXISTS perm_sig TEXT")
@@ -2477,7 +2477,7 @@ function copyBidCnt(){{
     }}, 400);
     </script><script src="/static/wac-tr.js"></script></body></html>"""
 
-@app.get("/feedback", response_class=HTMLResponse)
+# shadowed: @app.get("/feedback", response_class=HTMLResponse)
 async def feedback_page():
     return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta property="og:title" content="Worldwide Ad Center | Global & Worldwide Ad Network"><meta property="og:description" content="Direct CPC advertising, 35 global sectors, all-Worldwide construction tenders, and verified ad credits-protected payouts."><meta property="og:type" content="website"><meta property="og:url" content="https://worldwide-ad-center.onrender.com"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#f8fafc;color:#cbd5e1;padding:16px}}.box{{background:#ffffff;padding:18px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2{{color:#fff;margin-top:0}}input,select,textarea{{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #475569;background:#f8fafc;color:#fff;box-sizing:border-box;font-size:14px}}.btn{{width:100%;padding:13px;background:#f59e0b;color:#0f172a;border:none;border-radius:8px;font-weight:bold;margin-top:8px;cursor:pointer;font-size:14px}}</style></head>
     <body>{render_nav("Complaints, Suggestions & Preferences", "Home / User Feedback")}
@@ -2619,7 +2619,7 @@ async def translate_batch_items(req: dict, db: DBWrapper = Depends(get_db)):
             pass
     return {"items": results}
 
-@app.get("/sectors", response_class=HTMLResponse)
+# shadowed: @app.get("/sectors", response_class=HTMLResponse)
 async def global_sectors():
     groups = [
         ("1. International Bodies & Public Governance", "UN • WTO • WHO • IMF • ADB • UNESCO • Governments • Non-Profit Organizations • NGO / INGO", "Official public awareness campaigns, multilateral procurement notices, humanitarian outreach, and verified civic announcements."),
@@ -3638,7 +3638,7 @@ async def save_mail(req: MailReq, db: DBWrapper = Depends(get_db)):
         send_telegram_alert(f"📤 OUTREACH SENT ({mid})!\n• To: {req.recipient} ({req.sector})\n• Subject: {req.subject}")
     return {"message": f"Saved to {req.folder.upper()} ({mid})!", "mail_id": mid}
 
-@app.get("/mail", response_class=HTMLResponse)
+# shadowed: @app.get("/mail", response_class=HTMLResponse)
 async def mail_center(to: str = "Official WAC Desk", subject: str = "", body: str = "", db: DBWrapper = Depends(get_db)):
     ensure_all_tables(db)
     try:
@@ -3726,7 +3726,7 @@ async def advertiser_portal(cid: str = "", dep: str = "", db: DBWrapper = Depend
     </div></div>{FOOTER}
     <script>async function togAd(id){{const r=await fetch('/api/v1/advertiser/toggle',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{cid:id}})}});const d=await r.json();document.getElementById('togMsg').innerText=d.message||d.detail;if(r.ok)setTimeout(()=>location.reload(),900);}}</script><script src="/static/wac-tr.js"></script></body></html>"""
 
-@app.get("/analytics",  response_class=HTMLResponse)
+# shadowed: @app.get("/analytics",  response_class=HTMLResponse)
 async def analytics_hub(db: DBWrapper = Depends(get_db)):
     ensure_all_tables(db)
     imp = db.execute("SELECT COUNT(*) FROM impressions").fetchone()[0] or 0
@@ -3938,7 +3938,7 @@ async def interactive_guide_tour(db: DBWrapper = Depends(get_db)):
       }}
     </script><script src="/static/wac-tr.js"></script></body></html>"""
 
-@app.get("/deposit", response_class=HTMLResponse)
+# shadowed: @app.get("/deposit", response_class=HTMLResponse)
 async def deposit_hub(db: DBWrapper = Depends(get_db)):
     ensure_all_tables(db)
     return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#f8fafc;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#ffffff;padding:16px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2,h3{{color:#fff;margin-top:0}}.gw{{background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #334155;margin-bottom:8px}}input,select{{width:100%;padding:11px;margin:5px 0 10px 0;border-radius:8px;border:1px solid #38bdf8;background:#f8fafc;color:#fff;box-sizing:border-box;font-size:13px}}.btn{{width:100%;padding:12px;background:#0d9488;color:#0f172a;border:none;border-radius:8px;font-weight:bold;cursor:pointer}}</style></head>
@@ -4214,7 +4214,7 @@ async def verify_badge_live(id: str = "", db: DBWrapper = Depends(get_db)):
       <button type="submit" style="padding:10px 16px;border-radius:8px;font-weight:bold;">Verify</button>
     </form>{badge_html}</div>{FOOTER}</div><script src="/static/wac-tr.js"></script></body></html>"""
 
-@app.get("/gallery", response_class=HTMLResponse)
+# shadowed: @app.get("/gallery", response_class=HTMLResponse)
 async def creative_gallery(db: DBWrapper = Depends(get_db)):
     ensure_all_tables(db)
     camps = db.execute("SELECT id, headline, body, cta, url FROM ad_campaigns WHERE active=1 ORDER BY id DESC").fetchall()
@@ -4223,7 +4223,7 @@ async def creative_gallery(db: DBWrapper = Depends(get_db)):
     <body>{render_nav("Ad Creative Gallery", "Home / Creative Gallery")}
     <div class="box"><h2>Verified Active Ad Creatives ({len(camps)})</h2>{cards}</div>{FOOTER}<script src="/static/wac-tr.js"></script></body></html>"""
 
-@app.get("/settings", response_class=HTMLResponse)
+# shadowed: @app.get("/settings", response_class=HTMLResponse)
 async def network_settings(pin: str = "", db: DBWrapper = Depends(get_db)):
     valid_pin = str(os.environ.get("ADMIN_PIN", "")).strip()
     if not valid_pin or str(pin).strip() != valid_pin:
@@ -4451,7 +4451,7 @@ async def about_page():
       <p style="font-size:12px;">&#9993; <b>Global Support &amp; Wire Desk:</b> Official WAC Desk (Internal Mail)<br>&#128241; <b>South Asia Merchant Wise ID:</b> VERIFIED_BUSINESS_ESCROW<br>&#127963; <b>Registered Tax Entity:</b> WAC Authorized Operator • Tax Authority Tax ID PRIVATE-TAX-RECORD • Worldwide</p>
     </div>{FOOTER}<script src="/static/wac-tr.js"></script></body></html>"""
 
-@app.get("/faq", response_class=HTMLResponse)
+# shadowed: @app.get("/faq", response_class=HTMLResponse)
 async def faq_page():
     return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#f8fafc;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#ffffff;padding:18px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2,h3{{color:#fff;margin-top:0}}.q{{color:#38bdf8;font-weight:bold;font-size:13px;margin-top:10px}}.a{{font-size:12px;color:#e2e8f0;margin:4px 0 10px 0;padding-left:10px;border-left:2px solid #0d9488}}</style></head>
     <body>{render_nav("Step-by-Step FAQ & Platform Rules", "Home / FAQ & Guides")}
@@ -4659,7 +4659,7 @@ async def ai_smart_assistant(req: dict, db: DBWrapper = Depends(get_db)):
         return {"answer": f"Global Procurement Hub: We currently index {len(tnds)} verified international procurement portals (UNGM, World Bank, ADB, EU TED, AfDB, IDB, SAM.gov, UK Find a Tender, IsDB, UNDP). Browse or submit notices at /tenders."}
     return {"answer": f"Worldwide Ad Center Assistant: Currently tracking {len(ads)} active campaigns and {len(tnds)} global procurement portals across 14 languages. Try searching a keyword like 'UN', 'Europe', 'pricing', 'invoice', or 'Wise'."}
 
-@app.get("/ai-assistant", response_class=HTMLResponse)
+# shadowed: @app.get("/ai-assistant", response_class=HTMLResponse)
 async def ai_assistant_page():
     return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#f8fafc;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#ffffff;padding:18px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2{{color:#fff;margin-top:0}}input{{width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px solid #c084fc;background:#f8fafc;color:#fff;box-sizing:border-box;font-size:14px}}.btn{{width:100%;padding:12px;background:#c084fc;color:#0f172a;border:none;border-radius:8px;font-weight:bold;cursor:pointer}}.chip{{background:#f8fafc;border:1px solid #38bdf8;color:#38bdf8;padding:6px 10px;border-radius:6px;font-size:11px;margin:3px;cursor:pointer}}</style></head>
     <body>{render_nav("AI Smart Search & Assistant", "Home / AI Assistant")}
@@ -5729,7 +5729,7 @@ async def promise_only_page():
       </ul>
     </div>{FOOTER}</div><script src="/static/wac-tr.js"></script></body></html>"""
 
-@app.get("/commitment", response_class=HTMLResponse)
+# shadowed: @app.get("/commitment", response_class=HTMLResponse)
 async def commitment_only_page():
     return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="Public Commitment & Compliance — Worldwide Ad Center."><title>Our Commitment | Worldwide Ad Center</title><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;padding:16px;line-height:1.6}}.wrap{{max-width:1200px;margin:0 auto;padding:24px 0}}.box{{background:#fff;padding:20px;border-radius:12px;margin-bottom:18px;border:1px solid #cbd5e1}}</style></head>
     <body><div class="wrap">{render_nav("Our Commitment", "Home / Our Commitment")}
@@ -5916,7 +5916,7 @@ async def dedicated_contact_page():
       }}
     </script><script src="/static/wac-tr.js"></script></body></html>"""
 
-@app.get("/my-ads/renew", response_class=HTMLResponse)
+# shadowed: @app.get("/my-ads/renew", response_class=HTMLResponse)
 async def renew_my_ad_page():
     return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Renew My Ad | Worldwide Ad Center</title><style>
     html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;padding:14px;line-height:1.55}}
@@ -5977,7 +5977,7 @@ async def renew_my_ad_page():
       initRenewPage();
     </script><script src="/static/wac-tr.js"></script></body></html>"""
 
-@app.get("/my-payments", response_class=HTMLResponse)
+# shadowed: @app.get("/my-payments", response_class=HTMLResponse)
 async def my_payments_page():
     return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>My Payments | Worldwide Ad Center</title><style>
     html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;padding:14px;line-height:1.55}}
