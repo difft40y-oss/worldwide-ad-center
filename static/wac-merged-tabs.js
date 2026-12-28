@@ -502,3 +502,72 @@
     setTimeout(applyCleanScreenshotFixes, 80);
   });
 })();
+
+(function () {
+  function stripLeftPaintAndEmptyShells() {
+    document.querySelectorAll("div,section,article").forEach(function (el) {
+      var cs = window.getComputedStyle(el);
+      if (parseFloat(cs.borderLeftWidth) >= 3 && cs.borderLeftStyle !== "none") {
+        el.style.setProperty("border-left", "0px none transparent", "important");
+      }
+      if (el.children.length === 0 && (el.textContent || "").trim() === "" && parseFloat(cs.borderLeftWidth) >= 2) {
+        el.style.setProperty("display", "none", "important");
+      }
+    });
+
+    document.querySelectorAll("select").forEach(function (sel) {
+      if ((sel.textContent || "").indexOf("English") === -1) {
+        return;
+      }
+      if (sel.dataset.wacSpanLang === "1") {
+        return;
+      }
+      sel.dataset.wacSpanLang = "1";
+      function openBareLangSheet(ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        var old = document.getElementById("wac-lang-modal");
+        if (old) {
+          old.remove();
+        }
+        var ov = document.createElement("div");
+        ov.id = "wac-lang-modal";
+        ov.setAttribute("role", "dialog");
+        ov.setAttribute("aria-modal", "true");
+        ov.style.cssText = "position:fixed;inset:0;z-index:100000;background:#020617;overflow-y:auto;padding:56px 18px 28px 18px;box-sizing:border-box;";
+
+        var x = document.createElement("span");
+        x.id = "wac-lang-close-bare";
+        x.setAttribute("role", "button");
+        x.setAttribute("tabindex", "0");
+        x.setAttribute("aria-label", "Close language menu");
+        x.textContent = "×";
+        x.onclick = function () {
+          ov.remove();
+        };
+        ov.appendChild(x);
+
+        Array.prototype.slice.call(sel.options).forEach(function (opt) {
+          var row = document.createElement("span");
+          row.className = "wac-lang-opt";
+          row.setAttribute("role", "option");
+          row.setAttribute("tabindex", "0");
+          row.dataset.selected = opt.value === sel.value ? "1" : "0";
+          row.textContent = opt.textContent;
+          row.onclick = function () {
+            sel.value = opt.value;
+            sel.dispatchEvent(new Event("change", { bubbles: true }));
+            ov.remove();
+          };
+          ov.appendChild(row);
+        });
+        document.body.appendChild(ov);
+      }
+      sel.addEventListener("mousedown", openBareLangSheet, true);
+      sel.addEventListener("touchstart", openBareLangSheet, { capture: true, passive: false });
+    });
+  }
+
+  stripLeftPaintAndEmptyShells();
+  setTimeout(stripLeftPaintAndEmptyShells, 420);
+})();

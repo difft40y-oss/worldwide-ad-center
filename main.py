@@ -2101,7 +2101,7 @@ async def advertise_portal(db: DBWrapper = Depends(get_db)):
         </div>
       </div>
       <label style="font-size:11px;color:#cbd5e1;">Target Verified Actions: <b id="p1Act" style="color:#0d9488;">500</b></label>
-      <input type="range" id="p1Slider" min="100" max="10000" step="100" value="500" oninput="calcP1()" style="width:100%;accent-color:#0d9488;margin:6px 0;">
+      <input type="range" id="p1Slider" min="100" max="10000" step="100" value="50" oninput="calcP1()" style="width:100%;accent-color:#0d9488;margin:6px 0;">
       <div style="background:#f8fafc;padding:10px;border-radius:8px;border:1px solid #334155;font-size:11px;">
         <div style="display:flex;justify-content:space-between;"><span>Total Ad Credits Estimate:</span><b id="p1Npr" style="color:#0d9488;">1,250.00 USD ($)</b></div>
         <div style="display:flex;justify-content:space-between;margin-top:4px;"><span>FX Equivalents:</span><b id="p1Fx" style="color:#38bdf8;">$1,250.00 USD | €1,250.00 EUR</b></div>
@@ -2133,7 +2133,7 @@ async def advertise_portal(db: DBWrapper = Depends(get_db)):
     <button class="tpl" onclick="tp('Flash Sale: 50% Off!','Limited-time deals across Worldwide.','Shop Now')">E-Commerce</button>
     <button class="tpl" onclick="tp('Smart App Launch','Try free for 14 days today.','Download')">App Launch</button>
     <button class="tpl" onclick="tp('Local Service Offer','Trusted quality &amp; fast booking.','Book Now')">Local Offer</button>
-    <div style="background:#f8fafc;padding:12px;border-radius:8px;text-align:center;border:1px dashed #38bdf8;margin-top:10px;"><div id="pi"></div><h4 id="ph" style="margin:5px 0">Your Headline</h4><p id="ps" style="font-size:12px;color:#cbd5e1;margin:0 0 8px 0">Offer description</p><button type="button" id="pb" style="background:#0d9488;color:#0f172a;padding:5px 12px;border-radius:4px;font-size:12px;font-weight:bold" onclick="alert('Live Ad Preview: Visitors clicking this button will open your Target URL.')">Learn More</button></div></div>
+    <div style="background:#f8fafc;padding:12px;border-radius:8px;text-align:center;border:1px dashed #38bdf8;margin-top:10px;"><div id="pi"></div><h4 id="ph" style="margin:5px 0">Your Headline</h4><p id="ps" style="font-size:12px;color:#cbd5e1;margin:0 0 8px 0">Offer description</p><button type="button" id="pb" style="background:#0d9488;color:#0f172a;padding:5px 12px;border-radius:4px;font-size:12px;font-weight:bold" onclick="this.textContent='Preview ready'">Learn More</button></div></div>
     <div class="box"><h3 style="margin-top:0">Banner Editor &amp; Attachment</h3>
     <button type="button" onclick="aiCopy()" style="width:100%;padding:10px;margin:4px 0 8px 0;background:#8b5cf6;color:#fff;border:none;border-radius:8px;font-weight:bold;font-size:12px;cursor:pointer;">&#10024; AI AUTO-GENERATE HIGH-CTR AD COPY</button><input id="hl" oninput="sy()" placeholder="Headline"><input id="sub" oninput="sy()" placeholder="Description"><input id="btn" oninput="sy()" placeholder="Button Text"><input id="url" placeholder="Target URL (https://...)">
     <input type="file" accept="image/*" onchange="ri(this)" style="font-size:12px">
@@ -2332,7 +2332,7 @@ async def documents_hub(db: DBWrapper = Depends(get_db)):
     <select id="dtp"><option value="TAX INVOICE (Tax ID: PRIVATE-TAX-RECORD)">Official Tax Invoice</option><option value="ESEWA PAYMENT RECEIPT">Verified Wise Payment Receipt</option><option value="TAXATION & CLEARANCE">Taxation &amp; Account Clearance</option></select>
     <input id="cnm" placeholder="Client / Agency / Publisher Name">
     <input id="cpn" placeholder="Tax ID / VAT or Phone Number">
-    <input id="cam" type="number" value="500" placeholder="Amount (USD ($))">
+    <input id="cam" type="number" value="50" placeholder="Amount (USD ($))">
     <select id="ctx"><option value="0">Tax / VAT: 0% Direct</option><option value="13">Worldwide VAT: 13%</option><option value="1.5">TDS Clearance: 1.5%</option></select>
     <input id="crf" placeholder="Txn ID or Reference (e.g. BID-97216)">
     <button class="btn" onclick="mkDoc()">GENERATE SIGNED DOCUMENT</button><div id="lockedSigBar" style="display:none;background:#f8fafc;border:1px solid #0d9488;border-radius:10px;padding:10px;margin:8px 0;justify-content:space-between;align-items:center;">
@@ -2490,7 +2490,7 @@ async def feedback_page():
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <div>
           <label style="font-size:11px;color:#94a3b8;">Gross Amount:</label>
-          <input id="txGross" type="number" value="500" oninput="calcTax()" style="width:100%;padding:9px;border-radius:8px;border:1px solid #38bdf8;background:#f8fafc;color:#fff;box-sizing:border-box;">
+          <input id="txGross" type="number" value="50" oninput="calcTax()" style="width:100%;padding:9px;border-radius:8px;border:1px solid #38bdf8;background:#f8fafc;color:#fff;box-sizing:border-box;">
         </div>
         <div>
           <label style="font-size:11px;color:#94a3b8;">Tax / VAT / TDS Rate:</label>
@@ -4357,9 +4357,9 @@ async def agencies_portal(db: DBWrapper = Depends(get_db)):
 
     <div class="box"><h3>Live Budget &amp; ROI Estimator</h3>
     <p style="font-size:12px;margin-top:0;">Enter your client campaign budget in USD ($) / EUR (€) to calculate estimated clicks (no guarantee) &amp; estimated reach:</p>
-    <input id="bud" type="number" value="500" oninput="calc()" placeholder="Campaign Budget (USD ($))">
+    <input id="bud" type="number" value="50" oninput="calc()" placeholder="Campaign Budget (USD ($))">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <div class="stat"><small style="color:#94a3b8;">ESTIMATED CLICKS</small><div id="clk" style="font-size:20px;font-weight:bold;color:#0d9488;">200</div></div>
+        <div class="stat"><small style="color:#94a3b8;">ESTIMATED CLICKS</small><div id="clk" style="font-size:20px;font-weight:bold;color:#0d9488;">20</div></div>
         <div class="stat"><small style="color:#94a3b8;">EST. IMPRESSIONS</small><div id="imp" style="font-size:20px;font-weight:bold;color:#38bdf8;">Unlimited</div></div>
     </div></div>
 
@@ -6326,9 +6326,31 @@ _WAC_SCRUB_PAIRS = [
     ("payout-hub", "guide#publisher-waitlist"),
 ]
 
+
+def _wac_strip_nepal_tenders_html(html_text: str) -> str:
+    import re as _re
+    nepal_pat = _re.compile(
+        r"BID-972(?:17|18|19|20|21|22)|Lumbini Province|Sudurpashchim Province|"
+        r"Madhesh Province|Koshi Province|Bagmati Province|Butwal-Bhairahawa|"
+        r"Dhangadhi Technical School|Janakpur Agro-Cold|Biratnagar River|"
+        r"Kathmandu Valley Smart Streetlight|Surkhet-Jumla",
+        _re.I,
+    )
+    def _drop_card(m):
+        blk = m.group(0)
+        if blk.count("<div") <= 5 and nepal_pat.search(blk):
+            return ""
+        return blk
+    for _ in range(3):
+        html_text = _re.sub(r"<div[^>]*>(?:(?!<div).)*?</div>", _drop_card, html_text, flags=_re.I | _re.S)
+    return html_text
+
 def _wac_transform_sheet1_html(html_text: str) -> str:
+    html_text = _wac_strip_nepal_tenders_html(html_text)
     for _bad, _good in _WAC_SCRUB_PAIRS:
         html_text = html_text.replace(_bad, _good)
+    if 'id="wac-no-left-paint"' not in html_text:
+        html_text = html_text.replace("</body>", '<style id="wac-no-left-paint">[data-block^="B"],.wac-b1,.wac-b2,.wac-b3,.wac-b4,.wac-b5,.wac-b6,[style*="border-left"]{border-left:0 !important;border-left-width:0 !important;border-left-color:transparent !important;}[data-block^="B"]::before,.wac-b1::before,.wac-b2::before,.wac-b3::before,.wac-b4::before,.wac-b5::before,.wac-b6::before{display:none !important;content:none !important;}#wac-lang-modal{background:#020617 !important;color:#ffffff !important;}#wac-lang-modal .wac-lang-opt{display:block;width:100%;margin:0 0 8px 0;padding:13px 14px;border-radius:10px;background:#0f172a !important;color:#ffffff !important;border:1px solid #334155 !important;text-align:center !important;font-size:16px;line-height:22px;cursor:pointer;box-sizing:border-box;}#wac-lang-modal .wac-lang-opt[data-selected="1"]{background:#15803d !important;border-color:#22c55e !important;}#wac-lang-close-bare{position:fixed !important;top:12px !important;right:18px !important;left:auto !important;bottom:auto !important;width:auto !important;height:auto !important;background:transparent !important;border:0 !important;box-shadow:none !important;color:#ffffff !important;font-size:30px !important;line-height:1 !important;padding:4px !important;margin:0 !important;cursor:pointer;z-index:100001 !important;}</style>' + "</body>", 1) if "</body>" in html_text else html_text + '<style id="wac-no-left-paint">[data-block^="B"],.wac-b1,.wac-b2,.wac-b3,.wac-b4,.wac-b5,.wac-b6,[style*="border-left"]{border-left:0 !important;border-left-width:0 !important;border-left-color:transparent !important;}[data-block^="B"]::before,.wac-b1::before,.wac-b2::before,.wac-b3::before,.wac-b4::before,.wac-b5::before,.wac-b6::before{display:none !important;content:none !important;}#wac-lang-modal{background:#020617 !important;color:#ffffff !important;}#wac-lang-modal .wac-lang-opt{display:block;width:100%;margin:0 0 8px 0;padding:13px 14px;border-radius:10px;background:#0f172a !important;color:#ffffff !important;border:1px solid #334155 !important;text-align:center !important;font-size:16px;line-height:22px;cursor:pointer;box-sizing:border-box;}#wac-lang-modal .wac-lang-opt[data-selected="1"]{background:#15803d !important;border-color:#22c55e !important;}#wac-lang-close-bare{position:fixed !important;top:12px !important;right:18px !important;left:auto !important;bottom:auto !important;width:auto !important;height:auto !important;background:transparent !important;border:0 !important;box-shadow:none !important;color:#ffffff !important;font-size:30px !important;line-height:1 !important;padding:4px !important;margin:0 !important;cursor:pointer;z-index:100001 !important;}</style>'
     if 'id="wac-sheet1-css"' not in html_text:
         if "</body>" in html_text:
             html_text = html_text.replace("</body>", _WAC_SHEET1_STYLE + "</body>", 1)
