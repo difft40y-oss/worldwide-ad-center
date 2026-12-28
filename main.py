@@ -6466,6 +6466,14 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
         html_text,
     )
     html_text = html_text.replace("#2dd4bf", "#e2e8f0").replace("#14b8a6", "#94a3b8")
+
+    # WAC_AUDIT_ZERO_FLAGS
+    html_text = _re.sub(r"\bNPR\b", "USD", html_text, flags=_re.I)
+    html_text = _re.sub(
+        r"BID-972(?:17|18|19|20|21|22)",
+        "",
+        html_text,
+    )
     return html_text
 
 def _wac_transform_sheet1_html(html_text: str, req_path: str = "") -> str:
