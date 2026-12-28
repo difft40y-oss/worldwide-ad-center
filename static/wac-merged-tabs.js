@@ -778,3 +778,152 @@
     setTimeout(runFinalWalkthroughFixes, 30);
   });
 })();
+
+/* WAC_GUARD_CARDS_B1_B6 */
+(function () {
+  var slotSpecs = {
+    B1: {
+      color: "#eab308",
+      desc: "Global Top Home Banner — Open to commercial brands, agencies, and public notices"
+    },
+    B2: {
+      color: "#fb923c",
+      desc: "Mid Directory Placement — Open to worldwide businesses, B2B services, and institutions"
+    },
+    B3: {
+      color: "#38bdf8",
+      desc: "Side Guide Placement — Open to education, events, travel, and international campaigns"
+    },
+    B4: {
+      color: "#a78bfa",
+      desc: "Bottom Home Placement — Open to startups, regional offers, and community announcements"
+    },
+    B5: {
+      color: "#10b981",
+      desc: "Category Spotlight (35 Sectors) — Open to sector sponsors and product launches"
+    },
+    B6: {
+      color: "#fb7185",
+      desc: "Global Footer Showcase — Open to brand awareness and multi-language campaigns"
+    }
+  };
+
+  function guardBlockCardsAndPolish() {
+    document.querySelectorAll("footer a, .box a").forEach(function (a) {
+      var tx = (a.textContent || "").trim();
+      if (
+        tx === "Read Disclaimer" ||
+        tx === "Our Promise" ||
+        tx === "About WAC" ||
+        tx === "Ads Policy" ||
+        tx === "Privacy" ||
+        tx === "Terms"
+      ) {
+        a.style.setProperty("text-decoration", "none", "important");
+        a.style.setProperty("border-bottom", "0", "important");
+        a.style.setProperty("color", "#e2e8f0", "important");
+        a.style.setProperty("-webkit-text-fill-color", "#e2e8f0", "important");
+        a.style.setProperty("display", "inline-block", "important");
+        a.style.setProperty("padding", "8px 10px", "important");
+        var fbox = a.closest("div,footer");
+        if (fbox) {
+          fbox.style.setProperty("padding-top", "16px", "important");
+          fbox.style.setProperty("padding-bottom", "16px", "important");
+          fbox.style.setProperty("text-align", "center", "important");
+        }
+      }
+    });
+
+    document.querySelectorAll("div,section,article").forEach(function (el) {
+      el.removeAttribute("data-wac-hairline-code");
+      el.style.setProperty("border-left-width", "0px", "important");
+      el.style.setProperty("border-left-style", "none", "important");
+    });
+
+    Object.keys(slotSpecs).forEach(function (code) {
+      var spec = slotSpecs[code];
+      var titleRx = new RegExp("^" + code + "\\s*-\\s+");
+      var candidates = Array.prototype.slice.call(document.querySelectorAll("div,section,article")).filter(function (el) {
+        var txt = (el.textContent || "").trim();
+        if (!titleRx.test(txt)) {
+          return false;
+        }
+        if (txt.indexOf("Ad Spaces & Live Tariffs") !== -1) {
+          return false;
+        }
+        var hits = txt.match(/\bB[1-6]\s*-\s+/g) || [];
+        return hits.length === 1;
+      });
+      var card = candidates.find(function (el) {
+        return el.querySelector("a,button");
+      }) || candidates[candidates.length - 1];
+
+      if (!card) {
+        return;
+      }
+
+      card.querySelectorAll("*").forEach(function (ch) {
+        ch.style.setProperty("border-left", "0px none transparent", "important");
+        if (ch.tagName !== "A" && ch.tagName !== "BUTTON") {
+          ch.style.setProperty("border", "0px none transparent", "important");
+          ch.style.setProperty("box-shadow", "none", "important");
+        }
+        ch.style.setProperty("text-align", "center", "important");
+        ch.style.setProperty("margin-left", "auto", "important");
+        ch.style.setProperty("margin-right", "auto", "important");
+        ch.style.setProperty("padding-left", "0px", "important");
+        ch.style.setProperty("padding-right", "0px", "important");
+        ch.style.setProperty("text-indent", "0px", "important");
+      });
+
+      Array.prototype.slice.call(card.childNodes).forEach(function (node) {
+        if (node.nodeType === 3 && (node.nodeValue || "").trim()) {
+          var wrap = document.createElement("div");
+          wrap.textContent = node.nodeValue.trim();
+          wrap.style.cssText = "display:block;width:100%;text-align:center;margin:4px 0;padding:0;";
+          card.replaceChild(wrap, node);
+        }
+      });
+
+      var walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT, null, false);
+      var tn;
+      while ((tn = walker.nextNode())) {
+        if (tn.nodeValue && tn.nodeValue.indexOf("• ") !== -1) {
+          tn.nodeValue = spec.desc;
+        }
+      }
+
+      card.setAttribute("data-wac-hairline-code", code);
+      card.style.setProperty("display", "block", "important");
+      card.style.setProperty("width", "100%", "important");
+      card.style.setProperty("padding", "20px 18px", "important");
+      card.style.setProperty("margin", "14px 0", "important");
+      card.style.setProperty("border-radius", "14px", "important");
+      card.style.setProperty("border", "0.5px solid " + spec.color, "important");
+      card.style.setProperty("border-left", "0.5px solid " + spec.color, "important");
+      card.style.setProperty("box-shadow", "none", "important");
+      card.style.setProperty("background", "#000000", "important");
+      card.style.setProperty("text-align", "center", "important");
+      card.style.setProperty("box-sizing", "border-box", "important");
+    });
+
+    document.querySelectorAll("select").forEach(function (sel) {
+      sel.style.setProperty("padding-left", "14px", "important");
+      sel.style.setProperty("padding-right", "32px", "important");
+      sel.style.setProperty("text-overflow", "ellipsis", "important");
+      sel.style.setProperty("overflow", "hidden", "important");
+      sel.style.setProperty("white-space", "nowrap", "important");
+      sel.style.setProperty("box-sizing", "border-box", "important");
+    });
+
+    document.querySelectorAll('input[type="range"]').forEach(function (rng) {
+      rng.style.setProperty("accent-color", "#e2e8f0", "important");
+      rng.style.setProperty("width", "100%", "important");
+      rng.style.setProperty("margin", "12px 0", "important");
+    });
+  }
+
+  guardBlockCardsAndPolish();
+  setTimeout(guardBlockCardsAndPolish, 320);
+  setTimeout(guardBlockCardsAndPolish, 850);
+})();
