@@ -1,7 +1,7 @@
 (function () {
   var cfg = {
     "/status": [
-      ["status", "Status", "Enter an AD, BID, MSG, or BLK ID to check live status and dates only (no private names, emails, or payment references shown publicly).", ["status", "lookup", "id"]],
+      ["status", "Status", "Enter an AD, BID, MSG, or BLK ID to check live status and dates only.", ["status", "lookup", "id"]],
       ["badge", "Trust Badge", "Verify an active WAC partner badge ID against approved display campaigns across slots B1-B6.", ["badge", "trust", "verify"]],
       ["track", "Track My Ad", "Track booking workflow stage: Submit, Admin Approve, Pay, Admin Verify, Publish.", ["track", "workflow", "publish"]]
     ],
@@ -12,7 +12,7 @@
       ["receipts", "Receipts", "Download booking summaries and private invoice records after Admin payment verification.", ["receipt", "invoice", "ledger"]]
     ],
     "/directory": [
-      ["campaigns", "Live Campaigns", "Approved campaigns running across active slots B1-B6 on WAC (tenders live under the Tenders tab).", ["campaign", "slot", "b1", "b2", "b3", "b4", "b5", "b6"]],
+      ["campaigns", "Live Campaigns", "Approved campaigns running across active slots B1-B6 on WAC.", ["campaign", "slot", "b1", "b2", "b3", "b4", "b5", "b6"]],
       ["sectors", "35 Sectors", "Browse global categories indexed 01 through 35.", ["01.", "02.", "03.", "sector", "directory"]],
       ["brands", "Brands", "Listed partner brands, institutions, and grant programs.", ["brand", "grant", "outreach", "partner"]]
     ],
@@ -45,7 +45,7 @@
 
       var note = document.createElement("div");
       note.id = "wac-merged-tab-note";
-      note.style.cssText = "width:100%;font-size:13px;color:#f8fafc;text-align:center;margin-top:8px;";
+      note.style.cssText = "width:100%;font-size:13px;line-height:19px;opacity:1;color:#f8fafc;text-align:center;margin-top:8px;";
 
       var btns = [];
       var panels = Array.prototype.slice.call(document.querySelectorAll(".box,.card,section")).filter(function (el) {
@@ -63,6 +63,7 @@
           var active = b.dataset.tab === chosen[0];
           b.setAttribute("aria-selected", active ? "true" : "false");
           b.style.setProperty("background", active ? "#15803d" : "#0f172a", "important");
+          b.style.setProperty("background-image", "none", "important");
           b.style.setProperty("color", "#ffffff", "important");
           b.style.setProperty("-webkit-text-fill-color", "#ffffff", "important");
           b.style.setProperty("border", active ? "1px solid #22c55e" : "1px solid #64748b", "important");
@@ -88,6 +89,9 @@
           });
         }
         note.textContent = chosen[1] + " — " + chosen[2];
+        note.style.setProperty("color", "#f8fafc", "important");
+        note.style.setProperty("-webkit-text-fill-color", "#f8fafc", "important");
+        note.style.setProperty("opacity", "1", "important");
         if (push && window.history && history.replaceState) {
           var u = new URL(location.href);
           u.searchParams.set("tab", chosen[0]);
@@ -120,27 +124,195 @@
     }
   }
 
-  function applyAllFixes() {
-    var nepalRx = /\b(Nepal|Janakpur|Lumbini|Butwal|Bhairahawa|Sudurpashchim|Dhangadhi|Madhesh|Koshi|Biratnagar|Gandaki|Bagmati|Karnali|Surkhet|Jumla|Kathmandu|Pokhara|PPMO)\b/i;
+  function refineAccountDesk() {
+    var desk = document.getElementById("wac-auth-desk");
+    if (!desk) {
+      return;
+    }
+    desk.style.setProperty("position", "relative", "important");
+    desk.style.setProperty("background", "#064e3b", "important");
+    desk.style.setProperty("background-color", "#064e3b", "important");
+    desk.style.setProperty("color", "#ffffff", "important");
+    desk.style.setProperty("padding-top", "38px", "important");
 
+    if (!document.getElementById("wac-auth-close-x")) {
+      var cx = document.createElement("span");
+      cx.id = "wac-auth-close-x";
+      cx.setAttribute("role", "button");
+      cx.setAttribute("tabindex", "0");
+      cx.setAttribute("aria-label", "Close account panel");
+      cx.textContent = "×";
+      cx.style.cssText = "position:absolute;top:8px;right:14px;background:transparent;border:0;box-shadow:none;color:#ffffff;font-size:26px;line-height:1;padding:2px 4px;margin:0;cursor:pointer;z-index:5;";
+      cx.onclick = function () {
+        desk.style.setProperty("display", "none", "important");
+      };
+      desk.appendChild(cx);
+    }
+
+    var pwTab = document.getElementById("wacTabPw");
+    var pwCur = document.getElementById("wacAuthPw");
+    var pwNew = document.getElementById("wacAuthPwNew");
+    var emInp = document.getElementById("wacAuthEmail");
+    var subBtn = document.getElementById("wacAuthSubmit");
+    var msgEl = document.getElementById("wacAuthMsg");
+
+    if (pwCur && !localStorage.getItem("wac_adv_email") && /Current password/i.test(pwCur.placeholder || "")) {
+      pwCur.placeholder = "Set password (min 8 chars)";
+      if (pwNew) {
+        pwNew.placeholder = "Confirm password (min 8 chars)";
+      }
+      if (subBtn && /Update Password/i.test(subBtn.textContent || "")) {
+        subBtn.textContent = "Save Password & Create Account";
+      }
+    }
+
+    if (pwTab && pwCur && pwNew && subBtn && !pwTab.dataset.wacSmartPw) {
+      pwTab.dataset.wacSmartPw = "1";
+      pwTab.addEventListener("click", function () {
+        if (!localStorage.getItem("wac_adv_email")) {
+          pwCur.placeholder = "Set password (min 8 chars)";
+          pwNew.placeholder = "Confirm password (min 8 chars)";
+          subBtn.textContent = "Save Password & Create Account";
+        }
+      });
+      subBtn.addEventListener("click", function (ev) {
+        if (!localStorage.getItem("wac_adv_email") && subBtn.textContent === "Save Password & Create Account") {
+          ev.stopImmediatePropagation();
+          var em = emInp ? (emInp.value || "").trim() : "";
+          var p1 = pwCur.value || "";
+          var p2 = pwNew.value || "";
+          if (em.indexOf("@") === -1) {
+            if (msgEl) {
+              msgEl.textContent = "Enter a valid email address first.";
+            }
+            return;
+          }
+          if (p1.length < 8 || p1 !== p2) {
+            if (msgEl) {
+              msgEl.textContent = "Enter matching passwords (at least 8 characters).";
+            }
+            return;
+          }
+          fetch("/api/v1/auth/signup", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: em, password: p1 })
+          }).then(function (r) {
+            return r.json().then(function (d) {
+              return { ok: r.ok, d: d };
+            });
+          }).then(function (res) {
+            if (!res.ok) {
+              if (msgEl) {
+                msgEl.textContent = res.d.detail || "Could not create account.";
+              }
+              return;
+            }
+            localStorage.setItem("wac_adv_token", res.d.token || "");
+            localStorage.setItem("wac_adv_email", res.d.email || em);
+            subBtn.textContent = "Sign Out";
+            if (msgEl) {
+              msgEl.textContent = "registered: " + (res.d.email || em);
+            }
+          });
+        }
+      }, true);
+    }
+  }
+
+  function styleBidModalDark() {
+    var modal = document.getElementById("bidModal");
+    if (!modal) {
+      return;
+    }
+    modal.style.setProperty("background", "rgba(2, 6, 23, 0.92)", "important");
+    modal.style.setProperty("background-color", "rgba(2, 6, 23, 0.92)", "important");
+    var card = modal.firstElementChild;
+    if (card) {
+      card.style.setProperty("background", "#0f172a", "important");
+      card.style.setProperty("background-color", "#0f172a", "important");
+      card.style.setProperty("color", "#ffffff", "important");
+      card.style.setProperty("border", "1px solid #38bdf8", "important");
+      card.style.setProperty("text-align", "center", "important");
+      card.style.setProperty("padding-left", "18px", "important");
+      card.style.setProperty("padding-right", "18px", "important");
+    }
+    var cnt = document.getElementById("bmContact");
+    if (cnt) {
+      cnt.style.setProperty("background", "#020617", "important");
+      cnt.style.setProperty("background-color", "#020617", "important");
+      cnt.style.setProperty("color", "#5eead4", "important");
+      cnt.style.setProperty("-webkit-text-fill-color", "#5eead4", "important");
+      cnt.style.setProperty("word-break", "normal", "important");
+      cnt.style.setProperty("overflow-wrap", "break-word", "important");
+      cnt.style.setProperty("text-align", "center", "important");
+    }
+    modal.querySelectorAll("button,a").forEach(function (el) {
+      var tx = (el.textContent || "").trim();
+      if (tx === "×") {
+        el.style.setProperty("background", "transparent", "important");
+        el.style.setProperty("border", "0", "important");
+        el.style.setProperty("box-shadow", "none", "important");
+        el.style.setProperty("color", "#ffffff", "important");
+        el.style.setProperty("-webkit-text-fill-color", "#ffffff", "important");
+        return;
+      }
+      el.style.setProperty("background", "#15803d", "important");
+      el.style.setProperty("background-color", "#15803d", "important");
+      el.style.setProperty("background-image", "none", "important");
+      el.style.setProperty("color", "#ffffff", "important");
+      el.style.setProperty("-webkit-text-fill-color", "#ffffff", "important");
+      el.style.setProperty("text-align", "center", "important");
+    });
+    if (card && !document.getElementById("bmDisclaimer")) {
+      var disc = document.createElement("p");
+      disc.id = "bmDisclaimer";
+      disc.textContent = "WAC is not the issuer. Verify directly with the issuing organization.";
+      disc.style.cssText = "font-size:12px;line-height:18px;color:#cbd5e1;margin:10px 0 0 0;text-align:center;";
+      card.appendChild(disc);
+    }
+  }
+
+  function applyAllFixes() {
+    refineAccountDesk();
+    styleBidModalDark();
+
+    var noteEl = document.getElementById("wac-merged-tab-note");
+    if (noteEl) {
+      noteEl.style.setProperty("color", "#f8fafc", "important");
+      noteEl.style.setProperty("-webkit-text-fill-color", "#f8fafc", "important");
+      noteEl.style.setProperty("opacity", "1", "important");
+    }
+
+    document.querySelectorAll("div,span,h2,h3,strong,b").forEach(function (el) {
+      if (el.children.length === 0 && (el.textContent || "").trim() === "Menu") {
+        var box = el.closest("div.box,div");
+        if (box && (box.textContent || "").indexOf("INSTANT ALERTS") !== -1) {
+          el.textContent = "Alerts";
+        }
+      }
+    });
+
+    var nepalRx = /\b(Nepal|Janakpur|Lumbini|Butwal|Bhairahawa|Sudurpashchim|Dhangadhi|Madhesh|Koshi|Biratnagar|Gandaki|Bagmati|Karnali|Surkhet|Jumla|Kathmandu|Pokhara|PPMO)\b|BID-972(?:17|18|19|20|21|22)/i;
     document.querySelectorAll("div,section,article,li").forEach(function (card) {
       var t = card.textContent || "";
-      if (t.indexOf("BID-") === -1) {
+      if (t.indexOf("BID-") === -1 && !/Deadline:\s*\d{4}-\d{2}-\d{2}/.test(t)) {
         return;
       }
-      var hasInnerBid = Array.prototype.some.call(card.children, function (ch) {
-        return (ch.textContent || "").indexOf("BID-") !== -1;
+      var hasInner = Array.prototype.some.call(card.children, function (ch) {
+        var ct = ch.textContent || "";
+        return ct.indexOf("BID-") !== -1 || /Deadline:\s*\d{4}-\d{2}-\d{2}/.test(ct);
       });
-      if (hasInnerBid) {
+      if (hasInner) {
         return;
       }
-      if (p === "/directory" || nepalRx.test(t) || /BID-972(?:17|18|19|20|21|22)/.test(t)) {
+      if (p === "/directory" || nepalRx.test(t)) {
         card.style.setProperty("display", "none", "important");
       }
     });
 
     var seenBids = {};
-    document.querySelectorAll("div,section,article").forEach(function (card) {
+    document.querySelectorAll("div,section,article,li").forEach(function (card) {
       if (card.style.display === "none") {
         return;
       }
@@ -148,10 +320,10 @@
       if (!m) {
         return;
       }
-      var hasInnerBid = Array.prototype.some.call(card.children, function (ch) {
+      var hasInner = Array.prototype.some.call(card.children, function (ch) {
         return /\bBID-\d+\b/.test(ch.textContent || "");
       });
-      if (hasInnerBid) {
+      if (hasInner) {
         return;
       }
       if (seenBids[m[1]]) {
@@ -161,34 +333,32 @@
       }
     });
 
-    document.querySelectorAll('[data-block^="B"],.wac-b1,.wac-b2,.wac-b3,.wac-b4,.wac-b5,.wac-b6,div,section,article').forEach(function (el) {
-      var cs = window.getComputedStyle(el);
-      if (parseFloat(cs.borderLeftWidth) >= 2 && cs.borderLeftStyle !== "none") {
-        el.style.setProperty("border-left", "0px none transparent", "important");
-      }
-      if (cs.boxShadow && /inset\s+[2-9]px\s+0px/i.test(cs.boxShadow)) {
-        el.style.setProperty("box-shadow", "none", "important");
-      }
-      if (el.children.length === 0 && (el.textContent || "").trim() === "" && el.offsetHeight > 0 && el.offsetHeight <= 64 && parseFloat(cs.borderLeftWidth) >= 1) {
-        el.style.setProperty("display", "none", "important");
-      }
-    });
-
-    document.querySelectorAll('input[type="range"]').forEach(function (rng) {
-      if (String(rng.value) === "500" && !rng.dataset.wacDefaulted) {
-        rng.dataset.wacDefaulted = "1";
-        rng.value = "20";
-        rng.dispatchEvent(new Event("input", { bubbles: true }));
-        rng.dispatchEvent(new Event("change", { bubbles: true }));
-      }
-    });
+    if (p !== "/") {
+      var seenBlocks = {};
+      document.querySelectorAll("div,section,article").forEach(function (el) {
+        var m = (el.textContent || "").trim().match(/^(B[1-6])\s*-\s*(Top Home|Mid Directory|Side Guide|Bottom Home|Category Spotlight|Footer Showcase)/);
+        if (!m) {
+          return;
+        }
+        if (seenBlocks[m[1]]) {
+          el.style.setProperty("display", "none", "important");
+        } else {
+          seenBlocks[m[1]] = true;
+        }
+      });
+    }
 
     var seenMenu = {};
-    document.querySelectorAll('[role="menu"] a,[role="menu"] button,.menu a,.menu button,[id*="menu" i] a,[id*="menu" i] button').forEach(function (el) {
-      var key = ((el.getAttribute("href") || "") + "|" + (el.textContent || "").replace(/\s+/g, " ").trim()).toLowerCase();
-      if (key === "|" || key.indexOf("×") !== -1) {
+    document.querySelectorAll("a,button").forEach(function (el) {
+      if (!el.closest('[role="menu"],.menu,[id*="menu" i],[id*="drawer" i]')) {
         return;
       }
+      var label = (el.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+      var href = (el.getAttribute("href") || "").trim().toLowerCase();
+      if (!label || label === "×" || label === "x" || label === "menu" || label === "alerts") {
+        return;
+      }
+      var key = href ? href : label;
       if (seenMenu[key]) {
         el.style.setProperty("display", "none", "important");
       } else {
@@ -196,17 +366,29 @@
       }
     });
 
+    document.querySelectorAll("option").forEach(function (opt) {
+      if (/\bNPR\b/i.test((opt.value || "") + " " + (opt.textContent || ""))) {
+        opt.remove();
+      }
+    });
+
     document.querySelectorAll("select").forEach(function (sel) {
       sel.style.setProperty("width", "100%", "important");
-      sel.style.setProperty("max-width", "100%", "important");
+      sel.style.setProperty("max-width", "260px", "important");
+      sel.style.setProperty("margin-left", "auto", "important");
+      sel.style.setProperty("margin-right", "auto", "important");
       sel.style.setProperty("display", "block", "important");
-      if (sel.dataset.wacOverlayAttached === "1") {
+
+      if (sel.dataset.wacTapOnly === "1") {
         return;
       }
-      sel.dataset.wacOverlayAttached = "1";
-      function openSelectOverlay(ev) {
-        ev.preventDefault();
-        ev.stopPropagation();
+      sel.dataset.wacTapOnly = "1";
+
+      var sx = 0;
+      var sy = 0;
+      var moved = false;
+
+      function openSelectOverlay() {
         var existing = document.getElementById("wac-lang-modal");
         if (existing) {
           existing.remove();
@@ -230,6 +412,9 @@
         ov.appendChild(x);
 
         Array.prototype.slice.call(sel.options).forEach(function (opt) {
+          if (/\bNPR\b/i.test((opt.value || "") + " " + (opt.textContent || ""))) {
+            return;
+          }
           var row = document.createElement("span");
           row.className = "wac-lang-opt";
           row.setAttribute("role", "option");
@@ -237,7 +422,7 @@
           var active = opt.value === sel.value;
           row.dataset.selected = active ? "1" : "0";
           row.textContent = opt.textContent;
-          row.style.cssText = "display:block;width:100%;margin:0 0 8px 0;padding:13px 14px;border-radius:10px;background:" + (active ? "#15803d" : "#0f172a") + ";color:#ffffff;border:1px solid " + (active ? "#22c55e" : "#334155") + ";text-align:center;font-size:16px;line-height:22px;cursor:pointer;box-sizing:border-box;";
+          row.style.cssText = "display:block;width:100%;max-width:340px;margin:0 auto 8px auto;padding:13px 14px;border-radius:10px;background:" + (active ? "#15803d" : "#0f172a") + ";color:#ffffff;border:1px solid " + (active ? "#22c55e" : "#334155") + ";text-align:center;font-size:16px;line-height:22px;cursor:pointer;box-sizing:border-box;";
           row.onclick = function () {
             sel.value = opt.value;
             sel.dispatchEvent(new Event("change", { bubbles: true }));
@@ -248,8 +433,38 @@
 
         document.body.appendChild(ov);
       }
-      sel.addEventListener("mousedown", openSelectOverlay, true);
-      sel.addEventListener("touchstart", openSelectOverlay, { capture: true, passive: false });
+
+      sel.addEventListener("touchstart", function (ev) {
+        if (ev.touches && ev.touches[0]) {
+          sx = ev.touches[0].clientX;
+          sy = ev.touches[0].clientY;
+          moved = false;
+        }
+      }, { passive: true });
+
+      sel.addEventListener("touchmove", function (ev) {
+        if (ev.touches && ev.touches[0]) {
+          if (Math.abs(ev.touches[0].clientX - sx) > 10 || Math.abs(ev.touches[0].clientY - sy) > 10) {
+            moved = true;
+          }
+        }
+      }, { passive: true });
+
+      sel.addEventListener("touchend", function (ev) {
+        if (!moved) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          openSelectOverlay();
+        }
+      }, { passive: false });
+
+      sel.addEventListener("mousedown", function (ev) {
+        if (window.matchMedia && window.matchMedia("(pointer: fine)").matches) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          openSelectOverlay();
+        }
+      });
     });
   }
 
