@@ -1107,3 +1107,142 @@
     setTimeout(runAllBatchesFinalSweep, 50);
   });
 })();
+
+/* WAC_ONE_SHOT_FINAL_POLISH */
+(function () {
+  function runOneShotPolish() {
+    var cur = location.pathname || "/";
+    while (cur.length > 1 && cur.charAt(cur.length - 1) === "/") {
+      cur = cur.slice(0, -1);
+    }
+
+    if (cur !== "/" && cur !== "/advertise" && cur !== "/advertise/booking") {
+      document.querySelectorAll("[data-wac-hairline-code], div, section, article").forEach(function (el) {
+        var txt = (el.textContent || "").trim();
+        if (/^B[1-6]\s*-\s*(Top Home|Mid Directory|Side Guide|Bottom Home|Category Spotlight|Footer Showcase)/.test(txt)) {
+          var hits = txt.match(/\bB[1-6]\s*-\s+/g) || [];
+          if (hits.length === 1) {
+            el.style.setProperty("display", "none", "important");
+          }
+        }
+      });
+    }
+
+    var seenMenuText = {};
+    document.querySelectorAll("div, nav, ul").forEach(function (box) {
+      var bt = box.textContent || "";
+      if (bt.indexOf("35 Global Sectors") === -1 && bt.indexOf("Partner Trust Badge") === -1) {
+        return;
+      }
+      box.querySelectorAll("a, button").forEach(function (item) {
+        var tx = (item.textContent || "").replace(/[^\w\s/&+-]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+        if (!tx || tx === "x" || tx === "menu" || tx === "alerts") {
+          return;
+        }
+        if (seenMenuText[tx]) {
+          item.style.setProperty("display", "none", "important");
+        } else {
+          seenMenuText[tx] = true;
+        }
+      });
+    });
+
+    var modal = document.getElementById("wac-lang-modal");
+    if (modal) {
+      modal.style.setProperty("inset", "auto", "important");
+      modal.style.setProperty("top", "50%", "important");
+      modal.style.setProperty("left", "50%", "important");
+      modal.style.setProperty("transform", "translate(-50%, -50%)", "important");
+      modal.style.setProperty("width", "calc(100vw - 32px)", "important");
+      modal.style.setProperty("max-width", "340px", "important");
+      modal.style.setProperty("max-height", "62vh", "important");
+      modal.style.setProperty("overflow-y", "auto", "important");
+      modal.style.setProperty("border-radius", "14px", "important");
+      modal.style.setProperty("border", "0.5px solid rgba(226, 232, 240, 0.35)", "important");
+      modal.style.setProperty("padding", "42px 14px 14px 14px", "important");
+      modal.style.setProperty("box-shadow", "0 18px 48px rgba(0, 0, 0, 0.85)", "important");
+      var closeX = document.getElementById("wac-lang-close-bare");
+      if (closeX) {
+        closeX.style.setProperty("position", "absolute", "important");
+        closeX.style.setProperty("top", "8px", "important");
+        closeX.style.setProperty("right", "14px", "important");
+      }
+      modal.querySelectorAll(".wac-lang-opt").forEach(function (row) {
+        row.style.setProperty("padding", "9px 10px", "important");
+        row.style.setProperty("margin", "0 auto 6px auto", "important");
+        row.style.setProperty("font-size", "14px", "important");
+        row.style.setProperty("line-height", "19px", "important");
+        row.style.setProperty("text-align", "center", "important");
+      });
+    }
+
+    var footerLabels = [
+      "Read Disclaimer",
+      "Our Promise",
+      "About WAC",
+      "Ads Policy",
+      "Privacy",
+      "Terms"
+    ];
+    document.querySelectorAll("a").forEach(function (a) {
+      var tx = (a.textContent || "").trim();
+      if (footerLabels.indexOf(tx) !== -1) {
+        a.style.setProperty("color", "#e2e8f0", "important");
+        a.style.setProperty("-webkit-text-fill-color", "#e2e8f0", "important");
+        a.style.setProperty("text-decoration", "none", "important");
+        a.style.setProperty("border", "0", "important");
+        a.style.setProperty("padding", "6px 10px", "important");
+        a.style.setProperty("display", "inline-block", "important");
+        a.style.setProperty("text-align", "center", "important");
+        var wrap = a.parentElement;
+        if (wrap) {
+          wrap.style.setProperty("display", "flex", "important");
+          wrap.style.setProperty("flex-wrap", "wrap", "important");
+          wrap.style.setProperty("justify-content", "center", "important");
+          wrap.style.setProperty("align-items", "center", "important");
+          wrap.style.setProperty("gap", "6px 12px", "important");
+          wrap.style.setProperty("padding", "12px 14px", "important");
+          wrap.style.setProperty("border-color", "rgba(226, 232, 240, 0.22)", "important");
+        }
+      }
+    });
+
+    document.querySelectorAll("*").forEach(function (el) {
+      if (el.getAttribute("data-wac-hairline-code")) {
+        return;
+      }
+      var cs = window.getComputedStyle(el);
+      ["borderTopColor", "borderRightColor", "borderBottomColor", "borderLeftColor"].forEach(function (prop) {
+        var v = cs[prop] || "";
+        if (/56,\s*189,\s*248|94,\s*234,\s*212|45,\s*212,\s*191|20,\s*184,\s*166|34,\s*211,\s*238|59,\s*130,\s*246|96,\s*165,\s*250/.test(v)) {
+          var cssProp = prop.replace(/[A-Z]/g, function (m) {
+            return "-" + m.toLowerCase();
+          });
+          el.style.setProperty(cssProp, "rgba(226, 232, 240, 0.22)", "important");
+        }
+      });
+    });
+
+    var isLegal = ["/privacy", "/terms", "/disclaimer", "/ads-policy"].indexOf(cur) !== -1;
+    document.querySelectorAll("h1,h2,h3,h4,p,div,span,li,label,button,a,td,th").forEach(function (el) {
+      if (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT") {
+        return;
+      }
+      if (isLegal && el.tagName === "P" && (el.textContent || "").trim().length > 90) {
+        el.style.setProperty("text-align", "left", "important");
+        return;
+      }
+      el.style.setProperty("text-align", "center", "important");
+    });
+  }
+
+  runOneShotPolish();
+  setTimeout(runOneShotPolish, 280);
+  setTimeout(runOneShotPolish, 750);
+  document.addEventListener("click", function () {
+    setTimeout(runOneShotPolish, 30);
+  });
+  document.addEventListener("touchend", function () {
+    setTimeout(runOneShotPolish, 30);
+  });
+})();
