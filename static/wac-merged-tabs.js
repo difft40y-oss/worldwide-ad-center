@@ -400,3 +400,105 @@
     setTimeout(applySixRefinements, 60);
   });
 })();
+
+(function () {
+  function applyCleanScreenshotFixes() {
+    document.querySelectorAll(".wac-lang-close").forEach(function (el) {
+      el.remove();
+    });
+
+    document.querySelectorAll('[data-block^="B"],.wac-b1,.wac-b2,.wac-b3,.wac-b4,.wac-b5,.wac-b6').forEach(function (el) {
+      el.style.setProperty("border-left", "none", "important");
+      el.style.setProperty("border-left-width", "0px", "important");
+      el.querySelectorAll("*").forEach(function (ch) {
+        ch.style.setProperty("border-left", "none", "important");
+        ch.style.setProperty("border-left-width", "0px", "important");
+      });
+      if ((el.textContent || "").trim() === "") {
+        el.style.setProperty("display", "none", "important");
+      }
+    });
+
+    var nepalRx = /\b(Nepal|Janakpur|Lumbini|Butwal|Bhairahawa|Sudurpashchim|Dhangadhi|Madhesh|Koshi|Biratnagar|Gandaki|Bagmati|Karnali|Surkhet|Jumla|Kathmandu|Pokhara|PPMO)\b/i;
+    document.querySelectorAll("div,section,article").forEach(function (card) {
+      var t = card.textContent || "";
+      if (t.indexOf("BID-") === -1 || !nepalRx.test(t)) {
+        return;
+      }
+      var hasChildBid = Array.prototype.some.call(card.children, function (ch) {
+        return (ch.textContent || "").indexOf("BID-") !== -1;
+      });
+      if (!hasChildBid) {
+        card.style.setProperty("display", "none", "important");
+      }
+    });
+
+    document.querySelectorAll("div,span,h2,h3,strong,b").forEach(function (el) {
+      if (el.children.length === 0 && (el.textContent || "").trim() === "Menu") {
+        var box = el.closest("div.box,div");
+        if (box && (box.textContent || "").indexOf("INSTANT ALERTS") !== -1) {
+          el.textContent = "Alerts";
+        }
+      }
+    });
+
+    document.querySelectorAll("select").forEach(function (sel) {
+      if ((sel.textContent || "").indexOf("English") === -1) {
+        return;
+      }
+      sel.style.setProperty("width", "100%", "important");
+      sel.style.setProperty("max-width", "100%", "important");
+      sel.style.setProperty("display", "block", "important");
+      if (sel.dataset.wacCustomLang === "1") {
+        return;
+      }
+      sel.dataset.wacCustomLang = "1";
+      function openCustomLangOverlay(ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (document.getElementById("wac-lang-modal")) {
+          return;
+        }
+        var ov = document.createElement("div");
+        ov.id = "wac-lang-modal";
+        ov.setAttribute("role", "dialog");
+        ov.setAttribute("aria-modal", "true");
+        ov.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,0.96);overflow-y:auto;padding:56px 18px 28px 18px;box-sizing:border-box;";
+
+        var closeX = document.createElement("button");
+        closeX.type = "button";
+        closeX.setAttribute("aria-label", "Close language menu");
+        closeX.textContent = "×";
+        closeX.style.cssText = "position:fixed;top:14px;right:18px;background:transparent !important;background-color:transparent !important;border:0 !important;box-shadow:none !important;color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;font-size:28px;line-height:1;min-width:0 !important;min-height:0 !important;padding:4px 6px !important;margin:0;cursor:pointer;z-index:100000;";
+        closeX.onclick = function () {
+          ov.remove();
+        };
+        ov.appendChild(closeX);
+
+        Array.prototype.slice.call(sel.options).forEach(function (opt) {
+          var row = document.createElement("button");
+          row.type = "button";
+          var selected = opt.value === sel.value;
+          row.textContent = opt.textContent;
+          row.style.cssText = "display:block;width:100%;margin:0 0 8px 0;padding:12px 14px;border-radius:10px;text-align:center;font-size:16px;cursor:pointer;border:1px solid " + (selected ? "#22c55e" : "#334155") + ";background:" + (selected ? "#15803d" : "#0f172a") + ";color:#ffffff;-webkit-text-fill-color:#ffffff;";
+          row.onclick = function () {
+            sel.value = opt.value;
+            sel.dispatchEvent(new Event("change", { bubbles: true }));
+            ov.remove();
+          };
+          ov.appendChild(row);
+        });
+
+        document.body.appendChild(ov);
+      }
+      sel.addEventListener("mousedown", openCustomLangOverlay);
+      sel.addEventListener("touchstart", openCustomLangOverlay, { passive: false });
+    });
+  }
+
+  applyCleanScreenshotFixes();
+  setTimeout(applyCleanScreenshotFixes, 380);
+  document.addEventListener("click", function () {
+    setTimeout(applyCleanScreenshotFixes, 80);
+  });
+})();
