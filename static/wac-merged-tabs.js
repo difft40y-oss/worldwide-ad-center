@@ -176,3 +176,126 @@
   setTimeout(applySheet1Inline, 300);
   window.addEventListener("resize", applySheet1Inline);
 })();
+
+(function () {
+  function fixScreenshotFindings() {
+    document.querySelectorAll(".wac-mtab").forEach(function (b) {
+      var active = b.getAttribute("aria-selected") === "true";
+      b.style.setProperty("background", active ? "#15803d" : "#0f172a", "important");
+      b.style.setProperty("background-color", active ? "#15803d" : "#0f172a", "important");
+      b.style.setProperty("background-image", "none", "important");
+      b.style.setProperty("color", "#ffffff", "important");
+      b.style.setProperty("-webkit-text-fill-color", "#ffffff", "important");
+      b.style.setProperty("border", active ? "1px solid #22c55e" : "1px solid #64748b", "important");
+    });
+
+    var note = document.getElementById("wac-merged-tab-note");
+    if (note) {
+      note.style.setProperty("color", "#f8fafc", "important");
+      note.style.setProperty("-webkit-text-fill-color", "#f8fafc", "important");
+      note.style.setProperty("text-align", "center", "important");
+      note.style.setProperty("margin-top", "8px", "important");
+    }
+
+    var nowMs = Date.now();
+    document.querySelectorAll("div,section,article").forEach(function (card) {
+      var txt = card.textContent || "";
+      if (txt.indexOf("BID-") === -1 || txt.indexOf("Deadline:") === -1) {
+        return;
+      }
+      if (card.querySelectorAll("div").length > 6) {
+        return;
+      }
+      var m = txt.match(/Deadline:\s*(\d{4}-\d{2}-\d{2})(?:,\s*(\d{1,2}:\d{2})\s*(AM|PM))?/i);
+      if (m) {
+        var parts = m[1].split("-");
+        var hr = 23;
+        var mn = 59;
+        if (m[2]) {
+          var hm = m[2].split(":");
+          hr = parseInt(hm[0], 10);
+          mn = parseInt(hm[1], 10);
+          if (m[3] && m[3].toUpperCase() === "PM" && hr < 12) {
+            hr += 12;
+          }
+          if (m[3] && m[3].toUpperCase() === "AM" && hr === 12) {
+            hr = 0;
+          }
+        }
+        var offsetMin = /UTC/i.test(txt) ? 0 : 345;
+        var dueUtc = Date.UTC(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10), hr, mn) - offsetMin * 60000;
+        if (dueUtc < nowMs) {
+          card.style.setProperty("display", "none", "important");
+          return;
+        }
+        if (!/(UTC|NPT|GMT)/i.test(m[0])) {
+          card.querySelectorAll("*").forEach(function (n) {
+            if (n.children.length === 0 && /Deadline:\s*\d{4}-\d{2}-\d{2}/.test(n.textContent || "") && !/(UTC|NPT|GMT)/i.test(n.textContent || "")) {
+              n.textContent = n.textContent.trim() + " NPT (UTC+5:45)";
+            }
+          });
+        }
+      }
+      card.querySelectorAll("button,a").forEach(function (btn) {
+        if ((btn.textContent || "").trim() === "View Official Source") {
+          var cnt = btn.getAttribute("data-cnt") || "";
+          if (cnt.indexOf("http") !== 0) {
+            btn.textContent = "View Notice Contact";
+          }
+        }
+      });
+    });
+
+    var modal = document.getElementById("bidModal");
+    if (modal) {
+      modal.style.setProperty("background", "rgba(2, 6, 23, 0.90)", "important");
+      var inner = modal.firstElementChild;
+      if (inner) {
+        inner.style.setProperty("background", "#0f172a", "important");
+        inner.style.setProperty("background-color", "#0f172a", "important");
+        inner.style.setProperty("color", "#ffffff", "important");
+        inner.style.setProperty("text-align", "center", "important");
+        inner.style.setProperty("padding-left", "18px", "important");
+        inner.style.setProperty("padding-right", "18px", "important");
+      }
+      var cntBox = document.getElementById("bmContact");
+      if (cntBox) {
+        cntBox.style.setProperty("background", "#020617", "important");
+        cntBox.style.setProperty("color", "#5eead4", "important");
+        cntBox.style.setProperty("-webkit-text-fill-color", "#5eead4", "important");
+        cntBox.style.setProperty("word-break", "normal", "important");
+        cntBox.style.setProperty("overflow-wrap", "anywhere", "important");
+        cntBox.style.setProperty("text-align", "center", "important");
+      }
+      modal.querySelectorAll("button,a").forEach(function (el) {
+        if ((el.textContent || "").trim() === "×") {
+          return;
+        }
+        el.style.setProperty("background", "#15803d", "important");
+        el.style.setProperty("background-image", "none", "important");
+        el.style.setProperty("color", "#ffffff", "important");
+        el.style.setProperty("-webkit-text-fill-color", "#ffffff", "important");
+        el.style.setProperty("text-align", "center", "important");
+      });
+      if (inner && !document.getElementById("bmDisclaimer")) {
+        var disc = document.createElement("p");
+        disc.id = "bmDisclaimer";
+        disc.textContent = "WAC is not the issuer. Verify terms and deadlines directly with the issuing organization.";
+        disc.style.cssText = "font-size:12px;color:#cbd5e1;margin:10px 0 0 0;text-align:center;";
+        inner.appendChild(disc);
+      }
+    }
+
+    document.querySelectorAll(".wac-b1 *,.wac-b2 *,.wac-b3 *,.wac-b4 *,.wac-b5 *,.wac-b6 *").forEach(function (ch) {
+      ch.style.setProperty("text-align", "center", "important");
+      ch.style.setProperty("margin-left", "0", "important");
+      ch.style.setProperty("text-indent", "0", "important");
+    });
+  }
+
+  fixScreenshotFindings();
+  setTimeout(fixScreenshotFindings, 350);
+  document.addEventListener("click", function () {
+    setTimeout(fixScreenshotFindings, 40);
+  });
+})();
