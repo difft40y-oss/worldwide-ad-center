@@ -6439,6 +6439,12 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
         html_text,
         flags=_re.I | _re.S,
     )
+
+    # WAC_BATCH4_CLEAN
+    html_text = html_text.replace(
+        "No active verified campaign found for ID NONE.",
+        "Enter a valid ID (AD, BID, MSG, or BLK) above to verify status.",
+    )
     return html_text
 
 def _wac_transform_sheet1_html(html_text: str, req_path: str = "") -> str:

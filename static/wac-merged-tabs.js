@@ -49,7 +49,7 @@
 
       var btns = [];
       var panels = Array.prototype.slice.call(document.querySelectorAll(".box,.card,section")).filter(function (el) {
-        return el !== bar && el !== anchor && !el.contains(bar) && !anchor.contains(el) && !el.querySelector('a[href="/terms"]');
+        return el !== bar && el !== anchor && !el.contains(bar) && !anchor.contains(el) && !el.querySelector('a[href="/terms"],input,form,select,textarea');
       });
 
       function activate(key, push) {
@@ -114,7 +114,7 @@
       });
 
       bar.appendChild(note);
-      anchor.parentElement.insertBefore(bar, anchor);
+      var langSel = document.querySelector('select'); var hdrBox = langSel ? langSel.closest('.box,.card') : null; if (hdrBox && hdrBox.parentElement) { hdrBox.parentElement.insertBefore(bar, hdrBox.nextSibling); } else { anchor.parentElement.insertBefore(bar, anchor.nextSibling); }
 
       var qp = new URLSearchParams(location.search).get("tab") || "";
       if (qp === "credits") {
@@ -473,4 +473,39 @@
   document.addEventListener("click", function () {
     setTimeout(applyAllFixes, 60);
   });
+})();
+
+
+(function () {
+  var cp = location.pathname || "/";
+  while (cp.length > 1 && cp.charAt(cp.length - 1) === "/") {
+    cp = cp.slice(0, -1);
+  }
+  if (cp !== "/contact" || document.getElementById("wac-contact-type")) {
+    return;
+  }
+  var form = document.querySelector("form");
+  if (!form) {
+    return;
+  }
+  var sel = document.createElement("select");
+  sel.id = "wac-contact-type";
+  sel.name = "inquiry_type";
+  sel.setAttribute("aria-label", "Inquiry Category");
+  [
+    ["general", "General"],
+    ["agency", "Agency"],
+    ["partnership", "Partnership"],
+    ["complaint", "Complaint"],
+    ["suggestion", "Suggestion"]
+  ].forEach(function (pair) {
+    var opt = document.createElement("option");
+    opt.value = pair[0];
+    opt.textContent = pair[1];
+    sel.appendChild(opt);
+  });
+  var qt = (new URLSearchParams(location.search).get("type") || "general").toLowerCase();
+  sel.value = ["general", "agency", "partnership", "complaint", "suggestion"].indexOf(qt) !== -1 ? qt : "general";
+  sel.style.cssText = "display:block;width:100%;min-height:54px;margin:0 0 12px 0;font-size:16px;text-align:center;text-align-last:center;box-sizing:border-box;";
+  form.insertBefore(sel, form.firstChild);
 })();
