@@ -6386,6 +6386,34 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
             html_text,
             flags=_re.I | _re.S,
         )
+
+    # WAC_BATCH2_CLEAN
+    html_text = html_text.replace(
+        "3. Social Feed, Stories & Reels",
+        "3. Sponsored Feed Card (On WAC Directory & Home)",
+    )
+    html_text = html_text.replace(
+        "4. Full-Screen Vertical Video (Gen Z/Millennials)",
+        "4. Vertical Media Card (On WAC Creative Studio & Home)",
+    )
+    html_text = html_text.replace(
+        "Target Verified Actions: 500",
+        "Target Verified Actions: 20",
+    )
+    html_text = html_text.replace("1,250.00 USD", "50.00 USD")
+    html_text = html_text.replace("€1,250.00 EUR", "€50.00 EUR")
+    html_text = html_text.replace(
+        "Step 3: Pay for Ad Credits",
+        "Step 3: Submit for Admin Approval (Pay After Approval)",
+    )
+    for _nbid in ("BID-97217", "BID-97218", "BID-97219", "BID-97220", "BID-97221", "BID-97222"):
+        if _nbid in html_text:
+            html_text = _re.sub(
+                r"<(?:div|article|section|li)\b[^>]*>(?:(?!</(?:div|article|section|li)>).)*?" + _nbid + r"(?:(?!</(?:div|article|section|li)>).)*?</(?:div|article|section|li)>",
+                "",
+                html_text,
+                flags=_re.I | _re.S,
+            )
     return html_text
 
 def _wac_transform_sheet1_html(html_text: str, req_path: str = "") -> str:
