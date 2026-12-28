@@ -114,7 +114,7 @@
       });
 
       bar.appendChild(note);
-      anchor.parentElement.insertBefore(bar, anchor.nextSibling);
+      anchor.parentElement.insertBefore(bar, anchor);
 
       var qp = new URLSearchParams(location.search).get("tab") || "";
       if (qp === "credits") {

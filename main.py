@@ -6345,8 +6345,51 @@ def _wac_strip_nepal_tenders_html(html_text: str) -> str:
         html_text = _re.sub(r"<div[^>]*>(?:(?!<div).)*?</div>", _drop_card, html_text, flags=_re.I | _re.S)
     return html_text
 
-def _wac_transform_sheet1_html(html_text: str) -> str:
-    html_text = _wac_strip_nepal_tenders_html(html_text)
+
+def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
+    import re as _re
+    html_text = _re.sub(
+        r"\$3\.75\s*USD\s*≈\s*[\d,.]+\s*NPR\s*\([^)]*\)",
+        "$3.75 USD = €3.75 EUR (USD Master Reference)",
+        html_text,
+        flags=_re.I,
+    )
+    html_text = _re.sub(
+        r">\s*Menu\s*(?=<[^>]+>\s*×|×)",
+        ">Alerts",
+        html_text,
+    )
+    html_text = _re.sub(
+        r"""<a\b[^>]*href=["']/commitment["'][^>]*>.*?</a>""",
+        "",
+        html_text,
+        flags=_re.I | _re.S,
+    )
+    nepal_or_expired = _re.compile(
+        r"BID-972(?:17|18|19|20|21|22)|Lumbini Province|Sudurpashchim Province|"
+        r"Madhesh Province|Koshi Province|Bagmati Province|Karnali Province|"
+        r"Butwal-Bhairahawa|Dhangadhi Technical School|Janakpur Agro-Cold|"
+        r"Biratnagar River|Kathmandu Valley Smart Streetlight|Surkhet-Jumla",
+        _re.I,
+    )
+    is_dir = req_path.rstrip("/") == "/directory"
+    def _drop_tender_div(m):
+        blk = m.group(0)
+        if blk.count("<div") <= 6 and ("BID-" in blk):
+            if is_dir or nepal_or_expired.search(blk):
+                return ""
+        return blk
+    for _ in range(4):
+        html_text = _re.sub(
+            r"<div\b[^>]*>(?:(?!<div\b).)*?</div>",
+            _drop_tender_div,
+            html_text,
+            flags=_re.I | _re.S,
+        )
+    return html_text
+
+def _wac_transform_sheet1_html(html_text: str, req_path: str = "") -> str:
+    html_text = _wac_batch1_server_clean(html_text, req_path)
     for _bad, _good in _WAC_SCRUB_PAIRS:
         html_text = html_text.replace(_bad, _good)
     if 'id="wac-no-left-paint"' not in html_text:
@@ -6373,7 +6416,7 @@ async def wac_sheet1_response_mw(request, call_next):
         raw = bytes(resp.body)
     else:
         return resp
-    updated = _wac_transform_sheet1_html(raw.decode("utf-8", "ignore")).encode("utf-8")
+    updated = _wac_transform_sheet1_html(raw.decode("utf-8", "ignore"), request.url.path).encode("utf-8")
     hdrs = dict(resp.headers)
     hdrs.pop("content-length", None)
     return _SResp(content=updated, status_code=resp.status_code, headers=hdrs, media_type="text/html")
