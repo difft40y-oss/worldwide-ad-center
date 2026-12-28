@@ -608,3 +608,118 @@
   setTimeout(applyUnifiedPass, 380);
   setTimeout(applyUnifiedPass, 750);
 })();
+
+/* WAC_DARK_BG_NPR_AND_CARD_ONLY_HAIRLINE */
+(function () {
+  var cardColors = {
+    B1: "#eab308",
+    B2: "#fb923c",
+    B3: "#38bdf8",
+    B4: "#a78bfa",
+    B5: "#10b981",
+    B6: "#fb7185"
+  };
+
+  function applyCardOnlyHairline() {
+    document.querySelectorAll("div,section,article").forEach(function (el) {
+      el.removeAttribute("data-wac-hairline-code");
+      el.style.setProperty("border-left", "0px none transparent", "important");
+      el.style.setProperty("border-left-width", "0px", "important");
+    });
+
+    Object.keys(cardColors).forEach(function (code) {
+      var titleRx = new RegExp("^" + code + "\\s*-\\s+");
+      var candidates = Array.prototype.slice.call(document.querySelectorAll("div,section,article")).filter(function (el) {
+        var txt = (el.textContent || "").trim();
+        if (!titleRx.test(txt)) {
+          return false;
+        }
+        if (txt.indexOf("Ad Spaces & Live Tariffs") !== -1) {
+          return false;
+        }
+        var blockHits = txt.match(/\bB[1-6]\s*-\s+/g) || [];
+        return blockHits.length === 1;
+      });
+      var card = candidates.find(function (el) {
+        return el.querySelector("a,button");
+      }) || candidates[candidates.length - 1];
+
+      if (card) {
+        card.setAttribute("data-wac-hairline-code", code);
+        card.style.setProperty("border-left", "0.5px solid " + cardColors[code], "important");
+      }
+    });
+  }
+
+  function fixDarkFrameAndNpr() {
+    document.documentElement.style.setProperty("background", "#000000", "important");
+    document.documentElement.style.setProperty("background-color", "#000000", "important");
+    document.body.style.setProperty("background", "#000000", "important");
+    document.body.style.setProperty("background-color", "#000000", "important");
+    document.body.style.setProperty("background-image", "none", "important");
+
+    document.querySelectorAll("div,section,main,footer").forEach(function (el) {
+      if (el.id === "wac-auth-desk" || el.closest("#wac-auth-desk")) {
+        return;
+      }
+      var cs = window.getComputedStyle(el);
+      var bg = cs.backgroundColor || "";
+      var m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (m) {
+        var r = parseInt(m[1], 10);
+        var g = parseInt(m[2], 10);
+        var b = parseInt(m[3], 10);
+        if (r > 180 && g > 180 && b > 180) {
+          el.style.setProperty("background", "#000000", "important");
+          el.style.setProperty("background-color", "#000000", "important");
+          el.style.setProperty("background-image", "none", "important");
+        }
+      }
+      if ((cs.backgroundImage || "").indexOf("gradient") !== -1 && ((cs.backgroundImage || "").indexOf("226, 232, 240") !== -1 || (cs.backgroundImage || "").indexOf("236, 253, 245") !== -1)) {
+        el.style.setProperty("background", "#000000", "important");
+        el.style.setProperty("background-image", "none", "important");
+      }
+    });
+
+    document.querySelectorAll("footer,footer *,.box a").forEach(function (el) {
+      var tx = (el.textContent || "").trim();
+      if (tx === "Read Disclaimer" || tx === "Our Promise" || tx === "About WAC" || tx === "Ads Policy" || tx === "Privacy" || tx === "Terms") {
+        var box = el.closest("div,footer");
+        if (box) {
+          box.style.setProperty("background", "#000000", "important");
+          box.style.setProperty("background-image", "none", "important");
+        }
+        el.style.setProperty("color", "#5eead4", "important");
+        el.style.setProperty("-webkit-text-fill-color", "#5eead4", "important");
+      }
+    });
+
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue && /\bNPR\b/i.test(n.nodeValue)) {
+        n.nodeValue = n.nodeValue
+          .replace(/≈\s*[\d,.]+\s*NPR\s*\([^)]*\)/gi, "= €3.75 EUR (USD Master Reference)")
+          .replace(/\bNPR\b/gi, "USD");
+      }
+    }
+
+    applyCardOnlyHairline();
+
+    document.querySelectorAll("h1,h2,h3,p,li,[data-wac-hairline-code] *").forEach(function (el) {
+      if (el.closest(".legal-body") && el.tagName === "P") {
+        return;
+      }
+      el.style.setProperty("text-align", "center", "important");
+      el.style.setProperty("margin-left", "auto", "important");
+      el.style.setProperty("margin-right", "auto", "important");
+    });
+  }
+
+  fixDarkFrameAndNpr();
+  setTimeout(fixDarkFrameAndNpr, 250);
+  setTimeout(fixDarkFrameAndNpr, 800);
+  document.addEventListener("change", function () {
+    setTimeout(fixDarkFrameAndNpr, 40);
+  });
+})();
