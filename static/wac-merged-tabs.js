@@ -971,3 +971,67 @@
   setTimeout(expellBlueLines, 350);
   setTimeout(expellBlueLines, 900);
 })();
+
+/* WAC_FINAL_CENTER_TEAL_AND_SUBPAGE_STUB */
+(function () {
+  function finalVisualPolish() {
+    var curPath = location.pathname || "/";
+    while (curPath.length > 1 && curPath.charAt(curPath.length - 1) === "/") {
+      curPath = curPath.slice(0, -1);
+    }
+
+    document.querySelectorAll("footer a, .box a").forEach(function (a) {
+      var tx = (a.textContent || "").trim();
+      if (
+        tx === "Read Disclaimer" ||
+        tx === "Our Promise" ||
+        tx === "About WAC" ||
+        tx === "Ads Policy" ||
+        tx === "Privacy" ||
+        tx === "Terms" ||
+        tx.indexOf("See More") === 0
+      ) {
+        a.style.setProperty("color", "#e2e8f0", "important");
+        a.style.setProperty("-webkit-text-fill-color", "#e2e8f0", "important");
+        a.style.setProperty("text-decoration", "none", "important");
+      }
+    });
+
+    document.querySelectorAll("div,footer,hr").forEach(function (el) {
+      var tx = (el.textContent || "").trim();
+      if (tx.indexOf("System: Operational") !== -1 || tx.indexOf("All rights reserved") !== -1) {
+        el.style.setProperty("border-color", "rgba(226, 232, 240, 0.25)", "important");
+      }
+    });
+
+    if (curPath !== "/") {
+      document.querySelectorAll("div,section,article").forEach(function (el) {
+        var tx = (el.textContent || "").replace(/\s+/g, " ").trim();
+        if (/^Book B[1-6] Now\s*→?$/i.test(tx)) {
+          el.style.setProperty("display", "none", "important");
+        }
+      });
+    }
+
+    document.querySelectorAll("[data-wac-hairline-code] *").forEach(function (el) {
+      el.style.setProperty("text-align", "center", "important");
+      el.style.setProperty("justify-content", "center", "important");
+      el.style.setProperty("align-items", "center", "important");
+      if (el.tagName === "A" || el.tagName === "BUTTON") {
+        el.style.setProperty("display", "flex", "important");
+        el.style.setProperty("width", "100%", "important");
+      } else {
+        el.style.setProperty("display", "block", "important");
+        el.style.setProperty("width", "100%", "important");
+      }
+      el.style.setProperty("margin-left", "auto", "important");
+      el.style.setProperty("margin-right", "auto", "important");
+      el.style.setProperty("padding-left", "0px", "important");
+      el.style.setProperty("padding-right", "0px", "important");
+    });
+  }
+
+  finalVisualPolish();
+  setTimeout(finalVisualPolish, 350);
+  setTimeout(finalVisualPolish, 900);
+})();
