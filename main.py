@@ -6440,10 +6440,23 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
         flags=_re.I | _re.S,
     )
 
-    # WAC_BATCH4_CLEAN
+
+    # WAC_BATCH4_5_UNIFIED
     html_text = html_text.replace(
         "No active verified campaign found for ID NONE.",
         "Enter a valid ID (AD, BID, MSG, or BLK) above to verify status.",
+    )
+    html_text = html_text.replace("B1 Gold — Top Home (Premium)", "B1 Mint — Top Home (Premium)")
+    html_text = html_text.replace("B4 Violet — Bottom Home (Budget)", "B4 Rose — Bottom Home (Budget)")
+    html_text = html_text.replace("B5 Emerald — Category Spotlight", "B5 Sky — Category Spotlight")
+    html_text = html_text.replace("B6 Rose — Footer Showcase", "B6 Teal — Footer Showcase")
+    html_text = html_text.replace(
+        "Flow: 1. Submit Slot → 2. Creative & Link → 3. Ad Credits Request → Admin Approves & Sends Private Payment Instructions → Verify → Publish (Sponsored)",
+        "Flow: Submit → Admin Approve → Pay → Admin Verify → Publish",
+    )
+    html_text = html_text.replace(
+        "Flow: 1. Submit Slot → 2. Creative &amp; Link → 3. Ad Credits Request → Admin Approves &amp; Sends Private Payment Instructions → Verify → Publish (Sponsored)",
+        "Flow: Submit → Admin Approve → Pay → Admin Verify → Publish",
     )
     return html_text
 

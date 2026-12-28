@@ -509,3 +509,102 @@
   sel.style.cssText = "display:block;width:100%;min-height:54px;margin:0 0 12px 0;font-size:16px;text-align:center;text-align-last:center;box-sizing:border-box;";
   form.insertBefore(sel, form.firstChild);
 })();
+
+/* WAC_B4_B5_HAIRLINE_UNIFIED */
+(function () {
+  var sheet1Colors = {
+    B1: "#eab308",
+    B2: "#fb923c",
+    B3: "#38bdf8",
+    B4: "#a78bfa",
+    B5: "#10b981",
+    B6: "#fb7185"
+  };
+
+  function applyUnifiedPass() {
+    var cx = document.getElementById("wac-auth-close-x");
+    if (cx) {
+      cx.style.setProperty("background", "transparent", "important");
+      cx.style.setProperty("background-color", "transparent", "important");
+      cx.style.setProperty("background-image", "none", "important");
+      cx.style.setProperty("border", "0", "important");
+      cx.style.setProperty("box-shadow", "none", "important");
+      cx.style.setProperty("color", "#ffffff", "important");
+      cx.style.setProperty("-webkit-text-fill-color", "#ffffff", "important");
+      cx.style.setProperty("min-width", "0", "important");
+      cx.style.setProperty("min-height", "0", "important");
+      cx.style.setProperty("width", "auto", "important");
+      cx.style.setProperty("height", "auto", "important");
+      cx.style.setProperty("padding", "2px 4px", "important");
+    }
+
+    var matchedCards = [];
+    document.querySelectorAll("div,section,article").forEach(function (el) {
+      var head = (el.firstElementChild && el.firstElementChild.textContent || "").trim();
+      var m = head.match(/^(B[1-6])\s*-/);
+      if (!m) {
+        return;
+      }
+      var hasMatchingAncestor = matchedCards.some(function (prev) {
+        return prev.contains(el);
+      });
+      if (hasMatchingAncestor) {
+        return;
+      }
+      matchedCards.push(el);
+      el.dataset.wacHairlineCode = m[1];
+    });
+
+    document.querySelectorAll("div,section,article").forEach(function (el) {
+      el.style.setProperty("border-left", "0px none transparent", "important");
+      el.style.setProperty("border-left-width", "0px", "important");
+    });
+
+    matchedCards.forEach(function (card) {
+      var code = card.dataset.wacHairlineCode;
+      var col = sheet1Colors[code];
+      if (!col) {
+        return;
+      }
+      card.querySelectorAll("*").forEach(function (ch) {
+        ch.style.setProperty("border-left", "0px none transparent", "important");
+        ch.style.setProperty("border-left-width", "0px", "important");
+      });
+      card.style.setProperty("border-left", "0.5px solid " + col, "important");
+    });
+
+    var cp = location.pathname || "/";
+    while (cp.length > 1 && cp.charAt(cp.length - 1) === "/") {
+      cp = cp.slice(0, -1);
+    }
+    if (cp === "/contact" && !document.getElementById("wac-contact-type")) {
+      var form = document.querySelector("form");
+      if (form) {
+        var sel = document.createElement("select");
+        sel.id = "wac-contact-type";
+        sel.name = "inquiry_type";
+        sel.setAttribute("aria-label", "Inquiry Category");
+        [
+          ["general", "General"],
+          ["agency", "Agency"],
+          ["partnership", "Partnership"],
+          ["complaint", "Complaint"],
+          ["suggestion", "Suggestion"]
+        ].forEach(function (pair) {
+          var opt = document.createElement("option");
+          opt.value = pair[0];
+          opt.textContent = pair[1];
+          sel.appendChild(opt);
+        });
+        var qt = (new URLSearchParams(location.search).get("type") || "general").toLowerCase();
+        sel.value = ["general", "agency", "partnership", "complaint", "suggestion"].indexOf(qt) !== -1 ? qt : "general";
+        sel.style.cssText = "display:block;width:100%;min-height:54px;margin:0 0 12px 0;font-size:16px;text-align:center;text-align-last:center;box-sizing:border-box;";
+        form.insertBefore(sel, form.firstChild);
+      }
+    }
+  }
+
+  applyUnifiedPass();
+  setTimeout(applyUnifiedPass, 380);
+  setTimeout(applyUnifiedPass, 750);
+})();
