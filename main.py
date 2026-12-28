@@ -6414,6 +6414,31 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
                 html_text,
                 flags=_re.I | _re.S,
             )
+
+    # WAC_BATCH3_CLEAN
+    html_text = html_text.replace("Legalized", "Documented")
+    html_text = html_text.replace(
+        "verified international audiences",
+        "active global placements",
+    )
+    html_text = html_text.replace(
+        "($2.50 USD / 2.50 USD ($))",
+        "($2.50 USD / €2.50 EUR)",
+    )
+    html_text = html_text.replace(
+        "(PayPal, Wise, Western Union, SWIFT & Wise)",
+        "(PayPal, Wise, Western Union & SWIFT)",
+    )
+    html_text = html_text.replace(
+        "(PayPal, Wise, Western Union, SWIFT &amp; Wise)",
+        "(PayPal, Wise, Western Union &amp; SWIFT)",
+    )
+    html_text = _re.sub(
+        r"<(?:a|button)\b[^>]*>(?:(?!</(?:a|button)>).)*?Social Partners[^<]*</(?:a|button)>",
+        "",
+        html_text,
+        flags=_re.I | _re.S,
+    )
     return html_text
 
 def _wac_transform_sheet1_html(html_text: str, req_path: str = "") -> str:

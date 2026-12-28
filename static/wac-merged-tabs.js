@@ -374,7 +374,7 @@
 
     document.querySelectorAll("select").forEach(function (sel) {
       sel.style.setProperty("width", "100%", "important");
-      sel.style.setProperty("max-width", "260px", "important");
+      sel.style.setProperty("max-width", "100%", "important");
       sel.style.setProperty("margin-left", "auto", "important");
       sel.style.setProperty("margin-right", "auto", "important");
       sel.style.setProperty("display", "block", "important");
