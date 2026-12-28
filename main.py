@@ -6458,6 +6458,14 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
         "Flow: 1. Submit Slot → 2. Creative &amp; Link → 3. Ad Credits Request → Admin Approves &amp; Sends Private Payment Instructions → Verify → Publish (Sponsored)",
         "Flow: Submit → Admin Approve → Pay → Admin Verify → Publish",
     )
+
+    # WAC_ALL_BATCHES_FINAL_CLEAN
+    html_text = _re.sub(
+        r"(<(?:div|span|h2|h3|strong|b)\b[^>]*>)\s*Menu\s*(</(?:div|span|h2|h3|strong|b)>)",
+        r"\1Alerts\2",
+        html_text,
+    )
+    html_text = html_text.replace("#2dd4bf", "#e2e8f0").replace("#14b8a6", "#94a3b8")
     return html_text
 
 def _wac_transform_sheet1_html(html_text: str, req_path: str = "") -> str:

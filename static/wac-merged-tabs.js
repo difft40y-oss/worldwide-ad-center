@@ -1035,3 +1035,75 @@
   setTimeout(finalVisualPolish, 350);
   setTimeout(finalVisualPolish, 900);
 })();
+
+/* WAC_ALL_BATCHES_FINAL_SWEEP */
+(function () {
+  function runAllBatchesFinalSweep() {
+    var nepalTenderRx = /BID-972(?:17|18|19|20|21|22)|\b(Biratnagar|Koshi Province|Bagmati Province|Kathmandu Valley|Butwal-Bhairahawa|Lumbini Province|Janakpur|Madhesh Province|Dhangadhi|Sudurpashchim Province|Surkhet-Jumla|Karnali Province)\b/i;
+
+    document.querySelectorAll("div,section,article").forEach(function (el) {
+      var txt = el.textContent || "";
+      if (!nepalTenderRx.test(txt)) {
+        return;
+      }
+      var bidHits = txt.match(/BID-\d+/g) || [];
+      if (bidHits.length === 1 && (txt.indexOf("Issued by:") !== -1 || txt.indexOf("View Official Source") !== -1 || txt.indexOf("Deadline:") !== -1)) {
+        el.style.setProperty("display", "none", "important");
+      }
+    });
+
+    document.querySelectorAll("div,span,h2,h3,strong,b").forEach(function (el) {
+      if (el.children.length === 0 && (el.textContent || "").trim() === "Menu") {
+        var pop = el.closest("div");
+        if (pop && pop.parentElement && (pop.parentElement.textContent || "").indexOf("INSTANT ALERTS") !== -1) {
+          el.textContent = "Alerts";
+        }
+      }
+    });
+
+    document.querySelectorAll("button,span").forEach(function (el) {
+      var tx = (el.textContent || "").trim();
+      if (tx === "×" || tx === "✕") {
+        el.style.setProperty("background", "transparent", "important");
+        el.style.setProperty("background-color", "transparent", "important");
+        el.style.setProperty("background-image", "none", "important");
+        el.style.setProperty("border", "0", "important");
+        el.style.setProperty("box-shadow", "none", "important");
+        el.style.setProperty("color", "#ffffff", "important");
+        el.style.setProperty("-webkit-text-fill-color", "#ffffff", "important");
+      }
+    });
+
+    document.querySelectorAll("footer a, .box a, [role='menu'] a, [role='menu'] button").forEach(function (el) {
+      el.style.setProperty("text-align", "center", "important");
+      el.style.setProperty("justify-content", "center", "important");
+      el.style.setProperty("text-decoration", "none", "important");
+      var tx = (el.textContent || "").trim();
+      if (
+        tx === "Read Disclaimer" ||
+        tx === "Our Promise" ||
+        tx === "About WAC" ||
+        tx === "Ads Policy" ||
+        tx === "Privacy" ||
+        tx === "Terms"
+      ) {
+        el.style.setProperty("color", "#e2e8f0", "important");
+        el.style.setProperty("-webkit-text-fill-color", "#e2e8f0", "important");
+      }
+    });
+
+    var isLegal = ["/privacy", "/terms", "/disclaimer", "/ads-policy"].indexOf(location.pathname) !== -1;
+    if (!isLegal) {
+      document.querySelectorAll("p").forEach(function (p) {
+        p.style.setProperty("text-align", "center", "important");
+      });
+    }
+  }
+
+  runAllBatchesFinalSweep();
+  setTimeout(runAllBatchesFinalSweep, 300);
+  setTimeout(runAllBatchesFinalSweep, 800);
+  document.addEventListener("click", function () {
+    setTimeout(runAllBatchesFinalSweep, 50);
+  });
+})();
