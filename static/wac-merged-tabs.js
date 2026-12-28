@@ -299,3 +299,104 @@
     setTimeout(fixScreenshotFindings, 40);
   });
 })();
+
+(function () {
+  function applySixRefinements() {
+    var blockColors = {
+      "wac-b1": "#eab308",
+      "wac-b2": "#fb923c",
+      "wac-b3": "#38bdf8",
+      "wac-b4": "#a78bfa",
+      "wac-b5": "#10b981",
+      "wac-b6": "#fb7185"
+    };
+    Object.keys(blockColors).forEach(function (cls) {
+      document.querySelectorAll("." + cls).forEach(function (el) {
+        el.style.setProperty("border-left", "0.5px solid " + blockColors[cls], "important");
+      });
+    });
+
+    var path = location.pathname || "/";
+    while (path.length > 1 && path.charAt(path.length - 1) === "/") {
+      path = path.slice(0, -1);
+    }
+    if (path !== "/") {
+      var seenBlocks = {};
+      document.querySelectorAll(".wac-b1,.wac-b2,.wac-b3,.wac-b4,.wac-b5,.wac-b6").forEach(function (el) {
+        var codeMatch = (el.textContent || "").match(/\b(B[1-6])\s*-/);
+        var code = codeMatch ? codeMatch[1] : el.className;
+        if (seenBlocks[code]) {
+          el.style.setProperty("display", "none", "important");
+        } else {
+          seenBlocks[code] = true;
+        }
+      });
+    }
+
+    var seenMenuKeys = {};
+    document.querySelectorAll('[role="menu"] a,[role="menu"] button,.menu a,.menu button,[id*="menu" i] a,[id*="menu" i] button').forEach(function (item) {
+      var txt = (item.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+      var href = (item.getAttribute("href") || "").trim().toLowerCase();
+      var key = href || txt;
+      if (!key || key === "×" || key === "x" || txt === "menu") {
+        return;
+      }
+      if (seenMenuKeys[key]) {
+        item.style.setProperty("display", "none", "important");
+      } else {
+        seenMenuKeys[key] = true;
+      }
+    });
+
+    document.querySelectorAll("select").forEach(function (sel) {
+      var txt = sel.textContent || "";
+      if (txt.indexOf("English") === -1) {
+        return;
+      }
+      if (sel.parentElement && !sel.parentElement.querySelector(".wac-lang-close")) {
+        var xBtn = document.createElement("button");
+        xBtn.type = "button";
+        xBtn.className = "wac-lang-close";
+        xBtn.setAttribute("aria-label", "Close language menu");
+        xBtn.textContent = "×";
+        xBtn.style.cssText = "min-width:44px;min-height:44px;padding:0 10px;margin-left:6px;background:#0f172a;color:#ffffff;border:1px solid #64748b;border-radius:8px;font-size:20px;line-height:1;cursor:pointer;flex-shrink:0;";
+        xBtn.onclick = function () {
+          sel.blur();
+          if (document.activeElement && document.activeElement.blur) {
+            document.activeElement.blur();
+          }
+        };
+        sel.parentElement.insertBefore(xBtn, sel.nextSibling);
+      }
+    });
+
+    var nepalTerms = /\b(Nepal|Lumbini|Butwal|Bhairahawa|Sudurpashchim|Dhangadhi|Madhesh|Koshi|Biratnagar|Gandaki|Bagmati|Karnali|Surkhet|Jumla|Kathmandu|Pokhara|PPMO)\b/i;
+    document.querySelectorAll("div,section,article").forEach(function (card) {
+      var t = card.textContent || "";
+      if (t.indexOf("BID-") !== -1 && nepalTerms.test(t) && card.querySelectorAll("div").length <= 6) {
+        card.style.setProperty("display", "none", "important");
+      }
+    });
+
+    document.querySelectorAll("option").forEach(function (opt) {
+      if (/\bNPR\b/i.test((opt.value || "") + " " + (opt.textContent || ""))) {
+        opt.remove();
+      }
+    });
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeValue && /\bNPR\b/i.test(node.nodeValue)) {
+        node.nodeValue = node.nodeValue
+          .replace(/≈\s*[\d,.]+\s*NPR\s*\([^)]*\)/gi, "(USD Master Reference)")
+          .replace(/\bNPR\b/gi, "USD");
+      }
+    }
+  }
+
+  applySixRefinements();
+  setTimeout(applySixRefinements, 350);
+  document.addEventListener("click", function () {
+    setTimeout(applySixRefinements, 60);
+  });
+})();
