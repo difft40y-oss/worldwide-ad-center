@@ -6578,50 +6578,13 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
         else:
             html_text = _brand_css + html_text
 
-    # WAC_FOOTER_COPY_LIGHTENING_LIME
-    html_text = html_text.replace(
-        "© 2026 Worldwide Ad Center (WAC). All rights reserved.",
-        '<span class="wac-footer-copy">© 2026 Worldwide Ad Center (WAC). All rights reserved.</span>',
-    )
-    _copy_css = (
-        '<style id="wac-footer-copy-css">'
-        '.wac-footer-copy{'
-        'color:#bef264 !important;'
-        '-webkit-text-fill-color:#bef264 !important;'
-        'text-shadow:0 0 8px rgba(190,242,100,0.45) !important;'
-        'display:inline-block !important;'
-        '}'
-        '</style>'
-    )
-    if 'id="wac-footer-copy-css"' not in html_text:
-        if "</head>" in html_text:
-            html_text = html_text.replace("</head>", _copy_css + "</head>", 1)
-        else:
-            html_text = _copy_css + html_text
-
-    # WAC_FOOTER_LIME_SPECIFICITY_AND_SCRIPT_STOP
+    # WAC_LEGACY_SCRIPT_STRIP
     html_text = _re.sub(
         r"<script\b[^>]*(?:wac-final-polish|WAC_ULTRA_DARK)[^>]*>.*?</script>",
         "",
         html_text,
         flags=_re.I | _re.S,
     )
-    _late_lime = (
-        '<style id="wac-footer-copy-late">'
-        'html body span.wac-footer-copy,html body .wac-footer-copy{'
-        'color:#bef264 !important;'
-        '-webkit-text-fill-color:#bef264 !important;'
-        'text-shadow:0 0 8px rgba(190,242,100,0.5) !important;'
-        'display:inline-block !important;'
-        '}'
-        '</style>'
-    )
-    if 'id="wac-footer-copy-late"' not in html_text:
-        if "</body>" in html_text:
-            html_text = html_text.replace("</body>", _late_lime + "</body>", 1)
-        else:
-            html_text = html_text + _late_lime
-
     # WAC_COPY_ENTITY_FIX
     html_text = _re.sub(
         r"(?:&copy;|©)\s*2026\s+Worldwide\s+Ad\s+Center\s*\(WAC\)\.\s*All\s+rights\s+reserved\.",
