@@ -6486,7 +6486,7 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
     # WAC_ANTI_BLINK_HEAD
     _head_css = (
         '<style id="wac-anti-blink">'
-        'html,body{background:#000000 !important;background-color:#000000 !important;color:#ffffff !important;}'
+        'html,body{background:#000000 !important;background-color:#000000 !important;background-image:none !important;color:#ffffff !important;}''.box,.card,.panel,header,nav,section,article,main,footer{background:#000000 !important;background-color:#000000 !important;background-image:none !important;color:#ffffff !important;}''select,input,textarea,button{background:#000000 !important;background-color:#000000 !important;background-image:none !important;color:#ffffff !important;}'
         '*,*::before,*::after{transition:none !important;animation:none !important;}'
         'footer a,footer a:link,footer a:visited{text-decoration:none !important;color:#2dd4bf !important;}'
         '.wac-bid-nowrap{white-space:nowrap !important;display:inline-block !important;}'
