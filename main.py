@@ -6598,6 +6598,29 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
             html_text = html_text.replace("</head>", _copy_css + "</head>", 1)
         else:
             html_text = _copy_css + html_text
+
+    # WAC_FOOTER_LIME_SPECIFICITY_AND_SCRIPT_STOP
+    html_text = _re.sub(
+        r"<script\b[^>]*(?:wac-final-polish|WAC_ULTRA_DARK)[^>]*>.*?</script>",
+        "",
+        html_text,
+        flags=_re.I | _re.S,
+    )
+    _late_lime = (
+        '<style id="wac-footer-copy-late">'
+        'html body span.wac-footer-copy,html body .wac-footer-copy{'
+        'color:#bef264 !important;'
+        '-webkit-text-fill-color:#bef264 !important;'
+        'text-shadow:0 0 8px rgba(190,242,100,0.5) !important;'
+        'display:inline-block !important;'
+        '}'
+        '</style>'
+    )
+    if 'id="wac-footer-copy-late"' not in html_text:
+        if "</body>" in html_text:
+            html_text = html_text.replace("</body>", _late_lime + "</body>", 1)
+        else:
+            html_text = html_text + _late_lime
     return html_text
 
 def _wac_transform_sheet1_html(html_text: str, req_path: str = "") -> str:
