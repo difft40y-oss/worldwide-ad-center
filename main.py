@@ -6510,6 +6510,22 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
         "1. Search &amp; Web Display (Text/Banners)",
         "1. Search &amp; Web Display",
     )
+
+    # WAC_KILL_VIEW_TRANSITION_AND_PASTEL
+    html_text = html_text.replace(
+        '<style id="wac-anti-blink">',
+        '<style id="wac-anti-blink">@view-transition{navigation:none !important;}::view-transition-old(root),::view-transition-new(root){animation:none !important;display:none !important;}',
+        1,
+    )
+    for _pastel in (
+        "#bfdbfe", "#dbeafe", "#eff6ff",
+        "#fde68a", "#fef08a", "#fef9c3", "#fefce8",
+        "#bbf7d0", "#dcfce7", "#ecfdf5",
+        "#f1f5f9", "#f3e8ff", "#e9d5ff",
+        "#ffedd5", "#fed7aa", "#ffe4e6", "#fecdd3",
+    ):
+        html_text = html_text.replace(_pastel, "#000000")
+        html_text = html_text.replace(_pastel.upper(), "#000000")
     return html_text
 
 def _wac_transform_sheet1_html(html_text: str, req_path: str = "") -> str:
