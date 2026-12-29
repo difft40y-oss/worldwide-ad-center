@@ -2070,7 +2070,7 @@ async def advertise_portal(db: DBWrapper = Depends(get_db)):
       <select id="p1Fmt" onchange="calcP1()" style="width:100%;padding:9px;margin:4px 0 8px 0;border-radius:8px;border:1px solid #0d9488;background:#f8fafc;color:#fff;font-size:12px;">
         <option value="2.50|Search & Web Display">1. Search &amp; Web Display (Text/Banners) — $2.50 USD / €2.50 EUR / Click</option>
         <option value="3.00|E-Commerce Product">2. E-Commerce Product Listings — $2.50 USD / €2.50 EUR / Click</option>
-        <option value="3.50|Social Feed & Reels">3. Social Feed, Stories &amp; Reels — $2.50 USD / €2.50 EUR / Click</option>
+        <option value="3.50|Social Feed & Reels">3. Sponsored Feed Card (On WAC Directory &amp; Home) — $2.50 USD / €2.50 EUR / Click</option>
         <option value="4.50|Vertical Video 9:16">4. Full-Screen Vertical Video (Gen Z/Millennials) — $2.50 USD / €2.50 EUR / Click</option>
         <option value="6.00|B2B Enterprise">5. B2B Enterprise &amp; Direct Outreach — $2.50 USD / €2.50 EUR / Click</option>
       </select>
@@ -6389,7 +6389,7 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
 
     # WAC_BATCH2_CLEAN
     html_text = html_text.replace(
-        "3. Social Feed, Stories & Reels",
+        "3. Sponsored Feed Card (On WAC Directory & Home)",
         "3. Sponsored Feed Card (On WAC Directory & Home)",
     )
     html_text = html_text.replace(

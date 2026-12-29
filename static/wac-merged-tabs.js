@@ -397,7 +397,7 @@
         ov.id = "wac-lang-modal";
         ov.setAttribute("role", "dialog");
         ov.setAttribute("aria-modal", "true");
-        ov.style.cssText = "position:fixed;inset:0;z-index:100000;background:#020617;overflow-y:auto;padding:56px 18px 28px 18px;box-sizing:border-box;";
+        ov.style.cssText = "position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:calc(100vw - 44px);max-width:310px;max-height:56vh;z-index:100000;background:#020617;overflow-y:auto;border:0.5px solid rgba(226,232,240,0.35);border-radius:14px;padding:38px 12px 12px 12px;box-shadow:0 16px 42px rgba(0,0,0,0.88);box-sizing:border-box;";
 
         var x = document.createElement("span");
         x.id = "wac-lang-close-bare";
@@ -405,7 +405,7 @@
         x.setAttribute("tabindex", "0");
         x.setAttribute("aria-label", "Close selector");
         x.textContent = "×";
-        x.style.cssText = "position:fixed;top:12px;right:18px;background:transparent;border:0;box-shadow:none;color:#ffffff;font-size:30px;line-height:1;padding:4px;margin:0;cursor:pointer;z-index:100001;";
+        x.style.cssText = "position:absolute;top:6px;right:12px;background:transparent;border:0;box-shadow:none;color:#ffffff;font-size:24px;line-height:1;padding:2px 4px;margin:0;cursor:pointer;z-index:100001;";
         x.onclick = function () {
           ov.remove();
         };
@@ -751,5 +751,57 @@
   });
   document.addEventListener("touchend", function () {
     setTimeout(applyFinalThree, 25);
+  });
+})();
+
+
+/* WAC_REMAINING_FOUR_POLISH */
+(function () {
+  function fixRemainingFour() {
+    document.querySelectorAll("div,section,article").forEach(function (el) {
+      if (el.id === "wac-merged-tabs" || el.id === "wac-lang-modal" || el.id === "bidModal") {
+        return;
+      }
+      var hasVisibleControl = Array.prototype.some.call(
+        el.querySelectorAll("input,textarea,select,button,a,img,svg"),
+        function (ctrl) {
+          return window.getComputedStyle(ctrl).display !== "none" && ctrl.offsetHeight > 0;
+        }
+      );
+      if (!hasVisibleControl && (el.innerText || "").trim() === "" && el.getBoundingClientRect().height >= 16) {
+        el.style.setProperty("display", "none", "important");
+      }
+    });
+
+    var bm = document.getElementById("bidModal");
+    if (bm) {
+      bm.querySelectorAll("span,div").forEach(function (el) {
+        if ((el.textContent || "").trim() === "PROCUREMENT & BID DESK") {
+          el.style.setProperty("background", "#1e293b", "important");
+          el.style.setProperty("background-color", "#1e293b", "important");
+          el.style.setProperty("color", "#f8fafc", "important");
+          el.style.setProperty("-webkit-text-fill-color", "#f8fafc", "important");
+          el.style.setProperty("border", "0.5px solid rgba(226,232,240,0.3)", "important");
+        }
+      });
+    }
+
+    document.querySelectorAll("option,.wac-lang-opt").forEach(function (el) {
+      if ((el.textContent || "").indexOf("Social Feed, Stories & Reels") !== -1) {
+        el.textContent = el.textContent.replace(
+          "3. Social Feed, Stories & Reels",
+          "3. Sponsored Feed Card (On WAC Directory & Home)"
+        );
+      }
+    });
+  }
+
+  fixRemainingFour();
+  setTimeout(fixRemainingFour, 280);
+  document.addEventListener("click", function () {
+    setTimeout(fixRemainingFour, 25);
+  });
+  document.addEventListener("touchend", function () {
+    setTimeout(fixRemainingFour, 25);
   });
 })();
