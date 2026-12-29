@@ -846,3 +846,28 @@
     setTimeout(tinyFinalPolish, 25);
   });
 })();
+
+
+/* WAC_FOOTER_LIME_RUNTIME */
+(function () {
+  function applyLimeCopy() {
+    document.querySelectorAll("div,p,span,small,footer").forEach(function (el) {
+      if (el.children.length > 0) {
+        return;
+      }
+      var tx = (el.textContent || "").trim();
+      if (tx.indexOf("2026 Worldwide Ad Center") !== -1 && tx.indexOf("All rights reserved") !== -1) {
+        el.style.setProperty("color", "#bef264", "important");
+        el.style.setProperty("-webkit-text-fill-color", "#bef264", "important");
+        el.style.setProperty("text-shadow", "0 0 8px rgba(190,242,100,0.55)", "important");
+      }
+    });
+    document.querySelectorAll("input[placeholder]").forEach(function (inp) {
+      if ((inp.getAttribute("placeholder") || "").indexOf("Number of Active Client Brands") !== -1) {
+        inp.setAttribute("placeholder", "Active Client Brands (e.g. 5)");
+      }
+    });
+  }
+  applyLimeCopy();
+  setTimeout(applyLimeCopy, 250);
+})();
