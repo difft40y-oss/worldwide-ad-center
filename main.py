@@ -6523,6 +6523,31 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
         html_text,
         flags=_re.I,
     )
+
+    # WAC_CLEAN_READABLE_DARK
+    _read_css = (
+        '<style id="wac-clean-readable">'
+        'html,body,div,section,article,main,p,span,label,li,a,button,select,input,textarea{'
+        'color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;'
+        'opacity:1 !important;text-shadow:none !important;}'
+        'footer a,footer a:link,footer a:visited{'
+        'color:#2dd4bf !important;-webkit-text-fill-color:#2dd4bf !important;'
+        'text-decoration:none !important;}'
+        'div,section,article,a,button,select,input,textarea{'
+        'border-color:rgba(226,232,240,0.22) !important;}'
+        '[data-wac-hairline-code="B1"]{border:0.5px solid #eab308 !important;}'
+        '[data-wac-hairline-code="B2"]{border:0.5px solid #fb923c !important;}'
+        '[data-wac-hairline-code="B3"]{border:0.5px solid #38bdf8 !important;}'
+        '[data-wac-hairline-code="B4"]{border:0.5px solid #a78bfa !important;}'
+        '[data-wac-hairline-code="B5"]{border:0.5px solid #10b981 !important;}'
+        '[data-wac-hairline-code="B6"]{border:0.5px solid #fb7185 !important;}'
+        '</style>'
+    )
+    if 'id="wac-clean-readable"' not in html_text:
+        if "</head>" in html_text:
+            html_text = html_text.replace("</head>", _read_css + "</head>", 1)
+        else:
+            html_text = _read_css + html_text
     return html_text
 
 def _wac_transform_sheet1_html(html_text: str, req_path: str = "") -> str:
