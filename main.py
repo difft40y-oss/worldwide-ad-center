@@ -6622,6 +6622,43 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
     )
     if 'id="wac-back-hub-eq"' not in html_text:
         html_text = html_text.replace("</body>", _nav_btn_css + "</body>", 1) if "</body>" in html_text else html_text + _nav_btn_css
+
+    # WAC_STRIP_FOUR_JAN_LEFTOVER_CARDS
+    for _old_dl in ("2027-01-14", "2027-01-12", "2027-01-10", "2027-01-08"):
+        while _old_dl in html_text:
+            _pos = html_text.find(_old_dl)
+            _open_idx = html_text.rfind("<div", 0, _pos)
+            if _open_idx == -1:
+                break
+            _chosen_start = _open_idx
+            _chosen_end = -1
+            _search_from = _open_idx
+            while True:
+                _depth = 0
+                _end_pos = -1
+                for _tok in _re.finditer(r"<div\b|</div>", html_text[_search_from:], flags=_re.I):
+                    if _tok.group(0).lower().startswith("<div"):
+                        _depth += 1
+                    else:
+                        _depth -= 1
+                        if _depth == 0:
+                            _end_pos = _search_from + _tok.end()
+                            break
+                if _end_pos == -1:
+                    break
+                _slice = html_text[_search_from:_end_pos]
+                if "View Official Source" in _slice or "OFFICIAL NOTICE" in _slice:
+                    _chosen_start = _search_from
+                    _chosen_end = _end_pos
+                    break
+                _prev = html_text.rfind("<div", 0, _search_from)
+                if _prev == -1 or _slice.count("Deadline:") > 1:
+                    break
+                _search_from = _prev
+            if _chosen_end == -1 or html_text[_chosen_start:_chosen_end].count("Deadline:") > 1:
+                html_text = html_text.replace(_old_dl, "", 1)
+            else:
+                html_text = html_text[:_chosen_start] + html_text[_chosen_end:]
     return html_text
 
 def _wac_transform_sheet1_html(html_text: str, req_path: str = "") -> str:
