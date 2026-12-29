@@ -581,8 +581,8 @@
           a.style.setProperty("width", "auto", "important");
           a.style.setProperty("padding", "4px 6px", "important");
           a.style.setProperty("font-size", "13px", "important");
-          a.style.setProperty("color", "#e2e8f0", "important");
-          a.style.setProperty("-webkit-text-fill-color", "#e2e8f0", "important");
+          a.style.setProperty("color", "#2dd4bf", "important");
+          a.style.setProperty("-webkit-text-fill-color", "#2dd4bf", "important");
           a.style.setProperty("text-decoration", "none", "important");
           a.style.setProperty("white-space", "nowrap", "important");
         });
