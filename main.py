@@ -6577,6 +6577,27 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
             html_text = html_text.replace("</head>", _brand_css + "</head>", 1)
         else:
             html_text = _brand_css + html_text
+
+    # WAC_FOOTER_COPY_LIGHTENING_LIME
+    html_text = html_text.replace(
+        "© 2026 Worldwide Ad Center (WAC). All rights reserved.",
+        '<span class="wac-footer-copy">© 2026 Worldwide Ad Center (WAC). All rights reserved.</span>',
+    )
+    _copy_css = (
+        '<style id="wac-footer-copy-css">'
+        '.wac-footer-copy{'
+        'color:#bef264 !important;'
+        '-webkit-text-fill-color:#bef264 !important;'
+        'text-shadow:0 0 8px rgba(190,242,100,0.45) !important;'
+        'display:inline-block !important;'
+        '}'
+        '</style>'
+    )
+    if 'id="wac-footer-copy-css"' not in html_text:
+        if "</head>" in html_text:
+            html_text = html_text.replace("</head>", _copy_css + "</head>", 1)
+        else:
+            html_text = _copy_css + html_text
     return html_text
 
 def _wac_transform_sheet1_html(html_text: str, req_path: str = "") -> str:
