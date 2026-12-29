@@ -6548,6 +6548,35 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
             html_text = html_text.replace("</head>", _read_css + "</head>", 1)
         else:
             html_text = _read_css + html_text
+
+    # WAC_RESTORE_CLEAN_HEADER_BRAND
+    html_text = _re.sub(
+        r"(<(?:span|div|a|h1|b|strong)\b[^>]*>)\s*WORLDWIDE AD CENTER\s*(</(?:span|div|a|h1|b|strong)>)",
+        r'<span class="wac-brand-title">WORLDWIDE AD CENTER</span>',
+        html_text,
+        count=1,
+    )
+    _brand_css = (
+        '<style id="wac-brand-restore">'
+        '.wac-brand-title{'
+        'display:inline-block !important;'
+        'background:linear-gradient(90deg,#facc15,#4ade80,#38bdf8,#c084fc,#fb7185) !important;'
+        '-webkit-background-clip:text !important;'
+        'background-clip:text !important;'
+        'color:transparent !important;'
+        '-webkit-text-fill-color:transparent !important;'
+        'font-weight:800 !important;'
+        'letter-spacing:0.06em !important;'
+        'white-space:nowrap !important;'
+        'opacity:1 !important;'
+        '}'
+        '</style>'
+    )
+    if 'id="wac-brand-restore"' not in html_text:
+        if "</head>" in html_text:
+            html_text = html_text.replace("</head>", _brand_css + "</head>", 1)
+        else:
+            html_text = _brand_css + html_text
     return html_text
 
 def _wac_transform_sheet1_html(html_text: str, req_path: str = "") -> str:
