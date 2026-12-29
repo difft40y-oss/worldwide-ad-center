@@ -647,3 +647,38 @@
   setTimeout(removeDuplicatesEverywhere, 280);
   setTimeout(removeDuplicatesEverywhere, 750);
 })();
+
+/* WAC_KEEP_ONLY_UNIQUE_THREE_DOTS_ITEMS */
+(function () {
+  var dupLabels = [
+    "35 Global Sectors",
+    "Advertising Strategies",
+    "Complaints & Suggestions",
+    "Track Application / Ad ID",
+    "Partner Trust Badge"
+  ];
+
+  function pruneThreeDotsMenu() {
+    document.querySelectorAll("div, nav, ul").forEach(function (box) {
+      var bt = box.textContent || "";
+      if (bt.indexOf("Hiring & Brand Ambassadors") === -1 && bt.indexOf("Brands, Grants & Outreach") === -1) {
+        return;
+      }
+      box.querySelectorAll("a, button").forEach(function (el) {
+        var tx = (el.textContent || "").replace(/\s+/g, " ").trim();
+        var isDup = dupLabels.some(function (lbl) {
+          return tx.indexOf(lbl) !== -1;
+        });
+        if (isDup) {
+          el.style.setProperty("display", "none", "important");
+        }
+      });
+    });
+  }
+
+  pruneThreeDotsMenu();
+  setTimeout(pruneThreeDotsMenu, 250);
+  document.addEventListener("click", function () {
+    setTimeout(pruneThreeDotsMenu, 30);
+  });
+})();
