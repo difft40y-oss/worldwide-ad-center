@@ -6523,6 +6523,16 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
         html_text,
         flags=_re.I,
     )
+
+    # WAC_EXACT_TITLE_INLINE_FIX
+    html_text = html_text.replace(
+        "WORLDWIDE AD CENTER",
+        '<span style="color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;background:none !important;opacity:1 !important;">WORLDWIDE AD CENTER</span>',
+    )
+    html_text = html_text.replace(
+        '<title><span style="color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;background:none !important;opacity:1 !important;">WORLDWIDE AD CENTER</span>',
+        "<title>WORLDWIDE AD CENTER",
+    )
     return html_text
 
 def _wac_transform_sheet1_html(html_text: str, req_path: str = "") -> str:
