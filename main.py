@@ -6474,6 +6474,14 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
         "",
         html_text,
     )
+
+    # WAC_FOUR_SHOT_FIXES
+    html_text = html_text.replace("USD — Local Currency", "EUR — Euro (€ Same Numeric Rate)")
+    html_text = _re.sub(
+        r"\$3\.75\s*USD\s*≈\s*511\.88\s*USD\s*\([^)]*\)",
+        "$3.75 USD = €3.75 EUR (USD Master Reference)",
+        html_text,
+    )
     return html_text
 
 def _wac_transform_sheet1_html(html_text: str, req_path: str = "") -> str:

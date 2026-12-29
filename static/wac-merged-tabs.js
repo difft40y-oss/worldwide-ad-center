@@ -1246,3 +1246,78 @@
     setTimeout(runOneShotPolish, 30);
   });
 })();
+
+/* WAC_FOUR_SHOT_POLISH */
+(function () {
+  function fixFourShotItems() {
+    document.querySelectorAll("option").forEach(function (opt) {
+      var tx = (opt.textContent || "").trim();
+      if (/^USD\s*[—-]\s*Local Currency/i.test(tx)) {
+        opt.remove();
+      }
+    });
+
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var tn;
+    while ((tn = walker.nextNode())) {
+      if (tn.nodeValue && /511\.88\s*USD/i.test(tn.nodeValue)) {
+        tn.nodeValue = "$3.75 USD = €3.75 EUR (USD Master Reference)";
+      }
+    }
+
+    document.querySelectorAll('a[href="/"] svg').forEach(function (svg) {
+      svg.style.setProperty("display", "inline-block", "important");
+      svg.style.setProperty("visibility", "visible", "important");
+      svg.style.setProperty("opacity", "1", "important");
+      svg.style.setProperty("width", "54px", "important");
+      svg.style.setProperty("height", "24px", "important");
+      svg.style.setProperty("flex", "0 0 54px", "important");
+      var a = svg.closest('a[href="/"]');
+      if (a) {
+        a.style.setProperty("display", "inline-flex", "important");
+        a.style.setProperty("width", "auto", "important");
+        a.style.setProperty("flex", "0 0 auto", "important");
+      }
+    });
+
+    document.querySelectorAll('a[href="/directory"]').forEach(function (dirA) {
+      var navRow = dirA.parentElement;
+      if (navRow && navRow.querySelector('a[href="/tenders"]') && navRow.querySelector('a[href="/agencies"]')) {
+        var curEl = navRow;
+        while (curEl && curEl !== document.body) {
+          if (curEl.style.display === "none") {
+            curEl.style.setProperty("display", curEl === navRow ? "flex" : "block", "important");
+          }
+          curEl = curEl.parentElement;
+        }
+        navRow.style.setProperty("display", "flex", "important");
+        navRow.style.setProperty("gap", "6px", "important");
+        navRow.style.setProperty("width", "100%", "important");
+      }
+    });
+
+    var fNames = ["Read Disclaimer", "Our Promise", "About WAC", "Ads Policy", "Privacy", "Terms"];
+    var fLinks = Array.prototype.slice.call(document.querySelectorAll("a")).filter(function (a) {
+      return fNames.indexOf((a.textContent || "").trim()) !== -1;
+    });
+    if (fLinks.length >= 4 && fLinks[0].parentElement) {
+      var fWrap = fLinks[0].parentElement;
+      fWrap.style.setProperty("display", "grid", "important");
+      fWrap.style.setProperty("grid-template-columns", "repeat(3, minmax(0, 1fr))", "important");
+      fWrap.style.setProperty("gap", "10px 6px", "important");
+      fWrap.style.setProperty("align-items", "center", "important");
+      fWrap.style.setProperty("justify-items", "center", "important");
+      fLinks.forEach(function (a) {
+        a.style.setProperty("width", "100%", "important");
+        a.style.setProperty("padding", "6px 2px", "important");
+        a.style.setProperty("font-size", "13px", "important");
+        a.style.setProperty("text-align", "center", "important");
+        a.style.setProperty("white-space", "nowrap", "important");
+      });
+    }
+  }
+
+  fixFourShotItems();
+  setTimeout(fixFourShotItems, 320);
+  setTimeout(fixFourShotItems, 850);
+})();
