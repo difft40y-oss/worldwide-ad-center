@@ -593,3 +593,57 @@
   runAuthoritativePass();
   setTimeout(runAuthoritativePass, 350);
 })();
+
+/* WAC_GLOBAL_DEDUPE_AND_NEPAL_TENDER_HIDE */
+(function () {
+  var nepalRx = /(Sudurpashchim|Dhangadhi|Karnali|Surkhet-Jumla|Madhesh|Janakpur|Koshi Water|Biratnagar|Bagmati Urban|Kathmandu Valley|Lumbini Infrastructure|Butwal-Bhairahawa)/i;
+
+  function removeDuplicatesEverywhere() {
+    document.querySelectorAll("button, a").forEach(function (btn) {
+      var tx = (btn.textContent || "").trim();
+      if (tx !== "View Official Source" && tx !== "View Notice Contact" && tx !== "Open Notice") {
+        return;
+      }
+      var card = btn.parentElement;
+      while (card && card !== document.body) {
+        var ct = card.textContent || "";
+        if (ct.indexOf("Issued by:") !== -1 || ct.indexOf("Deadline:") !== -1) {
+          break;
+        }
+        card = card.parentElement;
+      }
+      if (!card || card === document.body) {
+        return;
+      }
+      if (nepalRx.test(card.textContent || "")) {
+        card.style.setProperty("display", "none", "important");
+      }
+    });
+
+    var seenCardText = {};
+    document.querySelectorAll("main div, main section, main article, body > div > div").forEach(function (el) {
+      if (el.style.display === "none") {
+        return;
+      }
+      if (!el.querySelector("a, button")) {
+        return;
+      }
+      if (el.querySelectorAll("a, button").length > 2) {
+        return;
+      }
+      var sig = (el.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+      if (sig.length < 35 || sig.length > 420) {
+        return;
+      }
+      if (seenCardText[sig]) {
+        el.style.setProperty("display", "none", "important");
+      } else {
+        seenCardText[sig] = true;
+      }
+    });
+  }
+
+  removeDuplicatesEverywhere();
+  setTimeout(removeDuplicatesEverywhere, 280);
+  setTimeout(removeDuplicatesEverywhere, 750);
+})();
