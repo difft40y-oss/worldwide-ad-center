@@ -6482,6 +6482,34 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
         "$3.75 USD = €3.75 EUR (USD Master Reference)",
         html_text,
     )
+
+    # WAC_ANTI_BLINK_HEAD
+    _head_css = (
+        '<style id="wac-anti-blink">'
+        'html,body{background:#000000 !important;background-color:#000000 !important;color:#ffffff !important;}'
+        '*,*::before,*::after{transition:none !important;animation:none !important;}'
+        'footer a,footer a:link,footer a:visited{text-decoration:none !important;color:#2dd4bf !important;}'
+        '.wac-bid-nowrap{white-space:nowrap !important;display:inline-block !important;}'
+        '</style>'
+    )
+    if 'id="wac-anti-blink"' not in html_text:
+        if "</head>" in html_text:
+            html_text = html_text.replace("</head>", _head_css + "</head>", 1)
+        else:
+            html_text = _head_css + html_text
+    html_text = _re.sub(
+        r"(ID:\s*BID-\d+)",
+        r'<span class="wac-bid-nowrap">\1</span>',
+        html_text,
+    )
+    html_text = html_text.replace(
+        "1. Search & Web Display (Text/Banners)",
+        "1. Search & Web Display",
+    )
+    html_text = html_text.replace(
+        "1. Search &amp; Web Display (Text/Banners)",
+        "1. Search &amp; Web Display",
+    )
     return html_text
 
 def _wac_transform_sheet1_html(html_text: str, req_path: str = "") -> str:
