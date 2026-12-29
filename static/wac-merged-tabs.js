@@ -871,3 +871,22 @@
   applyLimeCopy();
   setTimeout(applyLimeCopy, 250);
 })();
+
+
+/* WAC_RESTORE_SYSTEM_OK_RUNTIME */
+(function () {
+  function restoreSysOk() {
+    document.querySelectorAll("div,p,span,small,footer").forEach(function (el) {
+      if (el.children.length > 0) {
+        return;
+      }
+      var tx = (el.textContent || "").trim();
+      if (tx.indexOf("System: Operational") !== -1) {
+        el.style.setProperty("color", "#22c55e", "important");
+        el.style.setProperty("-webkit-text-fill-color", "#22c55e", "important");
+      }
+    });
+  }
+  restoreSysOk();
+  setTimeout(restoreSysOk, 250);
+})();

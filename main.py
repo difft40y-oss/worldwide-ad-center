@@ -6629,6 +6629,13 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
         html_text,
         flags=_re.I,
     )
+
+    # WAC_RESTORE_SYSTEM_OPERATIONAL_COLOR
+    html_text = _re.sub(
+        r"●\s*System:\s*Operational",
+        '<span class="wac-sys-ok" style="color:#22c55e !important;-webkit-text-fill-color:#22c55e !important;">● System: Operational</span>',
+        html_text,
+    )
     return html_text
 
 def _wac_transform_sheet1_html(html_text: str, req_path: str = "") -> str:
