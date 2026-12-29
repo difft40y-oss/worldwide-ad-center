@@ -682,3 +682,74 @@
     setTimeout(pruneThreeDotsMenu, 30);
   });
 })();
+
+/* WAC_FINAL_THREE_POLISH */
+(function () {
+  function applyFinalThree() {
+    document.querySelectorAll("div,section,article").forEach(function (el) {
+      if (el.id === "wac-merged-tabs" || el.id === "wac-lang-modal") {
+        return;
+      }
+      if (el.querySelector("input,textarea,select,button,a,img,svg")) {
+        return;
+      }
+      if ((el.textContent || "").trim() === "" && el.offsetHeight >= 24 && el.offsetHeight <= 90) {
+        el.style.setProperty("display", "none", "important");
+      }
+    });
+
+    document.querySelectorAll('input[type="number"], input[value="50"]').forEach(function (inp) {
+      if (String(inp.value || "").trim() === "50") {
+        inp.style.setProperty("text-align", "center", "important");
+      }
+    });
+
+    document.querySelectorAll("input[placeholder]").forEach(function (inp) {
+      var ph = inp.getAttribute("placeholder") || "";
+      if (ph.indexOf("Monthly Client Spend") !== -1) {
+        inp.setAttribute("placeholder", "Monthly Spend (e.g. 500 USD)");
+      }
+    });
+
+    var ov = document.getElementById("wac-lang-modal");
+    if (ov) {
+      ov.style.setProperty("inset", "auto", "important");
+      ov.style.setProperty("top", "50%", "important");
+      ov.style.setProperty("left", "50%", "important");
+      ov.style.setProperty("transform", "translate(-50%, -50%)", "important");
+      ov.style.setProperty("width", "calc(100vw - 44px)", "important");
+      ov.style.setProperty("max-width", "310px", "important");
+      ov.style.setProperty("height", "auto", "important");
+      ov.style.setProperty("max-height", "56vh", "important");
+      ov.style.setProperty("overflow-y", "auto", "important");
+      ov.style.setProperty("background", "#020617", "important");
+      ov.style.setProperty("background-color", "#020617", "important");
+      ov.style.setProperty("border", "0.5px solid rgba(226, 232, 240, 0.35)", "important");
+      ov.style.setProperty("border-radius", "14px", "important");
+      ov.style.setProperty("padding", "36px 12px 12px 12px", "important");
+      ov.style.setProperty("box-shadow", "0 16px 42px rgba(0, 0, 0, 0.88)", "important");
+      var cx = document.getElementById("wac-lang-close-bare");
+      if (cx) {
+        cx.style.setProperty("position", "absolute", "important");
+        cx.style.setProperty("top", "6px", "important");
+        cx.style.setProperty("right", "12px", "important");
+        cx.style.setProperty("font-size", "24px", "important");
+      }
+      ov.querySelectorAll(".wac-lang-opt").forEach(function (row) {
+        row.style.setProperty("padding", "8px 10px", "important");
+        row.style.setProperty("margin", "0 auto 5px auto", "important");
+        row.style.setProperty("font-size", "14px", "important");
+        row.style.setProperty("line-height", "18px", "important");
+      });
+    }
+  }
+
+  applyFinalThree();
+  setTimeout(applyFinalThree, 260);
+  document.addEventListener("click", function () {
+    setTimeout(applyFinalThree, 25);
+  });
+  document.addEventListener("touchend", function () {
+    setTimeout(applyFinalThree, 25);
+  });
+})();
