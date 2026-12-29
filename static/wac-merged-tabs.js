@@ -890,3 +890,14 @@
   restoreSysOk();
   setTimeout(restoreSysOk, 250);
 })();
+
+
+/* WAC_EQ_BACK_MAIN_HUB */
+(function () {
+  document.querySelectorAll("a,button").forEach(function (el) {
+    var tx = (el.textContent || "").trim();
+    if (tx.indexOf("Back") !== -1 || tx.indexOf("Main Hub") !== -1) {
+      el.classList.add("wac-eq-nav-btn");
+    }
+  });
+})();

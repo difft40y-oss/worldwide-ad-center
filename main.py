@@ -6599,6 +6599,29 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
         '<span class="wac-sys-ok" style="color:#22c55e !important;-webkit-text-fill-color:#22c55e !important;">● System: Operational</span>',
         html_text,
     )
+
+    # WAC_TENDERS_UTC_AND_BACK_HUB_HEIGHT
+    html_text = _re.sub(
+        r"(Deadline:\s*2027-01-(?:30|25|20),\s*0[234]:00\s*PM)(?!\s*UTC)",
+        r"\1 UTC",
+        html_text,
+    )
+    _nav_btn_css = (
+        '<style id="wac-back-hub-eq">'
+        'a[href="/"],button{'
+        'box-sizing:border-box;}'
+        '.wac-eq-nav-btn{'
+        'display:inline-flex !important;'
+        'align-items:center !important;'
+        'justify-content:center !important;'
+        'min-height:52px !important;'
+        'height:52px !important;'
+        'padding:0 16px !important;'
+        'box-sizing:border-box !important;}'
+        '</style>'
+    )
+    if 'id="wac-back-hub-eq"' not in html_text:
+        html_text = html_text.replace("</body>", _nav_btn_css + "</body>", 1) if "</body>" in html_text else html_text + _nav_btn_css
     return html_text
 
 def _wac_transform_sheet1_html(html_text: str, req_path: str = "") -> str:
