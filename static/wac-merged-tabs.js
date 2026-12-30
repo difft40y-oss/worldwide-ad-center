@@ -901,3 +901,34 @@
     }
   });
 })();
+
+/* WAC_ADD_PEOPLES_VOICE_MENU_LINK */
+(function () {
+  function ensureCreatorsMenuLink() {
+    document.querySelectorAll("div, nav, ul").forEach(function (box) {
+      var bt = box.textContent || "";
+      if (bt.indexOf("Hiring & Brand Ambassadors") === -1) {
+        return;
+      }
+      if (box.querySelector('a[href="/creators"]')) {
+        return;
+      }
+      var ref = Array.prototype.find.call(box.querySelectorAll("a"), function (a) {
+        return (a.textContent || "").indexOf("Hiring & Brand Ambassadors") !== -1;
+      });
+      if (!ref || !ref.parentElement) {
+        return;
+      }
+      var pv = ref.cloneNode(true);
+      pv.setAttribute("href", "/creators");
+      pv.textContent = "People's Voice";
+      pv.style.setProperty("display", ref.style.display || "flex", "important");
+      ref.parentElement.appendChild(pv);
+    });
+  }
+  ensureCreatorsMenuLink();
+  setTimeout(ensureCreatorsMenuLink, 250);
+  document.addEventListener("click", function () {
+    setTimeout(ensureCreatorsMenuLink, 25);
+  });
+})();
