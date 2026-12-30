@@ -210,10 +210,10 @@ def _shell_page(title: str, inner_html: str, og_desc: str = "", og_image: str = 
         f"<div class='pv-card' style='padding:12px 14px;'><div style='display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;'><a href='/' style='display:inline-flex;align-items:center;gap:8px;text-decoration:none;'><svg width='44' height='24' viewBox='0 0 64 32' aria-label='WAC'><circle cx='16' cy='16' r='12' fill='#0ea5e9' stroke='#38bdf8' stroke-width='1.5'/><text x='32' y='21' fill='#ffffff' font-size='13' font-weight='800'>WAC</text></svg><span style='color:#facc15;font-weight:800;font-size:13px;letter-spacing:0.06em;white-space:nowrap;'>WORLDWIDE AD CENTER</span></a><a href='/status' aria-label='Alerts' style='text-decoration:none;font-size:18px;'>🔔</a></div><div style='display:flex;flex-wrap:wrap;gap:6px;justify-content:center;'><a class='pv-tab' style='min-height:38px;padding:0 10px;font-size:12px;' href='/'>🏠 Home</a><a class='pv-tab' style='min-height:38px;padding:0 10px;font-size:12px;' href='/directory'>🔍 Directory</a><a class='pv-tab' style='min-height:38px;padding:0 10px;font-size:12px;' href='/tenders'>🏗️ Tenders</a><a class='pv-tab' style='min-height:38px;padding:0 10px;font-size:12px;' href='/agencies'>🏢 Agencies</a><a class='pv-tab' style='min-height:38px;padding:0 10px;font-size:12px;' href='/advertise'>📢 Advertise</a></div></div><div class='pv-card'><h1 style='display:inline-flex;align-items:center;justify-content:center;'><svg width='20' height='20' viewBox='0 0 24 24' aria-hidden='true' style='vertical-align:middle;margin-right:6px;flex:0 0 20px;'><rect x='9' y='3' width='6' height='11' rx='3' fill='#38bdf8'/><path d='M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8' stroke='#bef264' stroke-width='2' fill='none' stroke-linecap='round'/></svg>People's Voice</h1>"
         f"<p class='pv-muted'>Your Creativity. Your Identity. Your Opportunity.</p>"
         f"<div class='pv-tabs'>"
-        f"<a class='pv-tab{ " active" if active_tab == "feed" else "" }' href='/creators?tab=feed'>Feed</a>"
-        f"<a class='pv-tab{ " active" if active_tab == "publish" else "" }' href='/creators?tab=publish'>Publish</a>"
-        f"<a class='pv-tab{ " active" if active_tab == "profile" else "" }' href='/creators?tab=profile'>My Profile</a>"
-        f"<a class='pv-tab{ " active" if active_tab == "market" else "" }' href='/creators?tab=market'>Market (Preview)</a>"
+        f"<a class='pv-tab' data-pv-tab='feed' href='/creators?tab=feed'>Feed</a>"
+        f"<a class='pv-tab' data-pv-tab='publish' href='/creators?tab=publish'>Publish</a>"
+        f"<a class='pv-tab' data-pv-tab='profile' href='/creators?tab=profile'>My Profile</a>"
+        f"<a class='pv-tab' data-pv-tab='market' href='/creators?tab=market'>Market (Preview)</a>"
         f"</div></div>{inner_html}"
         f"<div style='display:flex;gap:10px;justify-content:center;margin:16px 0;'>"
         f"<a class='pv-tab' href='javascript:history.back()'>◀ Back</a>"
@@ -222,7 +222,7 @@ def _shell_page(title: str, inner_html: str, og_desc: str = "", og_image: str = 
         f"<div style='margin-top:6px;'><a href='/ads-policy'>Ads Policy</a><a href='/privacy'>Privacy</a><a href='/terms'>Terms</a></div>"
         f"<p style='color:#22c55e;margin:12px 0 6px;'>● System: Operational</p>"
         f"<p style='color:#bef264;text-shadow:0 0 8px rgba(190,242,100,0.55);margin:0;'>&copy; 2026 Worldwide Ad Center (WAC). All rights reserved.</p>"
-        f"<script>fetch('/').then(function(r){{return r.text();}}).then(function(h){{var doc=new DOMParser().parseFromString(h,'text/html');var realSvg=doc.querySelector('a[href="/"] svg');var curSvg=document.querySelector('a[href="/"] svg');if(realSvg&&curSvg&&curSvg.parentNode){{curSvg.parentNode.replaceChild(realSvg.cloneNode(true),curSvg);}}}}).catch(function(){{}});</script></footer></div></body></html>"
+        f"<script>fetch('/').then(function(r){{return r.text();}}).then(function(h){{var doc=new DOMParser().parseFromString(h,'text/html');var realSvg=doc.querySelector('a[href="/"] svg');var curSvg=document.querySelector('a[href="/"] svg');if(realSvg&&curSvg&&curSvg.parentNode){{curSvg.parentNode.replaceChild(realSvg.cloneNode(true),curSvg);}}}}).catch(function(){{}});</script><script>(function(){var t=new URLSearchParams(location.search).get('tab')||'feed';document.querySelectorAll('[data-pv-tab]').forEach(function(a){if(a.getAttribute('data-pv-tab')===t){a.classList.add('active');}});})();</script></footer></div></body></html>"
     )
 
 
