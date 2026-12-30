@@ -272,7 +272,7 @@ footer a,footer a:link,footer a:visited,footer a:hover{color:#2dd4bf !important;
       <a href="/terms" style="color:#2dd4bf !important;text-decoration:none !important;text-decoration:none !important;text-decoration-line:none !important;text-decoration-thickness:0 !important;border:0 none transparent !important;background-image:none !important;box-shadow:none !important;" style="color:#2dd4bf !important;text-decoration:none !important;text-decoration-line:none !important;border:0 !important;border-bottom:0 !important;box-shadow:none !important;background-image:none !important;">Terms</a>
     </div>
     <p style="color:#22c55e;margin:12px 0 6px;">● System: Operational</p>
-    <p style="color:#bef264;text-shadow:0 0 8px rgba(190,242,100,0.55);margin:0;">&copy; 2026 Worldwide Ad Center (WAC). All rights reserved.</p>
+    <p style="color:#bef264;text-shadow:0 0 8px rgba(190,242,100,0.55);margin:0;">&copy; 2026 Worldwide Ad Center (WAC).<br>All rights reserved.</p>
   </footer>
 </div>
 <script>
@@ -303,9 +303,9 @@ footer a,footer a:link,footer a:visited,footer a:hover{color:#2dd4bf !important;
     if (old) { old.remove(); }
     var box = document.createElement("div");
     box.id = "pvSheet";
-    box.style.cssText = "position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:calc(100vw - 44px);max-width:310px;max-height:56vh;overflow-y:auto;z-index:99999;background:#020617;border:0.5px solid rgba(250,204,21,0.3);border-radius:14px;padding:10px 12px 12px;box-sizing:border-box;";
+    box.style.cssText = "position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:calc(100vw - 44px);max-width:310px;max-height:56vh;overflow-y:auto;z-index:99999;background:#020617;border:0.5px solid rgba(250,204,21,0.3);border-radius:14px;padding:0 12px 12px;box-sizing:border-box;";
     var top = document.createElement("div");
-    top.style.cssText = "position:sticky;top:0;display:flex;justify-content:flex-end;background:#020617;padding-bottom:6px;";
+    top.style.cssText = "position:sticky;top:-10px;z-index:2;display:flex;justify-content:flex-end;background:#020617;padding:8px 0 6px;margin:0 0 6px;";
     var x = document.createElement("span");
     x.textContent = "×";
     x.setAttribute("role", "button");

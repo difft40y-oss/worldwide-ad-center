@@ -932,3 +932,27 @@
     setTimeout(ensureCreatorsMenuLink, 25);
   });
 })();
+
+
+/* WAC_STATUS_TAB_BELOW_HEADER_FIX */
+(function () {
+  function fixStatusPlacement() {
+    var bar = document.getElementById("wac-merged-tabs");
+    if (!bar) {
+      return;
+    }
+    var dirLink = document.querySelector('a[href="/directory"]');
+    var hdr = dirLink ? dirLink.closest(".box,.card") : null;
+    if (hdr && hdr.parentElement && (bar.compareDocumentPosition(hdr) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+      hdr.parentElement.insertBefore(bar, hdr.nextSibling);
+    }
+    document.querySelectorAll(".wac-tab-hidden").forEach(function (el) {
+      if (el.querySelector("input, form, select, textarea, button")) {
+        el.classList.remove("wac-tab-hidden");
+      }
+    });
+  }
+  fixStatusPlacement();
+  setTimeout(fixStatusPlacement, 220);
+  setTimeout(fixStatusPlacement, 600);
+})();
