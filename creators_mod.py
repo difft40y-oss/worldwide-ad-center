@@ -198,22 +198,27 @@ def _shell_page(title: str, inner_html: str, og_desc: str = "", og_image: str = 
 <meta property="og:title" content="__TITLE__">
 <meta property="og:description" content="__DESC__">__OG_IMG__
 <style>
-body{margin:0;background:#000000;color:#ffffff;font-family:system-ui,-apple-system,sans-serif;text-align:center;}
-.pv-wrap{max-width:760px;margin:0 auto;padding:14px 18px 4px 18px;box-sizing:border-box;}
-.pv-card{background:#000000;border:0.5px solid rgba(226,232,240,0.28);border-radius:14px;padding:14px 16px;margin:10px 0;text-align:center;}
+html,body{margin:0;background:#000000;color:#ffffff;font-family:system-ui,-apple-system,sans-serif;text-align:center;}
+.pv-wrap{max-width:760px;margin:0 auto;padding:12px 14px 4px 14px;box-sizing:border-box;}
+.pv-card{background:#000000;border:0.5px solid rgba(226,232,240,0.22);border-radius:14px;padding:16px 14px;margin:12px 0;text-align:center;box-sizing:border-box;}
+.pv-nav5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0 10px 0;}
+.pv-nav-pill{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:6px 2px;border-radius:10px;border:0.5px solid rgba(226,232,240,0.22);background:#000000;color:#ffffff;text-decoration:none;font-size:11px;line-height:1.15;box-sizing:border-box;}
+.pv-sec-lbl{font-size:12px;color:#cbd5e1;text-align:left;margin:6px 0 8px 2px;}
+.pv-ctrl-row{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:8px;align-items:center;}
+.pv-lang-btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;width:100%;border-radius:10px;border:0.5px solid rgba(226,232,240,0.22);background:#000000;color:#ffffff;text-decoration:none;font-size:14px;box-sizing:border-box;}
 .pv-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 2px;}
-.pv-tab{display:flex;width:100%;align-items:center;justify-content:center;min-height:46px;padding:0 10px;border-radius:10px;border:0.5px solid #64748b;background:#0f172a;color:#ffffff;text-decoration:none;font-size:14px;white-space:nowrap;box-sizing:border-box;}
-.pv-tab.active{background:#15803d;border-color:#22c55e;}
-.pv-inp{display:block;width:100%;box-sizing:border-box;min-height:54px;margin:10px 0;padding:12px 14px;border-radius:12px;border:1px solid rgba(226,232,240,0.28);background:#020617;color:#ffffff;font-size:16px;text-align:center;text-align-last:center;}
-.pv-btn{display:flex;width:100%;align-items:center;justify-content:center;min-height:50px;padding:0 18px;border-radius:10px;border:0.5px solid #22c55e;background:#15803d;color:#ffffff;font-size:15px;cursor:pointer;text-decoration:none;box-sizing:border-box;}
+.pv-tab{display:flex;width:100%;align-items:center;justify-content:center;min-height:48px;padding:0 10px;border-radius:10px;border:0.5px solid rgba(226,232,240,0.22);background:#000000;color:#ffffff;text-decoration:none;font-size:14px;white-space:nowrap;box-sizing:border-box;}
+.pv-tab.active{border-color:#22c55e;box-shadow:inset 0 0 0 0.5px #22c55e;}
+.pv-inp{display:block;width:100%;box-sizing:border-box;min-height:52px;margin:10px 0;padding:12px 14px;border-radius:10px;border:0.5px solid rgba(226,232,240,0.22);background:#000000;color:#ffffff;font-size:15px;text-align:center;text-align-last:center;}
+.pv-btn{display:flex;width:100%;align-items:center;justify-content:center;min-height:50px;padding:0 18px;border-radius:10px;border:0.5px solid rgba(226,232,240,0.28);background:#000000;color:#ffffff;font-size:14px;cursor:pointer;text-decoration:none;box-sizing:border-box;}
 .pv-muted{color:#cbd5e1;font-size:13px;line-height:1.5;}
-footer a{color:#2dd4bf;text-decoration:none;margin:0 8px;font-size:13px;}
+footer a,footer a:link,footer a:visited,footer a:hover{color:#2dd4bf !important;text-decoration:none !important;text-decoration-line:none !important;border-bottom:0 !important;font-size:13px;white-space:nowrap;}
 </style>
 </head>
 <body>
 <div class="pv-wrap">
-  <div class="pv-card" style="padding:12px 14px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+  <div class="pv-card" style="padding:14px 12px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
       <a href="/" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;">
         <svg id="pvWacLogo" width="44" height="24" viewBox="0 0 64 32" aria-label="WAC">
           <circle cx="16" cy="16" r="12" fill="#0ea5e9" stroke="#38bdf8" stroke-width="1.5"/>
@@ -223,12 +228,17 @@ footer a{color:#2dd4bf;text-decoration:none;margin:0 8px;font-size:13px;}
       </a>
       <a href="/status" aria-label="Alerts" style="text-decoration:none;font-size:18px;">🔔</a>
     </div>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">
-      <a class="pv-tab" style="min-height:38px;padding:0 10px;font-size:12px;" href="/">🏠 Home</a>
-      <a class="pv-tab" style="min-height:38px;padding:0 10px;font-size:12px;" href="/directory">🔍 Directory</a>
-      <a class="pv-tab" style="min-height:38px;padding:0 10px;font-size:12px;" href="/tenders">🏗️ Tenders</a>
-      <a class="pv-tab" style="min-height:38px;padding:0 10px;font-size:12px;" href="/agencies">🏢 Agencies</a>
-      <a class="pv-tab" style="min-height:38px;padding:0 10px;font-size:12px;" href="/advertise">📢 Advertise</a>
+    <div class="pv-nav5">
+      <a class="pv-nav-pill" href="/"><span>🏠</span><span>Home</span></a>
+      <a class="pv-nav-pill" href="/directory"><span>🔍</span><span>Directory</span></a>
+      <a class="pv-nav-pill" href="/tenders"><span>🏗️</span><span>Tenders</span></a>
+      <a class="pv-nav-pill" href="/agencies"><span>🏢</span><span>Agencies</span></a>
+      <a class="pv-nav-pill" href="/advertise"><span>📢</span><span>Advertise</span></a>
+    </div>
+    <div class="pv-sec-lbl">Section: People's Voice</div>
+    <div class="pv-ctrl-row">
+      <a class="pv-lang-btn" href="/"><span>🌐</span><span>English</span></a>
+      <a class="pv-lang-btn" href="/outreach" aria-label="More pages">⋮</a>
     </div>
   </div>
   <div class="pv-card">
@@ -248,12 +258,19 @@ footer a{color:#2dd4bf;text-decoration:none;margin:0 8px;font-size:13px;}
     </div>
   </div>
   __BODY__
-  <div style="display:flex;gap:10px;justify-content:center;margin:14px 0;">
-    <a class="pv-tab" style="min-height:52px;padding:0 16px;" href="javascript:history.back()">◀ Back</a>
-    <a class="pv-tab" style="min-height:52px;padding:0 16px;" href="/">🏠 Main Hub</a>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0;">
+    <a class="pv-tab" style="min-height:50px;" href="javascript:history.back()">◀ Back</a>
+    <a class="pv-tab" style="min-height:50px;" href="/">🏠 Main Hub</a>
   </div>
   <footer class="pv-card" style="padding:14px 10px;">
-    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 4px;align-items:center;justify-items:center;"><a style="text-decoration:none;margin:0;white-space:nowrap;" href="/disclaimer">Read Disclaimer</a><a style="text-decoration:none;margin:0;white-space:nowrap;" href="/promise">Our Promise</a><a style="text-decoration:none;margin:0;white-space:nowrap;" href="/about">About WAC</a><a style="text-decoration:none;margin:0;white-space:nowrap;" href="/ads-policy">Ads Policy</a><a style="text-decoration:none;margin:0;white-space:nowrap;" href="/privacy">Privacy</a><a style="text-decoration:none;margin:0;white-space:nowrap;" href="/terms">Terms</a></div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 4px;align-items:center;justify-items:center;">
+      <a href="/disclaimer">Read Disclaimer</a>
+      <a href="/promise">Our Promise</a>
+      <a href="/about">About WAC</a>
+      <a href="/ads-policy">Ads Policy</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+    </div>
     <p style="color:#22c55e;margin:12px 0 6px;">● System: Operational</p>
     <p style="color:#bef264;text-shadow:0 0 8px rgba(190,242,100,0.55);margin:0;">&copy; 2026 Worldwide Ad Center (WAC). All rights reserved.</p>
   </footer>
