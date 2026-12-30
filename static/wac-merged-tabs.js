@@ -959,55 +959,55 @@
 
 /* WAC_EXPLICIT_ENGLISH_RESET */
 (function () {
-  function clearSavedHindiToEnglish() {
+  function resetTranslatorToEnglish() {
     try {
       Object.keys(localStorage).forEach(function (k) {
-        if (/lang|locale|trans|i18n/i.test(k)) {
-          localStorage.setItem(k, "en");
+        if (/wac_lang|lang|cache|trans|i18n/i.test(k) && k.indexOf("wac_adv_") !== 0) {
+          localStorage.removeItem(k);
         }
       });
+      localStorage.setItem("wac_lang", "en");
     } catch (e) {}
-    document.cookie.split(";").forEach(function (c) {
-      var name = c.split("=")[0].trim();
-      if (/lang|locale|googtrans|trans/i.test(name)) {
-        document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
-      }
-    });
   }
 
   if (new URLSearchParams(location.search).get("lang") === "en") {
-    clearSavedHindiToEnglish();
+    resetTranslatorToEnglish();
   }
 
   document.addEventListener("click", function (ev) {
     var row = ev.target && ev.target.closest ? ev.target.closest(".wac-lang-opt") : null;
-    if (!row) {
-      return;
-    }
-    if ((row.textContent || "").indexOf("English") !== -1) {
-      clearSavedHindiToEnglish();
+    if (row && (row.textContent || "").indexOf("English") !== -1) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      resetTranslatorToEnglish();
       var u = new URL(location.href);
       u.searchParams.set("lang", "en");
       location.replace(u.toString());
     }
   }, true);
 
-  function placeStatusTabsCleanly() {
+  function seatMergedTabsAfterControls() {
     var bar = document.getElementById("wac-merged-tabs");
     if (!bar) {
       return;
     }
-    var sel = document.querySelector("select");
-    var topCard = sel ? sel.closest(".box,.card") : null;
-    if (topCard && topCard.parentElement && topCard.nextElementSibling !== bar) {
-      topCard.parentElement.insertBefore(bar, topCard.nextElementSibling);
+    var ctrl = document.querySelector("select");
+    if (!ctrl) {
+      return;
     }
-    document.querySelectorAll(".wac-tab-hidden").forEach(function (el) {
-      el.classList.remove("wac-tab-hidden");
-    });
+    var row = ctrl.parentElement;
+    while (row && row.parentElement && row.parentElement.tagName !== "BODY" && row.textContent.indexOf("WORLDWIDE AD CENTER") === -1) {
+      if (row.parentElement.textContent.indexOf("WORLDWIDE AD CENTER") !== -1) {
+        break;
+      }
+      row = row.parentElement;
+    }
+    if (row && row.parentElement && row.nextElementSibling !== bar) {
+      row.parentElement.insertBefore(bar, row.nextElementSibling);
+    }
   }
 
-  placeStatusTabsCleanly();
-  setTimeout(placeStatusTabsCleanly, 150);
-  setTimeout(placeStatusTabsCleanly, 500);
+  seatMergedTabsAfterControls();
+  setTimeout(seatMergedTabsAfterControls, 150);
+  setTimeout(seatMergedTabsAfterControls, 450);
 })();
