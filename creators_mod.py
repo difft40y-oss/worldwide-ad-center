@@ -237,8 +237,8 @@ footer a,footer a:link,footer a:visited,footer a:hover{color:#2dd4bf !important;
     </div>
     <div class="pv-sec-lbl">Section: People's Voice</div>
     <div class="pv-ctrl-row">
-      <a class="pv-lang-btn" href="/" style="position:relative;padding:0 28px;"><span>🌐</span><span>English</span><span style="position:absolute;right:12px;font-size:12px;opacity:0.85;">⌄</span></a>
-      <a class="pv-lang-btn" href="/outreach" aria-label="More pages">⋮</a>
+      <button id="pvLangBtn" type="button" class="pv-lang-btn" style="position:relative;padding:0 28px;cursor:pointer;"><span>🌐</span><span>English</span><span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;line-height:1;opacity:0.9;">⌄</span></button>
+      <button id="pvMoreBtn" type="button" class="pv-lang-btn" aria-label="More pages" style="cursor:pointer;">⋮</button>
     </div>
   </div>
   <div class="pv-card">
@@ -264,12 +264,12 @@ footer a,footer a:link,footer a:visited,footer a:hover{color:#2dd4bf !important;
   </div>
   <footer class="pv-card" style="padding:14px 10px;">
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 4px;align-items:center;justify-items:center;">
-      <a href="/disclaimer" style="color:#2dd4bf !important;text-decoration:none !important;text-decoration-line:none !important;border-bottom:0 none transparent !important;box-shadow:none !important;">Read Disclaimer</a>
-      <a href="/promise" style="color:#2dd4bf !important;text-decoration:none !important;text-decoration-line:none !important;border-bottom:0 none transparent !important;box-shadow:none !important;">Our Promise</a>
-      <a href="/about" style="color:#2dd4bf !important;text-decoration:none !important;text-decoration-line:none !important;border-bottom:0 none transparent !important;box-shadow:none !important;">About WAC</a>
-      <a href="/ads-policy" style="color:#2dd4bf !important;text-decoration:none !important;text-decoration-line:none !important;border-bottom:0 none transparent !important;box-shadow:none !important;">Ads Policy</a>
-      <a href="/privacy" style="color:#2dd4bf !important;text-decoration:none !important;text-decoration-line:none !important;border-bottom:0 none transparent !important;box-shadow:none !important;">Privacy</a>
-      <a href="/terms" style="color:#2dd4bf !important;text-decoration:none !important;text-decoration-line:none !important;border-bottom:0 none transparent !important;box-shadow:none !important;">Terms</a>
+      <a href="/disclaimer" style="color:#2dd4bf !important;text-decoration:none !important;text-decoration:none !important;text-decoration-line:none !important;text-decoration-thickness:0 !important;border:0 none transparent !important;background-image:none !important;box-shadow:none !important;">Read Disclaimer</a>
+      <a href="/promise" style="color:#2dd4bf !important;text-decoration:none !important;text-decoration:none !important;text-decoration-line:none !important;text-decoration-thickness:0 !important;border:0 none transparent !important;background-image:none !important;box-shadow:none !important;">Our Promise</a>
+      <a href="/about" style="color:#2dd4bf !important;text-decoration:none !important;text-decoration:none !important;text-decoration-line:none !important;text-decoration-thickness:0 !important;border:0 none transparent !important;background-image:none !important;box-shadow:none !important;">About WAC</a>
+      <a href="/ads-policy" style="color:#2dd4bf !important;text-decoration:none !important;text-decoration:none !important;text-decoration-line:none !important;text-decoration-thickness:0 !important;border:0 none transparent !important;background-image:none !important;box-shadow:none !important;">Ads Policy</a>
+      <a href="/privacy" style="color:#2dd4bf !important;text-decoration:none !important;text-decoration:none !important;text-decoration-line:none !important;text-decoration-thickness:0 !important;border:0 none transparent !important;background-image:none !important;box-shadow:none !important;">Privacy</a>
+      <a href="/terms" style="color:#2dd4bf !important;text-decoration:none !important;text-decoration:none !important;text-decoration-line:none !important;text-decoration-thickness:0 !important;border:0 none transparent !important;background-image:none !important;box-shadow:none !important;">Terms</a>
     </div>
     <p style="color:#22c55e;margin:12px 0 6px;">● System: Operational</p>
     <p style="color:#bef264;text-shadow:0 0 8px rgba(190,242,100,0.55);margin:0;">&copy; 2026 Worldwide Ad Center (WAC). All rights reserved.</p>
@@ -291,6 +291,67 @@ footer a,footer a:link,footer a:visited,footer a:hover{color:#2dd4bf !important;
       curSvg.parentNode.replaceChild(realSvg.cloneNode(true), curSvg);
     }
   }).catch(function () {});
+
+  document.querySelectorAll("footer a").forEach(function (a) {
+    a.style.setProperty("text-decoration", "none", "important");
+    a.style.setProperty("text-decoration-line", "none", "important");
+    a.style.setProperty("border-bottom", "0", "important");
+    a.style.setProperty("background-image", "none", "important");
+  });
+  function openPvSheet(items) {
+    var old = document.getElementById("pvSheet");
+    if (old) { old.remove(); }
+    var box = document.createElement("div");
+    box.id = "pvSheet";
+    box.style.cssText = "position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:calc(100vw - 44px);max-width:310px;max-height:56vh;overflow-y:auto;z-index:99999;background:#020617;border:0.5px solid rgba(250,204,21,0.3);border-radius:14px;padding:10px 12px 12px;box-sizing:border-box;";
+    var top = document.createElement("div");
+    top.style.cssText = "position:sticky;top:0;display:flex;justify-content:flex-end;background:#020617;padding-bottom:6px;";
+    var x = document.createElement("span");
+    x.textContent = "×";
+    x.setAttribute("role", "button");
+    x.style.cssText = "color:#ffffff;font-size:24px;line-height:1;padding:2px 4px;cursor:pointer;";
+    x.onclick = function () { box.remove(); };
+    top.appendChild(x);
+    box.appendChild(top);
+    items.forEach(function (it) {
+      var a = document.createElement("a");
+      a.href = it[1];
+      a.textContent = it[0];
+      a.style.cssText = "display:block;width:100%;padding:9px 10px;margin:0 0 6px;border-radius:10px;border:0.5px solid rgba(226,232,240,0.22);background:#000000;color:#ffffff;text-decoration:none;text-align:center;font-size:14px;box-sizing:border-box;";
+      box.appendChild(a);
+    });
+    document.body.appendChild(box);
+  }
+  var lb = document.getElementById("pvLangBtn");
+  if (lb) {
+    lb.onclick = function () {
+      openPvSheet([
+        ["English", "/creators?tab=feed&lang=en"],
+        ["हिन्दी (Hindi)", "/creators?tab=feed&lang=hi"],
+        ["বাংলা (Bengali)", "/creators?tab=feed&lang=bn"],
+        ["中文 (Chinese)", "/creators?tab=feed&lang=zh"],
+        ["日本語 (Japanese)", "/creators?tab=feed&lang=ja"],
+        ["한국어 (Korean)", "/creators?tab=feed&lang=ko"],
+        ["Español", "/creators?tab=feed&lang=es"],
+        ["العربية (Arabic)", "/creators?tab=feed&lang=ar"],
+        ["Nederlands", "/creators?tab=feed&lang=nl"],
+        ["Français", "/creators?tab=feed&lang=fr"],
+        ["Русский", "/creators?tab=feed&lang=ru"],
+        ["Deutsch", "/creators?tab=feed&lang=de"],
+        ["Português", "/creators?tab=feed&lang=pt"]
+      ]);
+    };
+  }
+  var mb = document.getElementById("pvMoreBtn");
+  if (mb) {
+    mb.onclick = function () {
+      openPvSheet([
+        ["Brands, Grants & Outreach", "/outreach"],
+        ["Hiring & Brand Ambassadors", "/careers"],
+        ["People's Voice", "/creators"]
+      ]);
+    };
+  }
 })();
 </script>
 </body>
