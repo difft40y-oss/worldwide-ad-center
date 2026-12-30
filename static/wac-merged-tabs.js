@@ -956,3 +956,58 @@
   setTimeout(fixStatusPlacement, 220);
   setTimeout(fixStatusPlacement, 600);
 })();
+
+/* WAC_EXPLICIT_ENGLISH_RESET */
+(function () {
+  function clearSavedHindiToEnglish() {
+    try {
+      Object.keys(localStorage).forEach(function (k) {
+        if (/lang|locale|trans|i18n/i.test(k)) {
+          localStorage.setItem(k, "en");
+        }
+      });
+    } catch (e) {}
+    document.cookie.split(";").forEach(function (c) {
+      var name = c.split("=")[0].trim();
+      if (/lang|locale|googtrans|trans/i.test(name)) {
+        document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
+      }
+    });
+  }
+
+  if (new URLSearchParams(location.search).get("lang") === "en") {
+    clearSavedHindiToEnglish();
+  }
+
+  document.addEventListener("click", function (ev) {
+    var row = ev.target && ev.target.closest ? ev.target.closest(".wac-lang-opt") : null;
+    if (!row) {
+      return;
+    }
+    if ((row.textContent || "").indexOf("English") !== -1) {
+      clearSavedHindiToEnglish();
+      var u = new URL(location.href);
+      u.searchParams.set("lang", "en");
+      location.replace(u.toString());
+    }
+  }, true);
+
+  function placeStatusTabsCleanly() {
+    var bar = document.getElementById("wac-merged-tabs");
+    if (!bar) {
+      return;
+    }
+    var sel = document.querySelector("select");
+    var topCard = sel ? sel.closest(".box,.card") : null;
+    if (topCard && topCard.parentElement && topCard.nextElementSibling !== bar) {
+      topCard.parentElement.insertBefore(bar, topCard.nextElementSibling);
+    }
+    document.querySelectorAll(".wac-tab-hidden").forEach(function (el) {
+      el.classList.remove("wac-tab-hidden");
+    });
+  }
+
+  placeStatusTabsCleanly();
+  setTimeout(placeStatusTabsCleanly, 150);
+  setTimeout(placeStatusTabsCleanly, 500);
+})();
