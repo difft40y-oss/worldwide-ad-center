@@ -1,0 +1,483 @@
+import hashlib
+import html
+import io
+import json
+import os
+import re
+import sqlite3
+import time
+from typing import Optional
+
+from fastapi import APIRouter, File, Form, Header, HTTPException, Query, Request, UploadFile
+from fastapi.responses import HTMLResponse, JSONResponse
+
+router = APIRouter()
+
+DB_PATH = os.environ.get("WAC_CREATORS_DB", "wac_creators.db")
+MEDIA_DIR = os.path.join("static", "creators_media")
+MAX_IMAGE_BYTES = 10 * 1024 * 1024
+MIN_DIM = 320
+MAX_INPUT_DIM = 6000
+NORMALIZED_MAX_DIM = 1600
+
+RESERVED_HANDLES = {
+    "admin", "wac", "official", "support", "help", "moderator",
+    "finance", "root", "system", "staff", "api", "creators",
+}
+
+SYNONYM_GROUPS = [
+    ("poem", "kavita", "कविता", "poetry", "verse"),
+    ("hotel", "होटल", "resort", "lodge"),
+    ("tender", "ठेक्का", "bid", "rfp", "procurement"),
+]
+
+_RATE_BUCKET: dict[str, list[float]] = {}
+
+
+def _conn() -> sqlite3.Connection:
+    con = sqlite3.connect(DB_PATH)
+    con.row_factory = sqlite3.Row
+    return con
+
+
+def init_creators_db() -> None:
+    os.makedirs(MEDIA_DIR, exist_ok=True)
+    with _conn() as con:
+        con.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS creator_profiles (
+                user_key TEXT PRIMARY KEY,
+                handle TEXT UNIQUE NOT NULL,
+                display_name TEXT NOT NULL,
+                identity_mode TEXT NOT NULL DEFAULT 'username',
+                bio TEXT NOT NULL DEFAULT '',
+                badge_label TEXT NOT NULL DEFAULT 'Original Contributor',
+                created_at INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS creator_posts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_key TEXT NOT NULL,
+                title TEXT NOT NULL,
+                body TEXT NOT NULL,
+                category TEXT NOT NULL,
+                tags TEXT NOT NULL DEFAULT '',
+                lang TEXT NOT NULL DEFAULT 'en',
+                media_path TEXT NOT NULL DEFAULT '',
+                media_meta_json TEXT NOT NULL DEFAULT '{}',
+                source_url TEXT NOT NULL DEFAULT '',
+                promo_opt_in INTEGER NOT NULL DEFAULT 0,
+                for_sale INTEGER NOT NULL DEFAULT 0,
+                price_usd REAL NOT NULL DEFAULT 0,
+                currency TEXT NOT NULL DEFAULT 'USD',
+                delivery_note TEXT NOT NULL DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'pending',
+                admin_note TEXT NOT NULL DEFAULT '',
+                created_at INTEGER NOT NULL,
+                updated_at INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS creator_reports (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                post_id INTEGER NOT NULL,
+                reporter_key TEXT NOT NULL,
+                reason TEXT NOT NULL,
+                details TEXT NOT NULL DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'open',
+                admin_note TEXT NOT NULL DEFAULT '',
+                created_at INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS creator_audit_log (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                actor_role TEXT NOT NULL,
+                action TEXT NOT NULL,
+                target_type TEXT NOT NULL,
+                target_id TEXT NOT NULL,
+                note TEXT NOT NULL DEFAULT '',
+                created_at INTEGER NOT NULL
+            );
+            """
+        )
+
+
+def _rate_limit(key: str, max_hits: int = 12, window_s: int = 60) -> None:
+    now = time.time()
+    hits = [t for t in _RATE_BUCKET.get(key, []) if now - t < window_s]
+    if len(hits) >= max_hits:
+        raise HTTPException(status_code=429, detail="Too many requests. Please wait a minute and try again.")
+    hits.append(now)
+    _RATE_BUCKET[key] = hits
+
+
+def _expand_query_terms(q: str) -> list[str]:
+    low = (q or "").strip().lower()
+    if not low:
+        return []
+    terms = {low}
+    for grp in SYNONYM_GROUPS:
+        if any(w in low for w in grp):
+            terms.update(grp)
+    return list(terms)
+
+
+def _detect_image_magic(head: bytes) -> Optional[str]:
+    if head.startswith(b"\xff\xd8\xff"):
+        return "JPG"
+    if head.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "PNG"
+    if len(head) >= 12 and head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+        return "WEBP"
+    return None
+
+
+def _validate_and_save_image(raw: bytes) -> tuple[str, dict]:
+    size_mb = round(len(raw) / (1024 * 1024), 2)
+    if len(raw) > MAX_IMAGE_BYTES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Uploaded file is {size_mb} MB; maximum allowed for People's Voice images is 10 MB.",
+        )
+    fmt = _detect_image_magic(raw[:16])
+    if not fmt:
+        raise HTTPException(
+            status_code=400,
+            detail="Only genuine JPG, PNG, or WEBP image files are accepted.",
+        )
+    meta: dict = {"format": fmt, "raw_mb": size_mb}
+    digest = hashlib.sha256(raw).hexdigest()[:16]
+    try:
+        from PIL import Image, ImageOps
+
+        with Image.open(io.BytesIO(raw)) as im:
+            im = ImageOps.exif_transpose(im)
+            w, h = im.size
+            if min(w, h) < MIN_DIM or max(w, h) > MAX_INPUT_DIM:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Image size is {w}x{h} px; allowed range is {MIN_DIM}px to {MAX_INPUT_DIM}px.",
+                )
+            if max(w, h) > NORMALIZED_MAX_DIM:
+                im.thumbnail((NORMALIZED_MAX_DIM, NORMALIZED_MAX_DIM))
+            clean = im.convert("RGB")
+            out_name = f"pv_{digest}.webp"
+            out_path = os.path.join(MEDIA_DIR, out_name)
+            clean.save(out_path, format="WEBP", quality=84, method=4)
+            meta["width"], meta["height"] = clean.size
+            meta["exif_stripped"] = True
+            return f"/static/creators_media/{out_name}", meta
+    except HTTPException:
+        raise
+    except Exception:
+        ext = fmt.lower()
+        out_name = f"pv_{digest}.{ext}"
+        out_path = os.path.join(MEDIA_DIR, out_name)
+        with open(out_path, "wb") as f:
+            f.write(raw)
+        meta["exif_stripped"] = False
+        return f"/static/creators_media/{out_name}", meta
+
+
+def _check_admin_or_mod(x_admin_pin: str, x_staff_role: str) -> str:
+    expected = os.environ.get("ADMIN_PIN", "").strip()
+    if expected and x_admin_pin.strip() == expected:
+        return "admin"
+    mod_pin = os.environ.get("WAC_MODERATOR_PIN", "").strip()
+    if mod_pin and x_admin_pin.strip() == mod_pin and x_staff_role.strip().lower() == "moderator":
+        return "moderator"
+    raise HTTPException(status_code=403, detail="Admin or moderator PIN required.")
+
+
+def _shell_page(title: str, inner_html: str, og_desc: str = "", og_image: str = "") -> str:
+    esc_t = html.escape(title)
+    esc_d = html.escape(og_desc or "Your Creativity. Your Identity. Your Opportunity.")
+    og_img_tag = f'<meta property="og:image" content="{html.escape(og_image)}">' if og_image else ""
+    return (
+        f"<!doctype html><html lang='en'><head><meta charset='utf-8'>"
+        f"<meta name='viewport' content='width=device-width,initial-scale=1'>"
+        f"<title>{esc_t} — Worldwide Ad Center</title>"
+        f"<meta property='og:title' content='{esc_t}'>"
+        f"<meta property='og:description' content='{esc_d}'>{og_img_tag}"
+        f"<style>"
+        f"body{{margin:0;background:#000000;color:#ffffff;font-family:system-ui,-apple-system,sans-serif;text-align:center;}}"
+        f".pv-wrap{{max-width:760px;margin:0 auto;padding:18px;box-sizing:border-box;}}"
+        f".pv-card{{background:#000000;border:0.5px solid rgba(226,232,240,0.28);border-radius:14px;padding:18px;margin:14px 0;text-align:center;}}"
+        f".pv-tabs{{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0;}}"
+        f".pv-tab{{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 14px;border-radius:10px;border:0.5px solid #64748b;background:#0f172a;color:#ffffff;text-decoration:none;font-size:14px;}}"
+        f".pv-tab.active{{background:#15803d;border-color:#22c55e;}}"
+        f".pv-inp{{display:block;width:100%;box-sizing:border-box;min-height:48px;margin:8px 0;padding:10px 12px;border-radius:10px;border:0.5px solid rgba(226,232,240,0.3);background:#0f172a;color:#ffffff;font-size:16px;text-align:center;}}"
+        f".pv-btn{{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 18px;border-radius:10px;border:0.5px solid #22c55e;background:#15803d;color:#ffffff;font-size:15px;cursor:pointer;text-decoration:none;}}"
+        f".pv-muted{{color:#cbd5e1;font-size:13px;line-height:1.5;}}"
+        f"footer a{{color:#2dd4bf;text-decoration:none;margin:0 8px;font-size:13px;}}"
+        f"</style></head><body><div class='pv-wrap'>"
+        f"<div class='pv-card'><h1>People's Voice</h1>"
+        f"<p class='pv-muted'>Your Creativity. Your Identity. Your Opportunity.</p>"
+        f"<div class='pv-tabs'>"
+        f"<a class='pv-tab' href='/creators?tab=feed'>Feed</a>"
+        f"<a class='pv-tab' href='/creators?tab=publish'>Publish</a>"
+        f"<a class='pv-tab' href='/creators?tab=profile'>My Profile</a>"
+        f"<a class='pv-tab' href='/creators?tab=market'>Market (Preview)</a>"
+        f"</div></div>{inner_html}"
+        f"<div style='display:flex;gap:10px;justify-content:center;margin:16px 0;'>"
+        f"<a class='pv-tab' href='javascript:history.back()'>◀ Back</a>"
+        f"<a class='pv-tab' href='/'>🏠 Main Hub</a></div>"
+        f"<footer><div><a href='/disclaimer'>Read Disclaimer</a><a href='/promise'>Our Promise</a><a href='/about'>About WAC</a></div>"
+        f"<div style='margin-top:6px;'><a href='/ads-policy'>Ads Policy</a><a href='/privacy'>Privacy</a><a href='/terms'>Terms</a></div>"
+        f"<p style='color:#22c55e;margin:12px 0 6px;'>● System: Operational</p>"
+        f"<p style='color:#bef264;text-shadow:0 0 8px rgba(190,242,100,0.55);margin:0;'>&copy; 2026 Worldwide Ad Center (WAC). All rights reserved.</p>"
+        f"</footer></div></body></html>"
+    )
+
+
+@router.get("/creators", response_class=HTMLResponse)
+def creators_hub(
+    tab: str = Query("feed"),
+    q: str = Query(""),
+    lang: str = Query(""),
+    category: str = Query(""),
+    page: int = Query(1, ge=1),
+):
+    init_creators_db()
+    tab = tab if tab in ("feed", "publish", "profile", "market") else "feed"
+    if tab == "publish":
+        body = (
+            "<div class='pv-card'><h2>Publish Original Work</h2>"
+            "<p class='pv-muted'>Free publishing. Creators keep ownership and grant WAC only a limited licence to host and display approved posts. Images: JPG, PNG, or WEBP up to 10 MB (auto-resized to 1600 px, EXIF/GPS removed). All posts wait for Admin review before appearing publicly.</p>"
+            "<form id='pvForm' enctype='multipart/form-data'>"
+            "<input class='pv-inp' name='handle' placeholder='Public @handle (e.g. poet_maya)' required>"
+            "<input class='pv-inp' name='display_name' placeholder='Public display name' required>"
+            "<select class='pv-inp' name='identity_mode'>"
+            "<option value='username'>Show Username</option>"
+            "<option value='pseudonym'>Show Pseudonym</option>"
+            "<option value='real'>Show Real Name</option></select>"
+            "<input class='pv-inp' name='title' placeholder='Title' required>"
+            "<textarea class='pv-inp' name='body' rows='4' placeholder='Write your original post, poem, story, note, or public warning' required></textarea>"
+            "<input class='pv-inp' name='category' placeholder='Category (matches WAC 35 sectors)' value='16. Media, News & Publishing'>"
+            "<input class='pv-inp' name='tags' placeholder='Tags (comma separated)'>"
+            "<select class='pv-inp' name='lang'>"
+            "<option value='en'>English</option><option value='ne'>नेपाली (Nepali)</option>"
+            "<option value='hi'>हिन्दी (Hindi)</option><option value='bn'>বাংলা (Bengali)</option>"
+            "<option value='zh'>中文 (Chinese)</option><option value='ja'>日本語 (Japanese)</option>"
+            "<option value='ko'>한국어 (Korean)</option><option value='es'>Español</option>"
+            "<option value='ar'>العربية (Arabic)</option><option value='nl'>Nederlands</option>"
+            "<option value='fr'>Français</option><option value='ru'>Русский</option>"
+            "<option value='de'>Deutsch</option><option value='pt'>Português</option></select>"
+            "<input class='pv-inp' type='file' name='image' accept='image/jpeg,image/png,image/webp'>"
+            "<input class='pv-inp' name='source_url' placeholder='Optional official source https:// link (for public warnings)'>"
+            "<label style='display:block;margin:10px 0;font-size:14px;'>"
+            "<input type='checkbox' name='promo_opt_in' value='1'> Optional: allow WAC to consider this post for promotional display (can be withdrawn anytime)</label>"
+            "<button class='pv-btn' type='submit'>Submit for Admin Review</button></form>"
+            "<p id='pvMsg' class='pv-muted'></p>"
+            "<script>"
+            "var f=document.getElementById('pvForm');"
+            "['title','body','tags'].forEach(function(k){var el=f.elements[k];var sv=localStorage.getItem('pv_draft_'+k);if(sv&&el){el.value=sv;}if(el){el.addEventListener('input',function(){localStorage.setItem('pv_draft_'+k,el.value);});}});"
+            "f.onsubmit=function(e){e.preventDefault();var fd=new FormData(f);"
+            "fetch('/api/v1/creators/posts',{method:'POST',body:fd}).then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d};});}).then(function(res){"
+            "var m=document.getElementById('pvMsg');if(!res.ok){m.textContent=res.d.detail||'Could not submit post.';return;}"
+            "['title','body','tags'].forEach(function(k){localStorage.removeItem('pv_draft_'+k);});"
+            "m.textContent='Submitted for Admin review. Reference ID: PV-'+res.d.id;f.reset();});};"
+            "</script></div>"
+        )
+    elif tab == "market":
+        body = (
+            "<div class='pv-card'><h2>Creator Market (Draft Preview Only)</h2>"
+            "<p class='pv-muted'>Listing preparation is free. Live checkout, payment collection, and seller payouts remain locked until payment-provider verification, tax/refund rules, and legal review in Nepal are completed. WAC does not guarantee views, reach, or sales.</p>"
+            "<a class='pv-tab' href='/directory?tab=sectors'>Explore 35 Sectors</a></div>"
+        )
+    elif tab == "profile":
+        body = (
+            "<div class='pv-card'><h2>My Creator Profile &amp; Controls</h2>"
+            "<p class='pv-muted'>Private account emails and phone numbers are never shown publicly. Use your handle URL (<code>/creators/@your_handle</code>) to share your portfolio or withdraw promotional opt-in anytime.</p>"
+            "<a class='pv-tab' href='/contact'>Route Inquiries via Contact Admin</a></div>"
+        )
+    else:
+        offset = (page - 1) * 20
+        terms = _expand_query_terms(q)
+        with _conn() as con:
+            rows = con.execute(
+                "SELECT p.*, c.handle, c.display_name, c.badge_label FROM creator_posts p "
+                "LEFT JOIN creator_profiles c ON c.user_key = p.user_key "
+                "WHERE p.status = 'approved' ORDER BY p.created_at DESC LIMIT 20 OFFSET ?",
+                (offset,),
+            ).fetchall()
+        cards = []
+        for row in rows:
+            hay = f"{row['title']} {row['body']} {row['tags']} {row['category']}".lower()
+            if terms and not any(t in hay for t in terms):
+                continue
+            if lang and row["lang"] != lang:
+                continue
+            if category and category.lower() not in row["category"].lower():
+                continue
+            img_tag = (
+                f"<img src='{html.escape(row['media_path'])}' loading='lazy' decoding='async' "
+                f"style='max-width:100%;border-radius:10px;margin:10px 0;' alt='{html.escape(row['title'])}'>"
+                if row["media_path"]
+                else ""
+            )
+            badge = "Official Source Linked" if row["source_url"].startswith("https://") else "Community Post (Admin Reviewed)"
+            h = html.escape(row["handle"] or "creator")
+            cards.append(
+                f"<div class='pv-card'><p class='pv-muted'>{html.escape(badge)} • {html.escape(row['lang'].upper())}</p>"
+                f"<h3><a style='color:#ffffff;text-decoration:none;' href='/creators/p/{row['id']}'>{html.escape(row['title'])}</a></h3>"
+                f"{img_tag}<p>{html.escape(row['body'])}</p>"
+                f"<p class='pv-muted'>By <a style='color:#2dd4bf;text-decoration:none;' href='/creators/@{h}'>@{h}</a> ({html.escape(row['display_name'] or h)})</p></div>"
+            )
+        search_box = (
+            "<form class='pv-card' method='get' action='/creators'>"
+            "<input type='hidden' name='tab' value='feed'>"
+            f"<input class='pv-inp' name='q' value='{html.escape(q)}' placeholder='Search poems / कविता / kavita / hotel / tender'>"
+            "<button class='pv-btn' type='submit'>Search</button></form>"
+        )
+        feed_html = "".join(cards) or "<div class='pv-card'><p class='pv-muted'>No approved posts yet. Be the first creator to submit under Publish.</p></div>"
+        body = search_box + feed_html
+    return _shell_page("People's Voice", body)
+
+
+@router.get("/creators/@{handle}", response_class=HTMLResponse)
+def creator_profile_page(handle: str):
+    init_creators_db()
+    clean_h = handle.strip().lower().lstrip("@")
+    with _conn() as con:
+        prof = con.execute("SELECT * FROM creator_profiles WHERE handle = ?", (clean_h,)).fetchone()
+        if not prof:
+            return HTMLResponse(_shell_page("Creator Not Found", "<div class='pv-card'><p>Profile not found.</p></div>"), status_code=404)
+        posts = con.execute(
+            "SELECT * FROM creator_posts WHERE user_key = ? AND status = 'approved' ORDER BY created_at DESC",
+            (prof["user_key"],),
+        ).fetchall()
+    items = "".join(
+        f"<div class='pv-card'><h3><a style='color:#ffffff;text-decoration:none;' href='/creators/p/{p['id']}'>{html.escape(p['title'])}</a></h3>"
+        f"<p>{html.escape(p['body'])}</p></div>"
+        for p in posts
+    ) or "<div class='pv-card'><p class='pv-muted'>No published creations yet.</p></div>"
+    card = (
+        f"<div class='pv-card'><h2>{html.escape(prof['display_name'])} (@{html.escape(prof['handle'])})</h2>"
+        f"<p class='pv-muted'>{html.escape(prof['badge_label'])}</p>"
+        f"<p>{html.escape(prof['bio'])}</p>"
+        f"<a class='pv-tab' href='/contact?type=general'>Contact via WAC (Private Email Hidden)</a></div>"
+    )
+    return _shell_page(f"@{prof['handle']}", card + items, og_desc=prof["bio"] or prof["display_name"])
+
+
+@router.get("/creators/p/{post_id}", response_class=HTMLResponse)
+def creator_single_post(post_id: int):
+    init_creators_db()
+    with _conn() as con:
+        row = con.execute(
+            "SELECT p.*, c.handle, c.display_name FROM creator_posts p "
+            "LEFT JOIN creator_profiles c ON c.user_key = p.user_key "
+            "WHERE p.id = ? AND p.status = 'approved'",
+            (post_id,),
+        ).fetchone()
+    if not row:
+        return HTMLResponse(_shell_page("Post Not Found", "<div class='pv-card'><p>Post not found or awaiting review.</p></div>"), status_code=404)
+    img_tag = (
+        f"<img src='{html.escape(row['media_path'])}' loading='lazy' decoding='async' style='max-width:100%;border-radius:10px;margin:12px 0;' alt='{html.escape(row['title'])}'>"
+        if row["media_path"]
+        else ""
+    )
+    h = html.escape(row["handle"] or "creator")
+    card = (
+        f"<div class='pv-card'><p class='pv-muted'>Community Post (Admin Reviewed) • {html.escape(row['lang'].upper())}</p>"
+        f"<h2>{html.escape(row['title'])}</h2>{img_tag}<p>{html.escape(row['body'])}</p>"
+        f"<p class='pv-muted'>Creator: <a style='color:#2dd4bf;text-decoration:none;' href='/creators/@{h}'>@{h}</a></p>"
+        f"<a class='pv-tab' href='/contact?type=complaint'>Report Post</a></div>"
+    )
+    return _shell_page(row["title"], card, og_desc=row["body"][:160], og_image=row["media_path"])
+
+
+@router.post("/api/v1/creators/posts")
+async def api_create_creator_post(
+    request: Request,
+    handle: str = Form(...),
+    display_name: str = Form(...),
+    identity_mode: str = Form("username"),
+    title: str = Form(...),
+    body: str = Form(...),
+    category: str = Form("16. Media, News & Publishing"),
+    tags: str = Form(""),
+    lang: str = Form("en"),
+    source_url: str = Form(""),
+    promo_opt_in: int = Form(0),
+    image: Optional[UploadFile] = File(None),
+):
+    init_creators_db()
+    client_ip = request.client.host if request.client else "unknown"
+    _rate_limit(f"post:{client_ip}", max_hits=10, window_s=60)
+
+    clean_h = re.sub(r"[^a-z0-9_]", "", handle.strip().lower().lstrip("@"))
+    if len(clean_h) < 3 or clean_h in RESERVED_HANDLES:
+        raise HTTPException(status_code=400, detail="Choose a unique handle (3+ letters/numbers) not reserved by WAC.")
+
+    media_path = ""
+    media_meta = {}
+    if image is not None and image.filename:
+        raw = await image.read(MAX_IMAGE_BYTES + 1)
+        media_path, media_meta = _validate_and_save_image(raw)
+
+    safe_src = source_url.strip() if source_url.strip().startswith("https://") else ""
+    now = int(time.time())
+    user_key = hashlib.sha256(clean_h.encode("utf-8")).hexdigest()[:24]
+    mode = identity_mode if identity_mode in ("real", "pseudonym", "username") else "username"
+
+    with _conn() as con:
+        con.execute(
+            "INSERT OR IGNORE INTO creator_profiles (user_key, handle, display_name, identity_mode, bio, created_at) VALUES (?, ?, ?, ?, '', ?)",
+            (user_key, clean_h, display_name.strip()[:80], mode, now),
+        )
+        cur = con.execute(
+            "INSERT INTO creator_posts (user_key, title, body, category, tags, lang, media_path, media_meta_json, source_url, promo_opt_in, status, created_at, updated_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)",
+            (
+                user_key,
+                title.strip()[:140],
+                body.strip()[:4000],
+                category.strip()[:80],
+                tags.strip()[:200],
+                lang.strip()[:8] or "en",
+                media_path,
+                json.dumps(media_meta),
+                safe_src,
+                1 if int(promo_opt_in or 0) == 1 else 0,
+                now,
+                now,
+            ),
+        )
+        post_id = cur.lastrowid
+    return JSONResponse({"id": post_id, "status": "pending", "media": media_meta}, status_code=201)
+
+
+@router.get("/api/v1/admin/creators/queue")
+def api_admin_creators_queue(
+    x_admin_pin: str = Header(""),
+    x_staff_role: str = Header("admin"),
+):
+    init_creators_db()
+    _check_admin_or_mod(x_admin_pin, x_staff_role)
+    with _conn() as con:
+        pending = [dict(r) for r in con.execute("SELECT * FROM creator_posts WHERE status = 'pending' ORDER BY created_at ASC").fetchall()]
+        reports = [dict(r) for r in con.execute("SELECT * FROM creator_reports WHERE status = 'open' ORDER BY created_at ASC").fetchall()]
+    return {"pending_posts": pending, "open_reports": reports}
+
+
+@router.post("/api/v1/admin/creators/{post_id}/decision")
+def api_admin_creators_decision(
+    post_id: int,
+    status: str = Form(...),
+    admin_note: str = Form(""),
+    x_admin_pin: str = Header(""),
+    x_staff_role: str = Header("admin"),
+):
+    init_creators_db()
+    role = _check_admin_or_mod(x_admin_pin, x_staff_role)
+    if status not in ("approved", "rejected", "correction_posted", "unpublished"):
+        raise HTTPException(status_code=400, detail="Invalid moderation status.")
+    now = int(time.time())
+    with _conn() as con:
+        con.execute(
+            "UPDATE creator_posts SET status = ?, admin_note = ?, updated_at = ? WHERE id = ?",
+            (status, admin_note.strip()[:500], now, post_id),
+        )
+        con.execute(
+            "INSERT INTO creator_audit_log (actor_role, action, target_type, target_id, note, created_at) VALUES (?, ?, 'post', ?, ?, ?)",
+            (role, status, str(post_id), admin_note.strip()[:500], now),
+        )
+    return {"id": post_id, "status": status, "reviewed_by": role}

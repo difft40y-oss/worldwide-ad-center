@@ -6696,3 +6696,15 @@ async def wac_sheet1_response_mw(request, call_next):
     hdrs.pop("content-length", None)
     return _SResp(content=updated, status_code=resp.status_code, headers=hdrs, media_type="text/html")
 
+
+
+# WAC_PHASE3_CREATORS_MOUNT
+from creators_mod import router as _wac_creators_router, init_creators_db as _wac_init_creators_db
+_wac_init_creators_db()
+app.include_router(_wac_creators_router)
+@app.middleware('http')
+async def _wac_permissions_policy_mw(request, call_next):
+    resp = await call_next(request)
+    if 'permissions-policy' not in {k.lower() for k in resp.headers.keys()}:
+        resp.headers['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()'
+    return resp
