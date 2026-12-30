@@ -207,7 +207,7 @@ def _shell_page(title: str, inner_html: str, og_desc: str = "", og_image: str = 
         f".pv-muted{{color:#cbd5e1;font-size:13px;line-height:1.5;}}"
         f"footer a{{color:#2dd4bf;text-decoration:none;margin:0 8px;font-size:13px;}}"
         f"</style></head><body><div class='pv-wrap'>"
-        f"<div class='pv-card'><h1>People's Voice</h1>"
+        f"<div class='pv-card' style='padding:12px 14px;'><div style='display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;'><a href='/' style='display:inline-flex;align-items:center;gap:8px;text-decoration:none;'><svg width='44' height='24' viewBox='0 0 64 32' aria-label='WAC'><circle cx='16' cy='16' r='12' fill='#0ea5e9' stroke='#38bdf8' stroke-width='1.5'/><text x='32' y='21' fill='#ffffff' font-size='13' font-weight='800'>WAC</text></svg><span style='background:linear-gradient(90deg,#facc15,#4ade80,#38bdf8,#c084fc,#fb7185);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;font-weight:800;font-size:13px;letter-spacing:0.05em;white-space:nowrap;'>WORLDWIDE AD CENTER</span></a><a href='/status' aria-label='Alerts' style='text-decoration:none;font-size:18px;'>🔔</a></div><div style='display:flex;flex-wrap:wrap;gap:6px;justify-content:center;'><a class='pv-tab' style='min-height:38px;padding:0 10px;font-size:12px;' href='/'>🏠 Home</a><a class='pv-tab' style='min-height:38px;padding:0 10px;font-size:12px;' href='/directory'>🔍 Directory</a><a class='pv-tab' style='min-height:38px;padding:0 10px;font-size:12px;' href='/tenders'>🏗️ Tenders</a><a class='pv-tab' style='min-height:38px;padding:0 10px;font-size:12px;' href='/agencies'>🏢 Agencies</a><a class='pv-tab' style='min-height:38px;padding:0 10px;font-size:12px;' href='/advertise'>📢 Advertise</a></div></div><div class='pv-card'><h1>People's Voice</h1>"
         f"<p class='pv-muted'>Your Creativity. Your Identity. Your Opportunity.</p>"
         f"<div class='pv-tabs'>"
         f"<a class='pv-tab' href='/creators?tab=feed'>Feed</a>"
@@ -323,7 +323,7 @@ def creators_hub(
         search_box = (
             "<form class='pv-card' method='get' action='/creators'>"
             "<input type='hidden' name='tab' value='feed'>"
-            f"<input class='pv-inp' name='q' value='{html.escape(q)}' placeholder='Search poems / कविता / kavita / hotel / tender'>"
+            f"<input class='pv-inp' name='q' value='{html.escape(q)}' placeholder='Search कविता / kavita / poem'>"
             "<button class='pv-btn' type='submit'>Search</button></form>"
         )
         feed_html = "".join(cards) or "<div class='pv-card'><p class='pv-muted'>No approved posts yet. Be the first creator to submit under Publish.</p></div>"
