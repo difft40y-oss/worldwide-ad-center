@@ -200,12 +200,12 @@ def _shell_page(title: str, inner_html: str, og_desc: str = "", og_image: str = 
 <style>
 body{margin:0;background:#000000;color:#ffffff;font-family:system-ui,-apple-system,sans-serif;text-align:center;}
 .pv-wrap{max-width:760px;margin:0 auto;padding:14px 18px 4px 18px;box-sizing:border-box;}
-.pv-card{background:#000000;border:0.5px solid rgba(226,232,240,0.28);border-radius:14px;padding:18px;margin:14px 0;text-align:center;}
-.pv-tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0;}
-.pv-tab{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 14px;border-radius:10px;border:0.5px solid #64748b;background:#0f172a;color:#ffffff;text-decoration:none;font-size:14px;box-sizing:border-box;}
+.pv-card{background:#000000;border:0.5px solid rgba(226,232,240,0.28);border-radius:14px;padding:14px 16px;margin:10px 0;text-align:center;}
+.pv-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 2px;}
+.pv-tab{display:flex;width:100%;align-items:center;justify-content:center;min-height:46px;padding:0 10px;border-radius:10px;border:0.5px solid #64748b;background:#0f172a;color:#ffffff;text-decoration:none;font-size:14px;white-space:nowrap;box-sizing:border-box;}
 .pv-tab.active{background:#15803d;border-color:#22c55e;}
 .pv-inp{display:block;width:100%;box-sizing:border-box;min-height:54px;margin:10px 0;padding:12px 14px;border-radius:12px;border:1px solid rgba(226,232,240,0.28);background:#020617;color:#ffffff;font-size:16px;text-align:center;text-align-last:center;}
-.pv-btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 18px;border-radius:10px;border:0.5px solid #22c55e;background:#15803d;color:#ffffff;font-size:15px;cursor:pointer;text-decoration:none;}
+.pv-btn{display:flex;width:100%;align-items:center;justify-content:center;min-height:50px;padding:0 18px;border-radius:10px;border:0.5px solid #22c55e;background:#15803d;color:#ffffff;font-size:15px;cursor:pointer;text-decoration:none;box-sizing:border-box;}
 .pv-muted{color:#cbd5e1;font-size:13px;line-height:1.5;}
 footer a{color:#2dd4bf;text-decoration:none;margin:0 8px;font-size:13px;}
 </style>
@@ -252,9 +252,8 @@ footer a{color:#2dd4bf;text-decoration:none;margin:0 8px;font-size:13px;}
     <a class="pv-tab" style="min-height:52px;padding:0 16px;" href="javascript:history.back()">◀ Back</a>
     <a class="pv-tab" style="min-height:52px;padding:0 16px;" href="/">🏠 Main Hub</a>
   </div>
-  <footer>
-    <div><a href="/disclaimer">Read Disclaimer</a><a href="/promise">Our Promise</a><a href="/about">About WAC</a></div>
-    <div style="margin-top:6px;"><a href="/ads-policy">Ads Policy</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
+  <footer class="pv-card" style="padding:14px 10px;">
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 4px;align-items:center;justify-items:center;"><a style="text-decoration:none;margin:0;white-space:nowrap;" href="/disclaimer">Read Disclaimer</a><a style="text-decoration:none;margin:0;white-space:nowrap;" href="/promise">Our Promise</a><a style="text-decoration:none;margin:0;white-space:nowrap;" href="/about">About WAC</a><a style="text-decoration:none;margin:0;white-space:nowrap;" href="/ads-policy">Ads Policy</a><a style="text-decoration:none;margin:0;white-space:nowrap;" href="/privacy">Privacy</a><a style="text-decoration:none;margin:0;white-space:nowrap;" href="/terms">Terms</a></div>
     <p style="color:#22c55e;margin:12px 0 6px;">● System: Operational</p>
     <p style="color:#bef264;text-shadow:0 0 8px rgba(190,242,100,0.55);margin:0;">&copy; 2026 Worldwide Ad Center (WAC). All rights reserved.</p>
   </footer>
