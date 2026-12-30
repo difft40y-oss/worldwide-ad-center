@@ -200,7 +200,7 @@ def _shell_page(title: str, inner_html: str, og_desc: str = "", og_image: str = 
 <style>
 html,body{margin:0;background:#000000;color:#ffffff;font-family:system-ui,-apple-system,sans-serif;text-align:center;}
 .pv-wrap{max-width:760px;margin:0 auto;padding:12px 14px 4px 14px;box-sizing:border-box;}
-.pv-card{background:#000000;border:0.5px solid rgba(226,232,240,0.22);border-radius:14px;padding:16px 14px;margin:12px 0;text-align:center;box-sizing:border-box;}
+.pv-card{background:#000000;border:0.5px solid rgba(250,204,21,0.22);border-radius:14px;padding:16px 14px;margin:12px 0;text-align:center;box-sizing:border-box;}.pv-brand-title{display:inline-block;background:linear-gradient(90deg,#facc15,#4ade80,#38bdf8,#c084fc,#fb7185);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;font-weight:800;font-size:13px;letter-spacing:0.06em;white-space:nowrap;}
 .pv-nav5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0 10px 0;}
 .pv-nav-pill{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:6px 2px;border-radius:10px;border:0.5px solid rgba(226,232,240,0.22);background:#000000;color:#ffffff;text-decoration:none;font-size:11px;line-height:1.15;box-sizing:border-box;}
 .pv-sec-lbl{font-size:12px;color:#cbd5e1;text-align:left;margin:6px 0 8px 2px;}
@@ -224,7 +224,7 @@ footer a,footer a:link,footer a:visited,footer a:hover{color:#2dd4bf !important;
           <circle cx="16" cy="16" r="12" fill="#0ea5e9" stroke="#38bdf8" stroke-width="1.5"/>
           <text x="32" y="21" fill="#ffffff" font-size="13" font-weight="800">WAC</text>
         </svg>
-        <span style="color:#facc15;font-weight:800;font-size:13px;letter-spacing:0.06em;white-space:nowrap;">WORLDWIDE AD CENTER</span>
+        <span class="pv-brand-title">WORLDWIDE AD CENTER</span>
       </a>
       <a href="/status" aria-label="Alerts" style="text-decoration:none;font-size:18px;">🔔</a>
     </div>
@@ -237,7 +237,7 @@ footer a,footer a:link,footer a:visited,footer a:hover{color:#2dd4bf !important;
     </div>
     <div class="pv-sec-lbl">Section: People's Voice</div>
     <div class="pv-ctrl-row">
-      <a class="pv-lang-btn" href="/"><span>🌐</span><span>English</span></a>
+      <a class="pv-lang-btn" href="/" style="position:relative;padding:0 28px;"><span>🌐</span><span>English</span><span style="position:absolute;right:12px;font-size:12px;opacity:0.85;">⌄</span></a>
       <a class="pv-lang-btn" href="/outreach" aria-label="More pages">⋮</a>
     </div>
   </div>
@@ -264,12 +264,12 @@ footer a,footer a:link,footer a:visited,footer a:hover{color:#2dd4bf !important;
   </div>
   <footer class="pv-card" style="padding:14px 10px;">
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 4px;align-items:center;justify-items:center;">
-      <a href="/disclaimer">Read Disclaimer</a>
-      <a href="/promise">Our Promise</a>
-      <a href="/about">About WAC</a>
-      <a href="/ads-policy">Ads Policy</a>
-      <a href="/privacy">Privacy</a>
-      <a href="/terms">Terms</a>
+      <a href="/disclaimer" style="color:#2dd4bf !important;text-decoration:none !important;text-decoration-line:none !important;border-bottom:0 none transparent !important;box-shadow:none !important;">Read Disclaimer</a>
+      <a href="/promise" style="color:#2dd4bf !important;text-decoration:none !important;text-decoration-line:none !important;border-bottom:0 none transparent !important;box-shadow:none !important;">Our Promise</a>
+      <a href="/about" style="color:#2dd4bf !important;text-decoration:none !important;text-decoration-line:none !important;border-bottom:0 none transparent !important;box-shadow:none !important;">About WAC</a>
+      <a href="/ads-policy" style="color:#2dd4bf !important;text-decoration:none !important;text-decoration-line:none !important;border-bottom:0 none transparent !important;box-shadow:none !important;">Ads Policy</a>
+      <a href="/privacy" style="color:#2dd4bf !important;text-decoration:none !important;text-decoration-line:none !important;border-bottom:0 none transparent !important;box-shadow:none !important;">Privacy</a>
+      <a href="/terms" style="color:#2dd4bf !important;text-decoration:none !important;text-decoration-line:none !important;border-bottom:0 none transparent !important;box-shadow:none !important;">Terms</a>
     </div>
     <p style="color:#22c55e;margin:12px 0 6px;">● System: Operational</p>
     <p style="color:#bef264;text-shadow:0 0 8px rgba(190,242,100,0.55);margin:0;">&copy; 2026 Worldwide Ad Center (WAC). All rights reserved.</p>
