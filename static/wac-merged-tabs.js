@@ -114,7 +114,7 @@
       });
 
       bar.appendChild(note);
-      var langSel = document.querySelector('select'); var hdrBox = langSel ? langSel.closest('.box,.card') : null; if (hdrBox && hdrBox.parentElement) { hdrBox.parentElement.insertBefore(bar, hdrBox.nextSibling); } else { anchor.parentElement.insertBefore(bar, anchor.nextSibling); }
+      var dirA = document.querySelector('a[href="/directory"]'); var hdrBox = dirA ? dirA.closest('.box,.card') : null; if (hdrBox && hdrBox.parentElement) { hdrBox.parentElement.insertBefore(bar, hdrBox.nextSibling); } else { anchor.parentElement.insertBefore(bar, anchor.nextSibling); }
 
       var qp = new URLSearchParams(location.search).get("tab") || "";
       if (qp === "credits") {
@@ -367,7 +367,7 @@
     });
 
     document.querySelectorAll("option").forEach(function (opt) {
-      if (/\bNPR\b/i.test((opt.value || "") + " " + (opt.textContent || ""))) {
+      if (/\bNPR\b|Nepali|नेपाली/i.test((opt.value || "") + " " + (opt.textContent || ""))) {
         opt.remove();
       }
     });
@@ -412,7 +412,7 @@
         ov.appendChild(x);
 
         Array.prototype.slice.call(sel.options).forEach(function (opt) {
-          if (/\bNPR\b/i.test((opt.value || "") + " " + (opt.textContent || ""))) {
+          if (/\bNPR\b|Nepali|नेपाली/i.test((opt.value || "") + " " + (opt.textContent || ""))) {
             return;
           }
           var row = document.createElement("span");
@@ -823,7 +823,7 @@
       if (!document.getElementById("wac-lang-sticky-top")) {
         var hdr = document.createElement("div");
         hdr.id = "wac-lang-sticky-top";
-        hdr.style.cssText = "position:sticky;top:0;z-index:100002;display:flex;justify-content:flex-end;align-items:center;background:#020617;padding:6px 2px 4px 2px;margin:0 0 4px 0;";
+        hdr.style.cssText = "position:sticky;top:0;z-index:100005;display:flex;justify-content:flex-end;align-items:center;background:#020617;padding:10px 4px 8px 4px;margin:0 0 6px 0;";
         cx.style.setProperty("position", "static", "important");
         hdr.appendChild(cx);
         ov.insertBefore(hdr, ov.firstChild);

@@ -214,7 +214,7 @@ html,body{margin:0;background:#000000;color:#ffffff;font-family:system-ui,-apple
 .pv-muted{color:#cbd5e1;font-size:13px;line-height:1.5;}
 footer a,footer a:link,footer a:visited,footer a:hover{color:#2dd4bf !important;text-decoration:none !important;text-decoration-line:none !important;border-bottom:0 !important;font-size:13px;white-space:nowrap;}
 </style>
-<style>footer a,footer a:link,footer a:visited,footer a:hover,footer a:active{text-decoration:none !important;text-decoration-line:none !important;text-decoration-thickness:0 !important;border-bottom:0 !important;box-shadow:none !important;background-image:none !important;color:#2dd4bf !important;}#pvLangBtn span:last-child{top:50% !important;transform:translateY(-50%) !important;margin:0 !important;padding:0 !important;line-height:1 !important;}</style></head>
+<style>footer a,footer a:link,footer a:visited,footer a:hover,footer a:active{display:inline-block !important;text-decoration:none !important;text-decoration-line:none !important;text-decoration-thickness:0 !important;border-bottom:0 !important;box-shadow:none !important;background-image:none !important;color:#2dd4bf !important;}#pvLangBtn span:last-child{top:50% !important;transform:translateY(-50%) !important;margin:0 !important;padding:0 !important;line-height:1 !important;}</style></head>
 <body>
 <div class="pv-wrap">
   <div class="pv-card" style="padding:14px 12px;">
