@@ -222,7 +222,7 @@ def _shell_page(title: str, inner_html: str, og_desc: str = "", og_image: str = 
         f"<div style='margin-top:6px;'><a href='/ads-policy'>Ads Policy</a><a href='/privacy'>Privacy</a><a href='/terms'>Terms</a></div>"
         f"<p style='color:#22c55e;margin:12px 0 6px;'>● System: Operational</p>"
         f"<p style='color:#bef264;text-shadow:0 0 8px rgba(190,242,100,0.55);margin:0;'>&copy; 2026 Worldwide Ad Center (WAC). All rights reserved.</p>"
-        f"<script>fetch('/').then(function(r){{return r.text();}}).then(function(h){{var doc=new DOMParser().parseFromString(h,'text/html');var realSvg=doc.querySelector('a[href="/"] svg');var curSvg=document.querySelector('a[href="/"] svg');if(realSvg&&curSvg&&curSvg.parentNode){{curSvg.parentNode.replaceChild(realSvg.cloneNode(true),curSvg);}}}}).catch(function(){{}});</script><script>(function(){var t=new URLSearchParams(location.search).get('tab')||'feed';document.querySelectorAll('[data-pv-tab]').forEach(function(a){if(a.getAttribute('data-pv-tab')===t){a.classList.add('active');}});})();</script></footer></div></body></html>"
+        f"<script>fetch('/').then(function(r){{return r.text();}}).then(function(h){{var doc=new DOMParser().parseFromString(h,'text/html');var realSvg=doc.querySelector('a[href="/"] svg');var curSvg=document.querySelector('a[href="/"] svg');if(realSvg&&curSvg&&curSvg.parentNode){{curSvg.parentNode.replaceChild(realSvg.cloneNode(true),curSvg);}}}}).catch(function(){{}});</script><script>(function(){{var t=new URLSearchParams(location.search).get('tab')||'feed';document.querySelectorAll('[data-pv-tab]').forEach(function(a){{if(a.getAttribute('data-pv-tab')===t){{a.classList.add('active');}});}})();</script></footer></div></body></html>"
     )
 
 
