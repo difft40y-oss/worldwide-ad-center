@@ -6659,6 +6659,31 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
                 html_text = html_text.replace(_old_dl, "", 1)
             else:
                 html_text = html_text[:_chosen_start] + html_text[_chosen_end:]
+
+    # WAC_MAIN_FIX_STATUS_LAYOUT
+    _status_fix_tag = (
+        '<style id="wac-status-order-fix">'
+        '.wac-tab-hidden:has(input),.wac-tab-hidden:has(button),.wac-tab-hidden:has(select),'
+        '.wac-tab-hidden:has(a[href="/directory"]){display:block !important;visibility:visible !important;}'
+        'footer a,footer a:link,footer a:visited,footer a:hover{text-decoration:none !important;border-bottom:0 !important;}'
+        '</style>'
+        '<script id="wac-status-order-js">'
+        'document.addEventListener("DOMContentLoaded",function(){'
+        'var bar=document.getElementById("wac-merged-tabs");'
+        'var dir=document.querySelector(\'a[href="/directory"]\');'
+        'var hdr=dir?dir.closest(".box,.card"):null;'
+        'if(bar&&hdr&&hdr.parentElement){hdr.parentElement.insertBefore(bar,hdr.nextSibling);}'
+        'document.querySelectorAll(".wac-tab-hidden").forEach(function(el){'
+        'if(el.querySelector("input,button,select,textarea,a[href=\\"/directory\\"]")){el.classList.remove("wac-tab-hidden");}'
+        '});'
+        '});'
+        '</script>'
+    )
+    if 'id="wac-status-order-fix"' not in html_text:
+        if "</body>" in html_text:
+            html_text = html_text.replace("</body>", _status_fix_tag + "</body>", 1)
+        else:
+            html_text = html_text + _status_fix_tag
     return html_text
 
 def _wac_transform_sheet1_html(html_text: str, req_path: str = "") -> str:
