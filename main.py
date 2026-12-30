@@ -6691,7 +6691,7 @@ async def wac_sheet1_response_mw(request, call_next):
         raw = bytes(resp.body)
     else:
         return resp
-    updated = _wac_transform_sheet1_html(raw.decode("utf-8", "ignore"), request.url.path).encode("utf-8")
+    updated = (_wac_transform_sheet1_html(raw.decode("utf-8", "ignore"), request.url.path) if not request.url.path.startswith("/creators") else raw.decode("utf-8", "ignore")).encode("utf-8")
     hdrs = dict(resp.headers)
     hdrs.pop("content-length", None)
     return _SResp(content=updated, status_code=resp.status_code, headers=hdrs, media_type="text/html")

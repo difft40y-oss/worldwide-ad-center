@@ -186,45 +186,106 @@ def _check_admin_or_mod(x_admin_pin: str, x_staff_role: str) -> str:
 
 
 def _shell_page(title: str, inner_html: str, og_desc: str = "", og_image: str = "", active_tab: str = "feed") -> str:
-    esc_t = html.escape(title)
+    esc_t = html.escape(title or "People's Voice")
     esc_d = html.escape(og_desc or "Your Creativity. Your Identity. Your Opportunity.")
-    og_img_tag = f'<meta property="og:image" content="{html.escape(og_image)}">' if og_image else ""
+    og_img_tag = '<meta property="og:image" content="' + html.escape(og_image) + '">' if og_image else ""
+    tpl = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__ — Worldwide Ad Center</title>
+<meta property="og:title" content="__TITLE__">
+<meta property="og:description" content="__DESC__">__OG_IMG__
+<style>
+body{margin:0;background:#000000;color:#ffffff;font-family:system-ui,-apple-system,sans-serif;text-align:center;}
+.pv-wrap{max-width:760px;margin:0 auto;padding:14px 18px 4px 18px;box-sizing:border-box;}
+.pv-card{background:#000000;border:0.5px solid rgba(226,232,240,0.28);border-radius:14px;padding:18px;margin:14px 0;text-align:center;}
+.pv-tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0;}
+.pv-tab{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 14px;border-radius:10px;border:0.5px solid #64748b;background:#0f172a;color:#ffffff;text-decoration:none;font-size:14px;box-sizing:border-box;}
+.pv-tab.active{background:#15803d;border-color:#22c55e;}
+.pv-inp{display:block;width:100%;box-sizing:border-box;min-height:54px;margin:10px 0;padding:12px 14px;border-radius:12px;border:1px solid rgba(226,232,240,0.28);background:#020617;color:#ffffff;font-size:16px;text-align:center;text-align-last:center;}
+.pv-btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 18px;border-radius:10px;border:0.5px solid #22c55e;background:#15803d;color:#ffffff;font-size:15px;cursor:pointer;text-decoration:none;}
+.pv-muted{color:#cbd5e1;font-size:13px;line-height:1.5;}
+footer a{color:#2dd4bf;text-decoration:none;margin:0 8px;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="pv-wrap">
+  <div class="pv-card" style="padding:12px 14px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+      <a href="/" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;">
+        <svg id="pvWacLogo" width="44" height="24" viewBox="0 0 64 32" aria-label="WAC">
+          <circle cx="16" cy="16" r="12" fill="#0ea5e9" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="32" y="21" fill="#ffffff" font-size="13" font-weight="800">WAC</text>
+        </svg>
+        <span style="color:#facc15;font-weight:800;font-size:13px;letter-spacing:0.06em;white-space:nowrap;">WORLDWIDE AD CENTER</span>
+      </a>
+      <a href="/status" aria-label="Alerts" style="text-decoration:none;font-size:18px;">🔔</a>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">
+      <a class="pv-tab" style="min-height:38px;padding:0 10px;font-size:12px;" href="/">🏠 Home</a>
+      <a class="pv-tab" style="min-height:38px;padding:0 10px;font-size:12px;" href="/directory">🔍 Directory</a>
+      <a class="pv-tab" style="min-height:38px;padding:0 10px;font-size:12px;" href="/tenders">🏗️ Tenders</a>
+      <a class="pv-tab" style="min-height:38px;padding:0 10px;font-size:12px;" href="/agencies">🏢 Agencies</a>
+      <a class="pv-tab" style="min-height:38px;padding:0 10px;font-size:12px;" href="/advertise">📢 Advertise</a>
+    </div>
+  </div>
+  <div class="pv-card">
+    <h1 style="display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0 0 6px;">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="9" y="3" width="6" height="11" rx="3" fill="#38bdf8"/>
+        <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" stroke="#bef264" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg>
+      <span>People's Voice</span>
+    </h1>
+    <p class="pv-muted" style="margin:0;">Your Creativity. Your Identity. Your Opportunity.</p>
+    <div class="pv-tabs">
+      <a class="pv-tab" data-pv-tab="feed" href="/creators?tab=feed">Feed</a>
+      <a class="pv-tab" data-pv-tab="publish" href="/creators?tab=publish">Publish</a>
+      <a class="pv-tab" data-pv-tab="profile" href="/creators?tab=profile">My Profile</a>
+      <a class="pv-tab" data-pv-tab="market" href="/creators?tab=market">Market (Preview)</a>
+    </div>
+  </div>
+  __BODY__
+  <div style="display:flex;gap:10px;justify-content:center;margin:14px 0;">
+    <a class="pv-tab" style="min-height:52px;padding:0 16px;" href="javascript:history.back()">◀ Back</a>
+    <a class="pv-tab" style="min-height:52px;padding:0 16px;" href="/">🏠 Main Hub</a>
+  </div>
+  <footer>
+    <div><a href="/disclaimer">Read Disclaimer</a><a href="/promise">Our Promise</a><a href="/about">About WAC</a></div>
+    <div style="margin-top:6px;"><a href="/ads-policy">Ads Policy</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
+    <p style="color:#22c55e;margin:12px 0 6px;">● System: Operational</p>
+    <p style="color:#bef264;text-shadow:0 0 8px rgba(190,242,100,0.55);margin:0;">&copy; 2026 Worldwide Ad Center (WAC). All rights reserved.</p>
+  </footer>
+</div>
+<script>
+(function () {
+  var t = new URLSearchParams(location.search).get("tab") || "__ACTIVE_TAB__";
+  document.querySelectorAll("[data-pv-tab]").forEach(function (a) {
+    if (a.getAttribute("data-pv-tab") === t) {
+      a.classList.add("active");
+    }
+  });
+  fetch("/").then(function (r) { return r.text(); }).then(function (h) {
+    var doc = new DOMParser().parseFromString(h, "text/html");
+    var realSvg = doc.querySelector('a[href="/"] svg');
+    var curSvg = document.getElementById("pvWacLogo");
+    if (realSvg && curSvg && curSvg.parentNode) {
+      curSvg.parentNode.replaceChild(realSvg.cloneNode(true), curSvg);
+    }
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>"""
     return (
-        f"<!doctype html><html lang='en'><head><meta charset='utf-8'>"
-        f"<meta name='viewport' content='width=device-width,initial-scale=1'>"
-        f"<title>{esc_t} — Worldwide Ad Center</title>"
-        f"<meta property='og:title' content='{esc_t}'>"
-        f"<meta property='og:description' content='{esc_d}'>{og_img_tag}"
-        f"<style>"
-        f"body{{margin:0;background:#000000;color:#ffffff;font-family:system-ui,-apple-system,sans-serif;text-align:center;}}"
-        f".pv-wrap{{max-width:760px;margin:0 auto;padding:14px 18px 4px 18px;box-sizing:border-box;}}"
-        f".pv-card{{background:#000000;border:0.5px solid rgba(226,232,240,0.28);border-radius:14px;padding:18px;margin:14px 0;text-align:center;}}"
-        f".pv-tabs{{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0;}}"
-        f".pv-tab{{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 14px;border-radius:10px;border:0.5px solid #64748b;background:#0f172a;color:#ffffff;text-decoration:none;font-size:14px;}}"
-        f".pv-tab.active{{background:#15803d;border-color:#22c55e;}}"
-        f".pv-inp{{display:block;width:100%;box-sizing:border-box;min-height:54px;margin:10px 0;padding:12px 14px;border-radius:12px;border:1px solid rgba(226,232,240,0.28);background:#020617;color:#ffffff;font-size:16px;text-align:center;text-align-last:center;}}"
-        f".pv-btn{{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 18px;border-radius:10px;border:0.5px solid #22c55e;background:#15803d;color:#ffffff;font-size:15px;cursor:pointer;text-decoration:none;}}"
-        f".pv-muted{{color:#cbd5e1;font-size:13px;line-height:1.5;}}"
-        f"footer a{{color:#2dd4bf;text-decoration:none;margin:0 8px;font-size:13px;}}"
-        f"</style></head><body><div class='pv-wrap'>"
-        f"<div class='pv-card' style='padding:12px 14px;'><div style='display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;'><a href='/' style='display:inline-flex;align-items:center;gap:8px;text-decoration:none;'><svg width='44' height='24' viewBox='0 0 64 32' aria-label='WAC'><circle cx='16' cy='16' r='12' fill='#0ea5e9' stroke='#38bdf8' stroke-width='1.5'/><text x='32' y='21' fill='#ffffff' font-size='13' font-weight='800'>WAC</text></svg><span style='color:#facc15;font-weight:800;font-size:13px;letter-spacing:0.06em;white-space:nowrap;'>WORLDWIDE AD CENTER</span></a><a href='/status' aria-label='Alerts' style='text-decoration:none;font-size:18px;'>🔔</a></div><div style='display:flex;flex-wrap:wrap;gap:6px;justify-content:center;'><a class='pv-tab' style='min-height:38px;padding:0 10px;font-size:12px;' href='/'>🏠 Home</a><a class='pv-tab' style='min-height:38px;padding:0 10px;font-size:12px;' href='/directory'>🔍 Directory</a><a class='pv-tab' style='min-height:38px;padding:0 10px;font-size:12px;' href='/tenders'>🏗️ Tenders</a><a class='pv-tab' style='min-height:38px;padding:0 10px;font-size:12px;' href='/agencies'>🏢 Agencies</a><a class='pv-tab' style='min-height:38px;padding:0 10px;font-size:12px;' href='/advertise'>📢 Advertise</a></div></div><div class='pv-card'><h1 style='display:inline-flex;align-items:center;justify-content:center;'><svg width='20' height='20' viewBox='0 0 24 24' aria-hidden='true' style='vertical-align:middle;margin-right:6px;flex:0 0 20px;'><rect x='9' y='3' width='6' height='11' rx='3' fill='#38bdf8'/><path d='M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8' stroke='#bef264' stroke-width='2' fill='none' stroke-linecap='round'/></svg>People's Voice</h1>"
-        f"<p class='pv-muted'>Your Creativity. Your Identity. Your Opportunity.</p>"
-        f"<div class='pv-tabs'>"
-        f"<a class='pv-tab' data-pv-tab='feed' href='/creators?tab=feed'>Feed</a>"
-        f"<a class='pv-tab' data-pv-tab='publish' href='/creators?tab=publish'>Publish</a>"
-        f"<a class='pv-tab' data-pv-tab='profile' href='/creators?tab=profile'>My Profile</a>"
-        f"<a class='pv-tab' data-pv-tab='market' href='/creators?tab=market'>Market (Preview)</a>"
-        f"</div></div>{inner_html}"
-        f"<div style='display:flex;gap:10px;justify-content:center;margin:16px 0;'>"
-        f"<a class='pv-tab' href='javascript:history.back()'>◀ Back</a>"
-        f"<a class='pv-tab' href='/'>🏠 Main Hub</a></div>"
-        f"<footer><div><a href='/disclaimer'>Read Disclaimer</a><a href='/promise'>Our Promise</a><a href='/about'>About WAC</a></div>"
-        f"<div style='margin-top:6px;'><a href='/ads-policy'>Ads Policy</a><a href='/privacy'>Privacy</a><a href='/terms'>Terms</a></div>"
-        f"<p style='color:#22c55e;margin:12px 0 6px;'>● System: Operational</p>"
-        f"<p style='color:#bef264;text-shadow:0 0 8px rgba(190,242,100,0.55);margin:0;'>&copy; 2026 Worldwide Ad Center (WAC). All rights reserved.</p>"
-        f"<script>fetch('/').then(function(r){{return r.text();}}).then(function(h){{var doc=new DOMParser().parseFromString(h,'text/html');var realSvg=doc.querySelector('a[href="/"] svg');var curSvg=document.querySelector('a[href="/"] svg');if(realSvg&&curSvg&&curSvg.parentNode){{curSvg.parentNode.replaceChild(realSvg.cloneNode(true),curSvg);}}}}).catch(function(){{}});</script><script>(function(){{var t=new URLSearchParams(location.search).get('tab')||'feed';document.querySelectorAll('[data-pv-tab]').forEach(function(a){{if(a.getAttribute('data-pv-tab')===t){{a.classList.add('active');}});}})();</script></footer></div></body></html>"
+        tpl.replace("__TITLE__", esc_t)
+        .replace("__DESC__", esc_d)
+        .replace("__OG_IMG__", og_img_tag)
+        .replace("__BODY__", inner_html)
+        .replace("__ACTIVE_TAB__", html.escape(active_tab or "feed"))
     )
-
 
 @router.get("/creators", response_class=HTMLResponse)
 def creators_hub(
