@@ -6,3 +6,5 @@ psycopg2-binary
 qrcode
 
 deep-translator
+python-multipart
+Pillow
