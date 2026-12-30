@@ -921,7 +921,7 @@
       }
       var pv = ref.cloneNode(true);
       pv.setAttribute("href", "/creators");
-      pv.textContent = "People's Voice";
+      pv.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="margin-right:8px;flex:0 0 18px;"><rect x="9" y="3" width="6" height="11" rx="3" fill="#38bdf8"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" stroke="#bef264" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>People\'s Voice</span>';
       pv.style.setProperty("display", ref.style.display || "flex", "important");
       ref.parentElement.appendChild(pv);
     });

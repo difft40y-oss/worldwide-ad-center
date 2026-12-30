@@ -26,9 +26,9 @@ RESERVED_HANDLES = {
 }
 
 SYNONYM_GROUPS = [
-    ("poem", "kavita", "कविता", "poetry", "verse"),
-    ("hotel", "होटल", "resort", "lodge"),
-    ("tender", "ठेक्का", "bid", "rfp", "procurement"),
+    ("poem", "poetry", "verse", "story"),
+    ("hotel", "resort", "lodge", "hospitality"),
+    ("tender", "bid", "rfp", "procurement"),
 ]
 
 _RATE_BUCKET: dict[str, list[float]] = {}
@@ -197,17 +197,17 @@ def _shell_page(title: str, inner_html: str, og_desc: str = "", og_image: str = 
         f"<meta property='og:description' content='{esc_d}'>{og_img_tag}"
         f"<style>"
         f"body{{margin:0;background:#000000;color:#ffffff;font-family:system-ui,-apple-system,sans-serif;text-align:center;}}"
-        f".pv-wrap{{max-width:760px;margin:0 auto;padding:18px;box-sizing:border-box;}}"
+        f".pv-wrap{{max-width:760px;margin:0 auto;padding:14px 18px 4px 18px;box-sizing:border-box;}}"
         f".pv-card{{background:#000000;border:0.5px solid rgba(226,232,240,0.28);border-radius:14px;padding:18px;margin:14px 0;text-align:center;}}"
         f".pv-tabs{{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0;}}"
         f".pv-tab{{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 14px;border-radius:10px;border:0.5px solid #64748b;background:#0f172a;color:#ffffff;text-decoration:none;font-size:14px;}}"
         f".pv-tab.active{{background:#15803d;border-color:#22c55e;}}"
-        f".pv-inp{{display:block;width:100%;box-sizing:border-box;min-height:48px;margin:8px 0;padding:10px 12px;border-radius:10px;border:0.5px solid rgba(226,232,240,0.3);background:#0f172a;color:#ffffff;font-size:16px;text-align:center;}}"
+        f".pv-inp{{display:block;width:100%;box-sizing:border-box;min-height:54px;margin:10px 0;padding:12px 14px;border-radius:12px;border:1px solid rgba(226,232,240,0.28);background:#020617;color:#ffffff;font-size:16px;text-align:center;text-align-last:center;}}"
         f".pv-btn{{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 18px;border-radius:10px;border:0.5px solid #22c55e;background:#15803d;color:#ffffff;font-size:15px;cursor:pointer;text-decoration:none;}}"
         f".pv-muted{{color:#cbd5e1;font-size:13px;line-height:1.5;}}"
         f"footer a{{color:#2dd4bf;text-decoration:none;margin:0 8px;font-size:13px;}}"
         f"</style></head><body><div class='pv-wrap'>"
-        f"<div class='pv-card' style='padding:12px 14px;'><div style='display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;'><a href='/' style='display:inline-flex;align-items:center;gap:8px;text-decoration:none;'><svg width='44' height='24' viewBox='0 0 64 32' aria-label='WAC'><circle cx='16' cy='16' r='12' fill='#0ea5e9' stroke='#38bdf8' stroke-width='1.5'/><text x='32' y='21' fill='#ffffff' font-size='13' font-weight='800'>WAC</text></svg><span class='wac-brand-title' style='font-size:13px;'>WORLDWIDE AD CENTER</span></a><a href='/status' aria-label='Alerts' style='text-decoration:none;font-size:18px;'>🔔</a></div><div style='display:flex;flex-wrap:wrap;gap:6px;justify-content:center;'><a class='pv-tab' style='min-height:38px;padding:0 10px;font-size:12px;' href='/'>🏠 Home</a><a class='pv-tab' style='min-height:38px;padding:0 10px;font-size:12px;' href='/directory'>🔍 Directory</a><a class='pv-tab' style='min-height:38px;padding:0 10px;font-size:12px;' href='/tenders'>🏗️ Tenders</a><a class='pv-tab' style='min-height:38px;padding:0 10px;font-size:12px;' href='/agencies'>🏢 Agencies</a><a class='pv-tab' style='min-height:38px;padding:0 10px;font-size:12px;' href='/advertise'>📢 Advertise</a></div></div><div class='pv-card'><h1>People's Voice</h1>"
+        f"<div class='pv-card' style='padding:12px 14px;'><div style='display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;'><a href='/' style='display:inline-flex;align-items:center;gap:8px;text-decoration:none;'><svg width='44' height='24' viewBox='0 0 64 32' aria-label='WAC'><circle cx='16' cy='16' r='12' fill='#0ea5e9' stroke='#38bdf8' stroke-width='1.5'/><text x='32' y='21' fill='#ffffff' font-size='13' font-weight='800'>WAC</text></svg><span style='color:#facc15;font-weight:800;font-size:13px;letter-spacing:0.06em;white-space:nowrap;'>WORLDWIDE AD CENTER</span></a><a href='/status' aria-label='Alerts' style='text-decoration:none;font-size:18px;'>🔔</a></div><div style='display:flex;flex-wrap:wrap;gap:6px;justify-content:center;'><a class='pv-tab' style='min-height:38px;padding:0 10px;font-size:12px;' href='/'>🏠 Home</a><a class='pv-tab' style='min-height:38px;padding:0 10px;font-size:12px;' href='/directory'>🔍 Directory</a><a class='pv-tab' style='min-height:38px;padding:0 10px;font-size:12px;' href='/tenders'>🏗️ Tenders</a><a class='pv-tab' style='min-height:38px;padding:0 10px;font-size:12px;' href='/agencies'>🏢 Agencies</a><a class='pv-tab' style='min-height:38px;padding:0 10px;font-size:12px;' href='/advertise'>📢 Advertise</a></div></div><div class='pv-card'><h1 style='display:inline-flex;align-items:center;justify-content:center;'><svg width='20' height='20' viewBox='0 0 24 24' aria-hidden='true' style='vertical-align:middle;margin-right:6px;flex:0 0 20px;'><rect x='9' y='3' width='6' height='11' rx='3' fill='#38bdf8'/><path d='M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8' stroke='#bef264' stroke-width='2' fill='none' stroke-linecap='round'/></svg>People's Voice</h1>"
         f"<p class='pv-muted'>Your Creativity. Your Identity. Your Opportunity.</p>"
         f"<div class='pv-tabs'>"
         f"<a class='pv-tab{ " active" if active_tab == "feed" else "" }' href='/creators?tab=feed'>Feed</a>"
@@ -222,7 +222,7 @@ def _shell_page(title: str, inner_html: str, og_desc: str = "", og_image: str = 
         f"<div style='margin-top:6px;'><a href='/ads-policy'>Ads Policy</a><a href='/privacy'>Privacy</a><a href='/terms'>Terms</a></div>"
         f"<p style='color:#22c55e;margin:12px 0 6px;'>● System: Operational</p>"
         f"<p style='color:#bef264;text-shadow:0 0 8px rgba(190,242,100,0.55);margin:0;'>&copy; 2026 Worldwide Ad Center (WAC). All rights reserved.</p>"
-        f"</footer></div></body></html>"
+        f"<script>fetch('/').then(function(r){{return r.text();}}).then(function(h){{var doc=new DOMParser().parseFromString(h,'text/html');var realSvg=doc.querySelector('a[href="/"] svg');var curSvg=document.querySelector('a[href="/"] svg');if(realSvg&&curSvg&&curSvg.parentNode){{curSvg.parentNode.replaceChild(realSvg.cloneNode(true),curSvg);}}}}).catch(function(){{}});</script></footer></div></body></html>"
     )
 
 
@@ -252,7 +252,7 @@ def creators_hub(
             "<input class='pv-inp' name='category' placeholder='Category (matches WAC 35 sectors)' value='16. Media, News & Publishing'>"
             "<input class='pv-inp' name='tags' placeholder='Tags (comma separated)'>"
             "<select class='pv-inp' name='lang'>"
-            "<option value='en'>English</option><option value='ne'>नेपाली (Nepali)</option>"
+            "<option value='en'>English</option>"
             "<option value='hi'>हिन्दी (Hindi)</option><option value='bn'>বাংলা (Bengali)</option>"
             "<option value='zh'>中文 (Chinese)</option><option value='ja'>日本語 (Japanese)</option>"
             "<option value='ko'>한국어 (Korean)</option><option value='es'>Español</option>"
@@ -278,7 +278,7 @@ def creators_hub(
     elif tab == "market":
         body = (
             "<div class='pv-card'><h2>Creator Market (Draft Preview Only)</h2>"
-            "<p class='pv-muted'>Listing preparation is free. Live checkout, payment collection, and seller payouts remain locked until payment-provider verification, tax/refund rules, and legal review in Nepal are completed. WAC does not guarantee views, reach, or sales.</p>"
+            "<p class='pv-muted'>Listing preparation is free. Live checkout, payment collection, and seller payouts remain locked until payment-provider verification, tax/refund rules, and applicable legal review are completed. WAC does not guarantee views, reach, or sales.</p>"
             "<a class='pv-tab' href='/directory?tab=sectors'>Explore 35 Sectors</a></div>"
         )
     elif tab == "profile":
@@ -323,7 +323,7 @@ def creators_hub(
         search_box = (
             "<form class='pv-card' method='get' action='/creators'>"
             "<input type='hidden' name='tab' value='feed'>"
-            f"<input class='pv-inp' name='q' value='{html.escape(q)}' placeholder='Search कविता / kavita / poem'>"
+            f"<input class='pv-inp' name='q' value='{html.escape(q)}' placeholder='Search poems, stories, topics'>"
             "<button class='pv-btn' type='submit'>Search</button></form>"
         )
         feed_html = "".join(cards) or "<div class='pv-card'><p class='pv-muted'>No approved posts yet. Be the first creator to submit under Publish.</p></div>"
