@@ -6736,6 +6736,18 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
         )
         _ag_note = '<p style="font-size:12px;color:#cbd5e1;text-align:center;margin:10px 0;">All agency partner requests follow Submit for Admin Approval before activation.</p>'
         html_text = html_text.replace("</body>", _ag_note + "</body>", 1) if "</body>" in html_text else html_text + _ag_note
+
+    # WAC_Q95_CREATOR_LICENCE_POLICY
+    if ("Terms of Service" in html_text or "Privacy Policy" in html_text) and 'id="wac-creator-licence"' not in html_text:
+        _cl_box = (
+            '<section id="wac-creator-licence" class="box" style="background:#000000;border:0.5px solid rgba(250,204,21,0.22);border-radius:14px;padding:16px 14px;margin:14px 0;text-align:left;line-height:1.6;">'
+            '<h2 style="margin:0 0 8px;color:#ffffff;font-size:16px;">People&#39;s Voice - Creator Licence &amp; Privacy Rules</h2>'
+            '<p style="margin:0 0 8px;color:#cbd5e1;font-size:13px;">Creators keep full ownership of original text and images submitted to People&#39;s Voice. Submitting content grants Worldwide Ad Center (WAC) only a non-exclusive, royalty-free licence to host, resize, strip EXIF/GPS metadata, review, and display approved posts.</p>'
+            '<p style="margin:0 0 8px;color:#cbd5e1;font-size:13px;">Promotional display opt-in is unchecked by default and may be withdrawn anytime. Account emails and phone numbers are never published on public creator profiles or posts.</p>'
+            '<p style="margin:0;color:#cbd5e1;font-size:13px;">Creators may request removal of published posts via Contact Admin (Complaint/Copyright category), subject to legally required moderation logs, audit entries, and routine backup cycles.</p>'
+            '</section>'
+        )
+        html_text = html_text.replace("</body>", _cl_box + "</body>", 1) if "</body>" in html_text else html_text + _cl_box
     return html_text
 
 def _wac_transform_sheet1_html(html_text: str, req_path: str = "") -> str:
