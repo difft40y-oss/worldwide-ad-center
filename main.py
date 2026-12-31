@@ -3790,16 +3790,6 @@ async def public_status_tracker(id: str = "", db: DBWrapper = Depends(get_db)):
         res_html = f"""<div style="background:#000000;border:0.5px solid #f59e0b;border-radius:10px;padding:12px;margin-top:14px;font-size:13px;color:#fcd34d;">
           No record matched <b>{safe_qid}</b> yet. Check exact ID (e.g., <code>AD-E2F4B3</code>, <code>BID-98001</code>, <code>MSG-5669E1</code>).
         </div>"""
-    lookup_box = (
-        '<div class="box" style="background:#000000;border:0.5px solid rgba(250,204,21,0.22);border-radius:14px;padding:16px 14px;margin:12px 0;text-align:center;">'
-        '<h2 style="margin:0 0 8px;color:#ffffff;font-size:17px;">Track Application, Ad, Bid or Message ID</h2>'
-        '<form method="get" action="/status" style="display:block;margin:0;">'
-        '<input type="text" name="id" placeholder="Enter ID (e.g. AD-, BID-, MSG-, BLK-)" '
-        'style="display:block;width:100%;box-sizing:border-box;min-height:52px;margin:8px 0;padding:10px 12px;border-radius:10px;border:0.5px solid rgba(226,232,240,0.28);background:#000000;color:#ffffff;font-size:16px;text-align:center;">'
-        '<button type="submit" style="display:flex;width:100%;align-items:center;justify-content:center;min-height:52px;border-radius:10px;border:0.5px solid #22c55e;background:#000000;color:#ffffff;font-size:15px;cursor:pointer;">Check Status</button>'
-        '</form></div>'
-    )
-    res_html = lookup_box + res_html
 
     return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;background:#f8fafc;color:#cbd5e1;padding:16px;line-height:1.5}}.box{{background:#ffffff;padding:16px;border-radius:12px;margin-bottom:14px;border:1px solid #334155}}h2,h3{{color:#fff;margin-top:0}}input{{width:100%;padding:12px;margin:6px 0 10px 0;border-radius:8px;border:1px solid #38bdf8;background:#f8fafc;color:#fff;box-sizing:border-box;font-size:14px}}.btn{{width:100%;padding:12px;background:#0d9488;color:#0f172a;border:none;border-radius:8px;font-weight:bold;font-size:13px;cursor:pointer}}</style></head>
     <body>{render_nav("Public Status & Verification Tracker", "Home / Track Status")}
@@ -6659,7 +6649,7 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
                 if _end_pos == -1:
                     break
                 _slice = html_text[_search_from:_end_pos]
-                if "View Official Source" in _slice or "OFFICIAL NOTICE" in _slice:
+                if ("View Official Source" in _slice or "OFFICIAL NOTICE" in _slice) and "<form" not in _slice and "<input" not in _slice:
                     _chosen_start = _search_from
                     _chosen_end = _end_pos
                     break
