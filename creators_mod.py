@@ -271,7 +271,7 @@ footer a,footer a:link,footer a:visited,footer a:hover{color:#2dd4bf !important;
       <span role="link" tabindex="0" onclick="location.href=\'/privacy\'" style="color:#2dd4bf;font-size:13px;white-space:nowrap;cursor:pointer;text-decoration:none;">Privacy</span>
       <span role="link" tabindex="0" onclick="location.href=\'/terms\'" style="color:#2dd4bf;font-size:13px;white-space:nowrap;cursor:pointer;text-decoration:none;">Terms</span>
     </div>
-    <p style="color:#22c55e;margin:18px 0 8px;">● System: Operational</p>
+    <p style="color:#22c55e;margin:24px 0 8px;">● System: Operational</p>
     <p style="color:#bef264;text-shadow:0 0 8px rgba(190,242,100,0.55);margin:0;">&copy; 2026 Worldwide Ad Center (WAC).<br>All rights reserved.</p>
   </footer>
 </div>
