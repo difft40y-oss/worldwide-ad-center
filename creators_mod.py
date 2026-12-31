@@ -209,7 +209,7 @@ html,body{margin:0;background:#000000;color:#ffffff;font-family:system-ui,-apple
 .pv-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 2px;}
 .pv-tab{display:flex;width:100%;align-items:center;justify-content:center;min-height:48px;padding:0 10px;border-radius:10px;border:0.5px solid rgba(226,232,240,0.22);background:#000000;color:#ffffff;text-decoration:none;font-size:14px;white-space:nowrap;box-sizing:border-box;}
 .pv-tab.active{border-color:#22c55e;box-shadow:inset 0 0 0 0.5px #22c55e;}
-.pv-inp{display:block;width:100%;box-sizing:border-box;min-height:52px;margin:10px 0;padding:12px 14px;border-radius:10px;border:0.5px solid rgba(226,232,240,0.22);background:#000000;color:#ffffff;font-size:15px;text-align:center;text-align-last:center;}
+.pv-inp{font-family:inherit;display:block;width:100%;box-sizing:border-box;min-height:52px;margin:10px 0;padding:12px 14px;border-radius:10px;border:0.5px solid rgba(226,232,240,0.22);background:#000000;color:#ffffff;font-size:15px;text-align:center;text-align-last:center;}
 .pv-btn{display:flex;width:100%;align-items:center;justify-content:center;min-height:50px;padding:0 18px;border-radius:10px;border:0.5px solid rgba(226,232,240,0.28);background:#000000;color:#ffffff;font-size:14px;cursor:pointer;text-decoration:none;box-sizing:border-box;}
 .pv-muted{color:#cbd5e1;font-size:13px;line-height:1.5;}
 footer a,footer a:link,footer a:visited,footer a:hover{color:#2dd4bf !important;text-decoration:none !important;text-decoration-line:none !important;border-bottom:0 !important;font-size:13px;white-space:nowrap;}
@@ -264,14 +264,14 @@ footer a,footer a:link,footer a:visited,footer a:hover{color:#2dd4bf !important;
   </div>
   <footer class="pv-card" style="padding:14px 10px;">
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 4px;align-items:center;justify-items:center;">
-      <a href="/disclaimer" style="color:#2dd4bf;text-decoration:none;border:0;box-shadow:none;display:inline-block;">Read Disclaimer</a>
-      <a href="/promise" style="color:#2dd4bf;text-decoration:none;border:0;box-shadow:none;display:inline-block;">Our Promise</a>
-      <a href="/about" style="color:#2dd4bf;text-decoration:none;border:0;box-shadow:none;display:inline-block;">About WAC</a>
-      <a href="/ads-policy" style="color:#2dd4bf;text-decoration:none;border:0;box-shadow:none;display:inline-block;">Ads Policy</a>
-      <a href="/privacy" style="color:#2dd4bf;text-decoration:none;border:0;box-shadow:none;display:inline-block;">Privacy</a>
-      <a href="/terms" style="color:#2dd4bf;text-decoration:none;border:0;box-shadow:none;display:inline-block;">Terms</a>
+      <span role="link" tabindex="0" onclick="location.href=\'/disclaimer\'" style="color:#2dd4bf;font-size:13px;white-space:nowrap;cursor:pointer;text-decoration:none;">Read Disclaimer</span>
+      <span role="link" tabindex="0" onclick="location.href=\'/promise\'" style="color:#2dd4bf;font-size:13px;white-space:nowrap;cursor:pointer;text-decoration:none;">Our Promise</span>
+      <span role="link" tabindex="0" onclick="location.href=\'/about\'" style="color:#2dd4bf;font-size:13px;white-space:nowrap;cursor:pointer;text-decoration:none;">About WAC</span>
+      <span role="link" tabindex="0" onclick="location.href=\'/ads-policy\'" style="color:#2dd4bf;font-size:13px;white-space:nowrap;cursor:pointer;text-decoration:none;">Ads Policy</span>
+      <span role="link" tabindex="0" onclick="location.href=\'/privacy\'" style="color:#2dd4bf;font-size:13px;white-space:nowrap;cursor:pointer;text-decoration:none;">Privacy</span>
+      <span role="link" tabindex="0" onclick="location.href=\'/terms\'" style="color:#2dd4bf;font-size:13px;white-space:nowrap;cursor:pointer;text-decoration:none;">Terms</span>
     </div>
-    <p style="color:#22c55e;margin:12px 0 6px;">● System: Operational</p>
+    <p style="color:#22c55e;margin:18px 0 8px;">● System: Operational</p>
     <p style="color:#bef264;text-shadow:0 0 8px rgba(190,242,100,0.55);margin:0;">&copy; 2026 Worldwide Ad Center (WAC).<br>All rights reserved.</p>
   </footer>
 </div>
@@ -350,6 +350,29 @@ footer a,footer a:link,footer a:visited,footer a:hover{color:#2dd4bf !important;
         ["Hiring & Brand Ambassadors", "/careers"],
         ["People's Voice", "/creators"]
       ]);
+    };
+  }
+
+  var flb = document.getElementById("pvFormLangBtn");
+  var flv = document.getElementById("pvLangVal");
+  if (flb && flv) {
+    flb.onclick = function () {
+      var opts = [
+        ["English", "en"], ["हिन्दी (Hindi)", "hi"], ["বাংলা (Bengali)", "bn"],
+        ["中文 (Chinese)", "zh"], ["日本語 (Japanese)", "ja"], ["한국어 (Korean)", "ko"],
+        ["Español", "es"], ["العربية (Arabic)", "ar"], ["Nederlands", "nl"],
+        ["Français", "fr"], ["Русский", "ru"], ["Deutsch", "de"], ["Português", "pt"]
+      ];
+      openPvSheet(opts.map(function (o) { return [o[0], "#" + o[1]]; }));
+      document.querySelectorAll("#pvSheet a").forEach(function (a, i) {
+        a.onclick = function (ev) {
+          ev.preventDefault();
+          flv.value = opts[i][1];
+          flb.textContent = opts[i][0];
+          var sh = document.getElementById("pvSheet");
+          if (sh) { sh.remove(); }
+        };
+      });
     };
   }
 })();
