@@ -1012,26 +1012,52 @@
   setTimeout(seatMergedTabsAfterControls, 450);
 })();
 
-
 /* WAC_CENTER_THREE_DOT_DRAWER */
 (function () {
-  function centerThreeDotPopup() {
-    document.querySelectorAll("div, nav").forEach(function (el) {
-      var cs = window.getComputedStyle(el);
-      if (cs.position !== "fixed" && cs.position !== "absolute") {
+  function matchStatusAndDrawerStyle() {
+    var bar = document.getElementById("wac-merged-tabs");
+    if (bar) {
+      bar.querySelectorAll("a, button").forEach(function (btn) {
+        var isActive = btn.classList.contains("active") || btn.getAttribute("aria-selected") === "true";
+        btn.style.setProperty("background", "#000000", "important");
+        btn.style.setProperty("background-color", "#000000", "important");
+        btn.style.setProperty("color", "#ffffff", "important");
+        btn.style.setProperty(
+          "border",
+          isActive ? "0.5px solid #22c55e" : "0.5px solid rgba(226, 232, 240, 0.22)",
+          "important"
+        );
+      });
+    }
+
+    document.querySelectorAll("a").forEach(function (a) {
+      if ((a.textContent || "").indexOf("Brands, Grants & Outreach") === -1) {
         return;
       }
-      var tx = el.textContent || "";
-      if (tx.indexOf("Brands, Grants & Outreach") !== -1 && tx.indexOf("People's Voice") !== -1) {
-        el.style.setProperty("left", "50%", "important");
-        el.style.setProperty("right", "auto", "important");
-        el.style.setProperty("transform", "translateX(-50%)", "important");
-        el.style.setProperty("width", "calc(100vw - 44px)", "important");
-        el.style.setProperty("max-width", "310px", "important");
+      var panel = a.parentElement;
+      while (panel && panel !== document.body) {
+        var cs = window.getComputedStyle(panel);
+        if (cs.position === "fixed" || cs.position === "absolute") {
+          panel.style.setProperty("position", "fixed", "important");
+          panel.style.setProperty("top", "50%", "important");
+          panel.style.setProperty("left", "50%", "important");
+          panel.style.setProperty("right", "auto", "important");
+          panel.style.setProperty("bottom", "auto", "important");
+          panel.style.setProperty("transform", "translate(-50%, -50%)", "important");
+          panel.style.setProperty("width", "calc(100vw - 44px)", "important");
+          panel.style.setProperty("max-width", "310px", "important");
+          panel.style.setProperty("box-sizing", "border-box", "important");
+          break;
+        }
+        panel = panel.parentElement;
       }
     });
   }
+
+  matchStatusAndDrawerStyle();
+  setTimeout(matchStatusAndDrawerStyle, 150);
   document.addEventListener("click", function () {
-    setTimeout(centerThreeDotPopup, 20);
+    setTimeout(matchStatusAndDrawerStyle, 10);
+    setTimeout(matchStatusAndDrawerStyle, 80);
   });
 })();
