@@ -6703,6 +6703,19 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
             _status_lookup_card + "Enter a valid ID (AD, BID, MSG, or BLK) above to verify status.",
             1,
         )
+
+    # WAC_GUARANTEED_STATUS_FORM_BODY
+    if 'name="id"' not in html_text and ("Public Status" in html_text or "Track Status" in html_text):
+        _st_card = (
+            '<div class="box" style="background:#000000;border:0.5px solid rgba(250,204,21,0.22);border-radius:14px;padding:16px 14px;margin:12px 0;text-align:center;">'
+            '<h2 style="margin:0 0 8px;color:#ffffff;font-size:17px;">Track Ad, Tender, or Message ID</h2>'
+            '<form method="get" action="/status" style="margin:0;">'
+            '<input type="text" name="id" autocomplete="off" placeholder="Enter ID (e.g. AD-, BID-, MSG-, BLK-)" required '
+            'style="display:block;width:100%;box-sizing:border-box;min-height:52px;margin:8px 0;padding:10px 12px;border-radius:10px;border:0.5px solid rgba(226,232,240,0.28);background:#000000;color:#ffffff;font-size:16px;text-align:center;outline:none;">'
+            '<button type="submit" style="display:flex;width:100%;align-items:center;justify-content:center;min-height:52px;border-radius:10px;border:0.5px solid #22c55e;background:#000000;color:#ffffff;font-size:15px;cursor:pointer;">Check Status</button>'
+            '</form></div>'
+        )
+        html_text = html_text.replace("</body>", _st_card + "</body>", 1) if "</body>" in html_text else html_text + _st_card
     return html_text
 
 def _wac_transform_sheet1_html(html_text: str, req_path: str = "") -> str:
