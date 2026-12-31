@@ -440,6 +440,14 @@ def creators_hub(
         body = (
             "<div class='pv-card'><h2>Creator Market (Draft Preview Only)</h2>"
             "<p class='pv-muted'>Listing preparation is free. Live checkout, payment collection, and seller payouts remain locked until payment-provider verification, tax/refund rules, and applicable legal review are completed. WAC does not guarantee views, reach, or sales.</p>"
+            "<ul style='text-align:left;font-size:13px;color:#cbd5e1;line-height:1.55;padding-left:18px;margin:12px 0;'>"
+            "<li><strong>Approval &amp; seller check:</strong> Only Admin-verified creators with approved listings can sell here.</li>"
+            "<li><strong>Price &amp; payment:</strong> Shown in USD master pricing ($XX.XX USD, matching €XX.XX EUR reference) with fees listed upfront; payments use approved third-party channels only.</li>"
+            "<li><strong>7-day confirmation window:</strong> After delivery proof is uploaded, you have 7 days (168 hours, UTC) to confirm receipt or open a dispute before finance review.</li>"
+            "<li><strong>Disputes &amp; refunds:</strong> If an item is not delivered, differs from the approved listing, or infringes copyright, open a dispute within 7 days and upload evidence within 72 hours (UTC). Delivered digital files matching the preview are non-refundable unless corrupted or misdescribed.</li>"
+            "<li><strong>Privacy:</strong> Private emails and phone numbers stay hidden; order progress uses your ORD- ID on /status.</li>"
+            "</ul>"
+            "<button type='button' class='pv-btn' disabled aria-disabled='true' style='opacity:0.55;cursor:not-allowed;margin-bottom:10px;'>Checkout Locked (Pending Legal Review)</button>"
             "<a class='pv-tab' href='/directory?tab=sectors'>Explore 35 Sectors</a></div>"
         )
     elif tab == "profile":
