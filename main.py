@@ -6726,6 +6726,16 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
             '</form></div>'
         )
         html_text = html_text.replace("</body>", _st_card + "</body>", 1) if "</body>" in html_text else html_text + _st_card
+
+    # WAC_AGENCIES_APPROVAL_NOTE
+    if "Active Client Brands (e.g. 5)" in html_text and "Submit for Admin Approval" not in html_text:
+        html_text = html_text.replace(
+            "Active Client Brands (e.g. 5)",
+            "Active Client Brands (e.g. 5)",
+            1,
+        )
+        _ag_note = '<p style="font-size:12px;color:#cbd5e1;text-align:center;margin:10px 0;">All agency partner requests follow Submit for Admin Approval before activation.</p>'
+        html_text = html_text.replace("</body>", _ag_note + "</body>", 1) if "</body>" in html_text else html_text + _ag_note
     return html_text
 
 def _wac_transform_sheet1_html(html_text: str, req_path: str = "") -> str:
