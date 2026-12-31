@@ -5882,7 +5882,8 @@ async def publishers_phase2_waitlist():
     </div>{FOOTER}</div></body></html>"""
 
 @app.get("/contact", response_class=HTMLResponse)
-async def dedicated_contact_page():
+async def dedicated_contact_page(type: str = "general"):
+    _t = (type or "general").strip().lower()
     return f"""<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="Contact Worldwide Ad Center Admin Desk."><title>Contact Admin | Worldwide Ad Center</title><style>
     html,body{{max-width:100%;overflow-x:hidden;}}body{{font-family:sans-serif;padding:14px;line-height:1.55}}
     .wrap{{max-width:1200px;margin:0 auto;padding:10px 0}}.box{{background:#fff;padding:18px;border-radius:14px;margin-bottom:18px;border:1px solid #cbd5e1}}
@@ -5895,8 +5896,16 @@ async def dedicated_contact_page():
       <input id="cName" placeholder="Full Name">
       <label style="font-size:12px;font-weight:bold;">2. Contact Email *</label>
       <input id="cContact" placeholder="you@example.com">
+      <label style="font-size:12px;font-weight:bold;">Category *</label>
+      <select id="cType" style="width:100%;box-sizing:border-box;padding:11px;margin:6px 0 12px 0;border-radius:9px;font-size:13px;border:1px solid #cbd5e1;background:#000000;color:#ffffff;">
+        <option value="general" {"selected" if _t == "general" else ""}>General</option>
+        <option value="agency" {"selected" if _t == "agency" else ""}>Agency</option>
+        <option value="partnership" {"selected" if _t == "partnership" else ""}>Partnership</option>
+        <option value="complaint" {"selected" if _t == "complaint" else ""}>Complaint</option>
+        <option value="suggestion" {"selected" if _t == "suggestion" else ""}>Suggestion</option>
+      </select>
       <label style="font-size:12px;font-weight:bold;">3. Subject *</label>
-      <input id="cSubj" placeholder="Campaign / Billing / Tender Inquiry">
+      <input id="cSubj" placeholder="Campaign / Billing / Tender Inquiry (returns MSG- Ref ID)">
       <label style="font-size:12px;font-weight:bold;">4. Message *</label>
       <textarea id="cMsg" rows="4" placeholder="Write your message to Admin..."></textarea>
       <button type="button" class="wac-btn-primary" onclick="submitContact()">Send Message</button>
@@ -5907,7 +5916,8 @@ async def dedicated_contact_page():
         const payload = {{
           name: document.getElementById('cName').value.trim(),
           contact: document.getElementById('cContact').value.trim(),
-          subject: document.getElementById('cSubj').value.trim(),
+          category: document.getElementById('cType').value,
+          subject: '[' + document.getElementById('cType').value.toUpperCase() + '] ' + document.getElementById('cSubj').value.trim(),
           message: document.getElementById('cMsg').value.trim()
         }};
         const r = await fetch('/api/v1/contact/send', {{method:'POST', headers:{{'Content-Type':'application/json'}}, body:JSON.stringify(payload)}});
