@@ -4623,10 +4623,16 @@ async def export_ledger_csv(pin: str = "", db: DBWrapper = Depends(get_db)):
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerow(["Record_Type", "ID", "Title_or_Campaign", "Amount_or_Metric", "Status_or_Ref"])
-    for r in db.execute("SELECT id, headline, active FROM ad_campaigns").fetchall():
-        w.writerow(["AD_CAMPAIGN", r[0], r[1], "2.50 USD ($)/click", "Active" if r[2] == 1 else "Paused"])
-    for r in db.execute("SELECT tender_id, title, region, approved FROM tenders").fetchall():
-        w.writerow(["GLOBAL_TENDER", r[0], r[1], r[2], "Published" if r[3] == 1 else "Pending"])
+    for _kind, _sql in (
+        ("AD_CAMPAIGN", "SELECT * FROM ad_campaigns"),
+        ("GLOBAL_TENDER", "SELECT * FROM tenders"),
+    ):
+        try:
+            for r in db.execute(_sql).fetchall():
+                w.writerow([_kind, r[0] if len(r)>0 else "", r[1] if len(r)>1 else "", r[2] if len(r)>2 else "", r[3] if len(r)>3 else ""])
+        except Exception:
+            try: db.rollback()
+            except Exception: pass
     try:
         for r in db.execute("SELECT * FROM deposits").fetchall():
             w.writerow(["DEPOSIT_RECEIPT", r[0] if len(r)>0 else "", r[1] if len(r)>1 else "", r[2] if len(r)>2 else "", r[3] if len(r)>3 else "Recorded"])
@@ -6796,4 +6802,34 @@ async def _wac_permissions_policy_mw(request, call_next):
     resp = await call_next(request)
     if 'permissions-policy' not in {k.lower() for k in resp.headers.keys()}:
         resp.headers['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()'
+    return resp
+
+
+# WAC_INCLUDE_CREATORS_IN_BACKUP_JSON
+@app.middleware("http")
+async def _wac_append_creators_backup_mw(request, call_next):
+    resp = await call_next(request)
+    if request.url.path == "/api/v1/backup.json" and resp.status_code == 200:
+        import json as _j, os as _os, sqlite3 as _sq
+        from fastapi.responses import Response as _Resp
+        chunks = [b async for b in resp.body_iterator]
+        raw = b"".join(chunks).decode("utf-8", "ignore")
+        try:
+            payload = _j.loads(raw)
+            tables = payload.setdefault("tables", {})
+            cpath = _os.environ.get("WAC_CREATORS_DB", "wac_creators.db")
+            if _os.path.exists(cpath):
+                con = _sq.connect(cpath)
+                con.row_factory = _sq.Row
+                for _t in ("creator_profiles", "creator_posts", "creator_reports", "creator_audit_log"):
+                    try:
+                        tables[_t] = [dict(r) for r in con.execute(f'SELECT * FROM "{_t}"').fetchall()]
+                    except Exception:
+                        tables[_t] = []
+                con.close()
+            raw = _j.dumps(payload)
+        except Exception:
+            pass
+        hdrs = {k: v for k, v in resp.headers.items() if k.lower() != "content-length"}
+        return _Resp(content=raw, status_code=200, headers=hdrs, media_type="application/json")
     return resp
