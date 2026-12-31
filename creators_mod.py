@@ -209,7 +209,7 @@ html,body{margin:0;background:#000000;color:#ffffff;font-family:system-ui,-apple
 .pv-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 2px;}
 .pv-tab{display:flex;width:100%;align-items:center;justify-content:center;min-height:48px;padding:0 10px;border-radius:10px;border:0.5px solid rgba(226,232,240,0.22);background:#000000;color:#ffffff;text-decoration:none;font-size:14px;white-space:nowrap;box-sizing:border-box;}
 .pv-tab.active{border-color:#22c55e;box-shadow:inset 0 0 0 0.5px #22c55e;}
-.pv-inp{font-family:inherit;display:block;width:100%;box-sizing:border-box;min-height:52px;margin:10px 0;padding:12px 14px;border-radius:10px;border:0.5px solid rgba(226,232,240,0.22);background:#000000;color:#ffffff;font-size:15px;text-align:center;text-align-last:center;}
+.pv-inp{font-family:inherit;outline:none;resize:none;display:block;width:100%;box-sizing:border-box;min-height:52px;margin:10px 0;padding:12px 14px;border-radius:10px;border:0.5px solid rgba(226,232,240,0.22);background:#000000;color:#ffffff;font-size:15px;text-align:center;text-align-last:center;}
 .pv-btn{display:flex;width:100%;align-items:center;justify-content:center;min-height:50px;padding:0 18px;border-radius:10px;border:0.5px solid rgba(226,232,240,0.28);background:#000000;color:#ffffff;font-size:14px;cursor:pointer;text-decoration:none;box-sizing:border-box;}
 .pv-muted{color:#cbd5e1;font-size:13px;line-height:1.5;}
 footer a,footer a:link,footer a:visited,footer a:hover{color:#2dd4bf !important;text-decoration:none !important;text-decoration-line:none !important;border-bottom:0 !important;font-size:13px;white-space:nowrap;}
@@ -484,7 +484,7 @@ def creators_hub(
         search_box = (
             "<form class='pv-card' method='get' action='/creators'>"
             "<input type='hidden' name='tab' value='feed'>"
-            f"<input class='pv-inp' name='q' value='{html.escape(q)}' placeholder='Search poems, stories, topics'>"
+            f"<input class='pv-inp' name='q' autocomplete='off' value='{html.escape(q)}' placeholder='Search poems, stories, topics'>"
             "<button class='pv-btn' type='submit'>Search</button></form>"
         )
         feed_html = "".join(cards) or "<div class='pv-card'><p class='pv-muted'>No approved posts yet. Be the first creator to submit under Publish.</p></div>"
