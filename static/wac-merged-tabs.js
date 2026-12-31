@@ -1011,3 +1011,27 @@
   setTimeout(seatMergedTabsAfterControls, 150);
   setTimeout(seatMergedTabsAfterControls, 450);
 })();
+
+
+/* WAC_CENTER_THREE_DOT_DRAWER */
+(function () {
+  function centerThreeDotPopup() {
+    document.querySelectorAll("div, nav").forEach(function (el) {
+      var cs = window.getComputedStyle(el);
+      if (cs.position !== "fixed" && cs.position !== "absolute") {
+        return;
+      }
+      var tx = el.textContent || "";
+      if (tx.indexOf("Brands, Grants & Outreach") !== -1 && tx.indexOf("People's Voice") !== -1) {
+        el.style.setProperty("left", "50%", "important");
+        el.style.setProperty("right", "auto", "important");
+        el.style.setProperty("transform", "translateX(-50%)", "important");
+        el.style.setProperty("width", "calc(100vw - 44px)", "important");
+        el.style.setProperty("max-width", "310px", "important");
+      }
+    });
+  }
+  document.addEventListener("click", function () {
+    setTimeout(centerThreeDotPopup, 20);
+  });
+})();
