@@ -293,7 +293,7 @@ footer a,footer a:link,footer a:visited,footer a:hover{color:#2dd4bf !important;
           <circle cx="16" cy="16" r="12" fill="#0ea5e9" stroke="#38bdf8" stroke-width="1.5"/>
           <text x="32" y="21" fill="#ffffff" font-size="13" font-weight="800">WAC</text>
         </svg>
-        <a href="/" style="text-decoration:none;"><span class="pv-brand-title">WORLDWIDE AD CENTER</span></a>
+        <span class="pv-brand-title">WORLDWIDE AD CENTER</span>
       </a>
       <a href="/status" aria-label="Alerts" style="text-decoration:none;font-size:18px;">🔔</a>
     </div>
