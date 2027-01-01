@@ -461,9 +461,12 @@ def creators_hub(
     q: str = Query(""),
     lang: str = Query(""),
     category: str = Query(""),
+    talent_type: str = Query(""),
     page: int = Query(1, ge=1),
 ):
     init_creators_db()
+    ensure_talent_columns()
+    ensure_talent_columns()
     tab = tab if tab in ("feed", "publish", "profile", "market") else "feed"
     if tab == "publish":
         body = (
@@ -571,6 +574,7 @@ def creators_hub(
 @router.get("/creators/@{handle}", response_class=HTMLResponse)
 def creator_profile_page(handle: str):
     init_creators_db()
+    ensure_talent_columns()
     clean_h = handle.strip().lower().lstrip("@")
     with _conn() as con:
         prof = con.execute("SELECT * FROM creator_profiles WHERE handle = ?", (clean_h,)).fetchone()
@@ -597,6 +601,7 @@ def creator_profile_page(handle: str):
 @router.get("/creators/p/{post_id}", response_class=HTMLResponse)
 def creator_single_post(post_id: int):
     init_creators_db()
+    ensure_talent_columns()
     with _conn() as con:
         row = con.execute(
             "SELECT p.*, c.handle, c.display_name FROM creator_posts p "
@@ -630,6 +635,8 @@ async def api_create_creator_post(
     title: str = Form(...),
     body: str = Form(...),
     category: str = Form("16. Media, News & Publishing"),
+    talent_type: str = Form("Other Talent"),
+    location: str = Form(""),
     tags: str = Form(""),
     lang: str = Form("en"),
     source_url: str = Form(""),
@@ -637,6 +644,7 @@ async def api_create_creator_post(
     image: Optional[UploadFile] = File(None),
 ):
     init_creators_db()
+    ensure_talent_columns()
     client_ip = request.client.host if request.client else "unknown"
     _rate_limit(f"post:{client_ip}", max_hits=10, window_s=60)
 
@@ -661,19 +669,22 @@ async def api_create_creator_post(
             (user_key, clean_h, display_name.strip()[:80], mode, now),
         )
         cur = con.execute(
-            "INSERT INTO creator_posts (user_key, title, body, category, tags, lang, media_path, media_meta_json, source_url, promo_opt_in, status, created_at, updated_at) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)",
+            "INSERT INTO creator_posts (user_key, title, body, category, talent_type, location, tags, lang, media_path, media_meta_json, source_url, promo_opt_in, status, created_at, updated_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 user_key,
                 title.strip()[:140],
                 body.strip()[:4000],
                 category.strip()[:80],
+                (talent_type.strip() if talent_type.strip() in TALENT_TYPES else "Other Talent"),
+                location.strip()[:120],
                 tags.strip()[:200],
                 lang.strip()[:8] or "en",
                 media_path,
                 json.dumps(media_meta),
                 safe_src,
                 1 if int(promo_opt_in or 0) == 1 else 0,
+                "pending" if talent_type.strip() in PENDING_ONLY_TALENT_TYPES else "approved",
                 now,
                 now,
             ),
@@ -709,6 +720,7 @@ def api_admin_creators_queue(
     x_staff_role: str = Header("admin"),
 ):
     init_creators_db()
+    ensure_talent_columns()
     _check_admin_or_mod(x_admin_pin, x_staff_role)
     with _conn() as con:
         pending = [dict(r) for r in con.execute("SELECT * FROM creator_posts WHERE status = 'pending' ORDER BY created_at ASC").fetchall()]
@@ -725,6 +737,7 @@ def api_admin_creators_decision(
     x_staff_role: str = Header("admin"),
 ):
     init_creators_db()
+    ensure_talent_columns()
     role = _verify_staff_role(x_admin_pin, x_staff_role, scope="moderation")
     if status not in ("approved", "rejected", "correction_posted", "unpublished"):
         raise HTTPException(status_code=400, detail="Invalid moderation status.")
@@ -799,7 +812,7 @@ def _pv_inject_talent_ui_html(html_out: str) -> str:
         'var DRAFT_KEY="wac_pv_talent_draft_v1";'
         'var DEFAULT_PH="Share your talent with the world: write your thesis, research, skill, technique, experience, analysis, investigation, tip, story, poem, song, invention, contribution, tour experience, or useful public information...";'
         'function mount(){'
-        'var form=document.querySelector(\'form[action*="/api/v1/creators/posts"]\');'
+        'var form=document.querySelector(\'#pvForm, form[action*="/api/v1/creators/posts"]\');'
         'if(!form||form.dataset.pvTalentWired==="1"){return;}'
         'form.dataset.pvTalentWired="1";'
         'var h2=document.querySelector("h1,h2");'
