@@ -565,7 +565,7 @@ def creators_hub(
         )
         feed_html = "".join(cards) or "<div class='pv-card'><p class='pv-muted'>No approved posts yet. Be the first creator to submit under Publish.</p></div>"
         body = search_box + feed_html
-    return _shell_page("People's Voice", body, active_tab=tab)
+    return _pv_inject_talent_ui_html(_shell_page("People's Voice", body, active_tab=tab))
 
 
 @router.get("/creators/@{handle}", response_class=HTMLResponse)
