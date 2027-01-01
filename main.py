@@ -6817,17 +6817,37 @@ async def _wac_append_creators_backup_mw(request, call_next):
         try:
             payload = _j.loads(raw)
             tables = payload.setdefault("tables", {})
-            cpath = _os.environ.get("WAC_CREATORS_DB", "wac_creators.db")
-            if _os.path.exists(cpath):
-                con = _sq.connect(cpath)
-                con.row_factory = _sq.Row
-                for _t in ("creator_profiles", "creator_posts", "creator_reports", "creator_audit_log"):
-                    try:
-                        tables[_t] = [dict(r) for r in con.execute(f'SELECT * FROM "{_t}"').fetchall()]
-                    except Exception:
-                        tables[_t] = []
-                con.close()
-            raw = _j.dumps(payload)
+            _ctables = ("creator_profiles", "creator_posts", "creator_reports", "creator_audit_log")
+            _dsn = _os.environ.get("DATABASE_URL", "").strip()
+            if _dsn.startswith("postgres://"):
+                _dsn = "postgresql://" + _dsn[len("postgres://"):]
+            if _dsn.startswith("postgresql://"):
+                import psycopg2 as _pg
+                from psycopg2.extras import RealDictCursor as _RDC
+                _con = _pg.connect(_dsn, cursor_factory=_RDC)
+                try:
+                    _cur = _con.cursor()
+                    for _t in _ctables:
+                        try:
+                            _cur.execute(f'SELECT * FROM "{_t}"')
+                            tables[_t] = [dict(r) for r in _cur.fetchall()]
+                        except Exception:
+                            _con.rollback()
+                            tables[_t] = []
+                finally:
+                    _con.close()
+            else:
+                cpath = _os.environ.get("WAC_CREATORS_DB", "wac_creators.db")
+                if _os.path.exists(cpath):
+                    con = _sq.connect(cpath)
+                    con.row_factory = _sq.Row
+                    for _t in _ctables:
+                        try:
+                            tables[_t] = [dict(r) for r in con.execute(f'SELECT * FROM "{_t}"').fetchall()]
+                        except Exception:
+                            tables[_t] = []
+                    con.close()
+            raw = _j.dumps(payload, default=str)
         except Exception:
             pass
         hdrs = {k: v for k, v in resp.headers.items() if k.lower() != "content-length"}
