@@ -885,3 +885,46 @@ def _pv_inject_talent_ui_html(html_out: str) -> str:
         '</script>'
     )
     return html_out.replace("</body>", ui_snippet + "</body>", 1) if "</body>" in html_out else html_out + ui_snippet
+
+
+# WAC_PV_FEED_TALENT_FILTER_V1
+_orig_pv_inject = _pv_inject_talent_ui_html
+def _pv_inject_talent_ui_html(html_out: str) -> str:
+    out = _orig_pv_inject(html_out)
+    if 'id="pv-feed-talent-filter-js"' in out:
+        return out
+    import json as _json
+    types_js = _json.dumps(TALENT_TYPES)
+    snippet = (
+        '<script id="pv-feed-talent-filter-js">'
+        '(function(){'
+        'var TYPES=' + types_js + ';'
+        'function mountFeedFilter(){'
+        'var params=new URLSearchParams(location.search);'
+        'var tab=params.get("tab")||"feed";'
+        'if(tab!=="feed"){return;}'
+        'var filterForm=document.querySelector(\'form[action="/creators"], form[method="get"]\');'
+        'if(!filterForm||filterForm.querySelector(\'select[name="talent_type"]\')){return;}'
+        'var sel=document.createElement("select");'
+        'sel.name="talent_type";'
+        'sel.id="pv-filter-talent";'
+        'sel.style.cssText="width:100%;box-sizing:border-box;padding:10px;margin:6px 0;border-radius:9px;background:#000000;color:#ffffff;border:0.5px solid rgba(226,232,240,0.28);font-size:13px;";'
+        'var allOpt=document.createElement("option");'
+        'allOpt.value="";allOpt.textContent="All Talent Types (31)";'
+        'sel.appendChild(allOpt);'
+        'var cur=params.get("talent_type")||"";'
+        'TYPES.forEach(function(t){'
+        'var o=document.createElement("option");'
+        'o.value=t;o.textContent=t;'
+        'if(cur===t){o.selected=true;}'
+        'sel.appendChild(o);'
+        '});'
+        'var catEl=filterForm.querySelector(\'select[name="category"], input[name="category"]\');'
+        'if(catEl&&catEl.parentNode){catEl.parentNode.insertBefore(sel,catEl);}'
+        'else{filterForm.insertBefore(sel,filterForm.firstChild);}'
+        '}'
+        'if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",mountFeedFilter);}else{mountFeedFilter();}'
+        '})();'
+        '</script>'
+    )
+    return out.replace("</body>", snippet + "</body>", 1) if "</body>" in out else out + snippet
