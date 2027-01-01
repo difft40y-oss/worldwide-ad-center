@@ -6754,6 +6754,57 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
             '</section>'
         )
         html_text = html_text.replace("</body>", _cl_box + "</body>", 1) if "</body>" in html_text else html_text + _cl_box
+    # WAC_GLOBAL_TOP_MENU_PV_FIRST
+    _pv_nav_patch = (
+        '<style id="wac-pv-top-nav-css">'
+        'a[href="/creators"].wac-pv-pill{'
+        'white-space:nowrap !important;'
+        'border:0.5px solid rgba(250,204,21,0.45) !important;'
+        '}'
+        'a[href="/creators"].wac-pv-pill .wac-pv-ico{'
+        'display:inline-block;'
+        'font-size:1em;'
+        'line-height:1;'
+        'vertical-align:middle;'
+        'margin-right:3px;'
+        '}'
+        '</style>'
+        '<script id="wac-pv-top-nav-js">'
+        '(function(){'
+        'function applyGlobalPvMenu(){'
+        'var sib=document.querySelector("a[href=\\"/directory\\"],a[href=\\"/tenders\\"]");'
+        'var sibSize=sib?window.getComputedStyle(sib).fontSize:"";'
+        'document.querySelectorAll("a").forEach(function(a){'
+        'var tx=(a.textContent||"").trim();'
+        'var hr=a.getAttribute("href")||"";'
+        'var isLeadHome=(hr==="/"&&(tx==="Home"||tx.indexOf("Home")!==-1)&&tx.length<=12);'
+        'var isPvPill=(hr==="/creators"&&tx.indexOf("People")!==-1&&!a.closest("#pvSheet"));'
+        'var p=a.parentElement;'
+        'var inThreeDot=Boolean(p&&p.textContent.indexOf("Brands, Grants")!==-1);'
+        'if(inThreeDot&&hr==="/creators"&&tx.indexOf("People")!==-1){'
+        'a.style.setProperty("display","none","important");'
+        'return;'
+        '}'
+        'if(isLeadHome||isPvPill){'
+        'a.setAttribute("href","/creators");'
+        'a.innerHTML="<span class=\\"wac-pv-ico\\" aria-hidden=\\"true\\">\\uD83C\\uDFA4</span>People\\u2019s Voice";'
+        'a.classList.add("wac-pv-pill");'
+        'a.style.setProperty("white-space","nowrap","important");'
+        'a.style.setProperty("border","0.5px solid rgba(250,204,21,0.45)","important");'
+        'if(sibSize){'
+        'var ico=a.querySelector(".wac-pv-ico");'
+        'if(ico){ico.style.fontSize=sibSize;}'
+        '}'
+        '}'
+        '});'
+        '}'
+        'if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",applyGlobalPvMenu);}else{applyGlobalPvMenu();}'
+        'document.addEventListener("click",function(){setTimeout(applyGlobalPvMenu,15);});'
+        '})();'
+        '</script>'
+    )
+    if 'id="wac-pv-top-nav-js"' not in html_text:
+        html_text = html_text.replace("</body>", _pv_nav_patch + "</body>", 1) if "</body>" in html_text else html_text + _pv_nav_patch
     return html_text
 
 def _wac_transform_sheet1_html(html_text: str, req_path: str = "") -> str:
