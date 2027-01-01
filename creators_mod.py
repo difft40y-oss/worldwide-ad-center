@@ -14,7 +14,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 router = APIRouter()
 
 DB_PATH = os.environ.get("WAC_CREATORS_DB", "wac_creators.db")
-MEDIA_DIR = os.path.join("static", "creators_media")
+MEDIA_DIR = os.environ.get("WAC_CREATORS_MEDIA_DIR", "").strip() or (os.path.join("static", "creators_media"))
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 MIN_DIM = 320
 MAX_INPUT_DIM = 6000
