@@ -780,7 +780,6 @@ def ensure_talent_columns() -> None:
 
 
 # WAC_PV_TALENT_FORM_WIRE_V1
-@router.middleware("http") if hasattr(router, "middleware") else None
 def _pv_inject_talent_ui_html(html_out: str) -> str:
     if 'id="pv-talent-stage-ui"' in html_out:
         return html_out
