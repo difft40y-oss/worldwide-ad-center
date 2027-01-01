@@ -293,7 +293,7 @@ footer a,footer a:link,footer a:visited,footer a:hover{color:#2dd4bf !important;
           <circle cx="16" cy="16" r="12" fill="#0ea5e9" stroke="#38bdf8" stroke-width="1.5"/>
           <text x="32" y="21" fill="#ffffff" font-size="13" font-weight="800">WAC</text>
         </svg>
-        <span class="pv-brand-title">WORLDWIDE AD CENTER</span>
+        <a href="/" style="text-decoration:none;"><span class="pv-brand-title">WORLDWIDE AD CENTER</span></a>
       </a>
       <a href="/status" aria-label="Alerts" style="text-decoration:none;font-size:18px;">🔔</a>
     </div>
@@ -416,8 +416,7 @@ footer a,footer a:link,footer a:visited,footer a:hover{color:#2dd4bf !important;
     mb.onclick = function () {
       openPvSheet([
         ["Brands, Grants & Outreach", "/outreach"],
-        ["Hiring & Brand Ambassadors", "/careers"],
-        ["People's Voice", "/creators"]
+        ["Hiring & Brand Ambassadors", "/careers"]
       ]);
     };
   }
@@ -478,7 +477,7 @@ def creators_hub(
             "<option value='pseudonym'>Show Pseudonym</option>"
             "<option value='real'>Show Real Name</option></select>"
             "<input class='pv-inp' name='title' placeholder='Title' required>"
-            "<textarea class='pv-inp' name='body' rows='4' placeholder='Write your original post, poem, story, note, or public warning' required></textarea>"
+            "<textarea class='pv-inp' name='body' rows='4' placeholder='Share your talent with the world: write your thesis, research, skill, technique, experience, analysis, investigation, tip, story, poem, song, invention, contribution, tour experience, or useful public information...' required></textarea>"
             "<input class='pv-inp' name='category' placeholder='Category (matches WAC 35 sectors)' value='16. Media, News & Publishing'>"
             "<input class='pv-inp' name='tags' placeholder='Tags (comma separated)'>"
             "<select class='pv-inp' name='lang'>"
@@ -740,3 +739,41 @@ def api_admin_creators_decision(
             (role, status, str(post_id), admin_note.strip()[:500], now),
         )
     return {"id": post_id, "status": status, "reviewed_by": role}
+
+
+# WAC_PV_TALENT_STAGE_V2
+TALENT_TYPES = [
+    "Thesis & Research", "Skills", "Contributions", "Techniques",
+    "Analysis", "Investigations", "Tips & Tricks", "Tour & Travel",
+    "Poem & Literature", "Story & Novel", "Song & Music", "Art & Design",
+    "Photography & Video", "Invention & Innovation", "Science & Technology",
+    "Education & Teaching", "Health & Fitness", "Agriculture & Farming",
+    "Business Idea", "Cooking & Recipe", "Handicraft", "Culture & Heritage",
+    "History", "Environment", "Social Service", "Public Warning",
+    "News & Report", "Opinion & Voice", "Comedy & Entertainment", "Sports",
+    "Other Talent",
+]
+
+TALENT_HELPER_PROMPTS = {
+    "Skills": "What can you do? Explain step by step.",
+    "Techniques": "What can you do? Explain step by step.",
+    "Analysis": "What did you observe? What is your evidence and conclusion?",
+    "Investigations": "What did you observe? What is your evidence and conclusion?",
+    "Tips & Tricks": "What problem does your tip solve? Who will benefit?",
+    "Tour & Travel": "Where did you go? Route, cost, best time, hidden place, warning?",
+    "Contributions": "What good work did you do for society?",
+    "Thesis & Research": "Topic, question, findings, future suggestion?",
+}
+
+PENDING_ONLY_TALENT_TYPES = {"Public Warning", "Investigations"}
+
+def ensure_talent_columns() -> None:
+    with _conn() as con:
+        for col_sql in (
+            "ALTER TABLE creator_posts ADD COLUMN talent_type TEXT NOT NULL DEFAULT 'Other Talent'",
+            "ALTER TABLE creator_posts ADD COLUMN location TEXT NOT NULL DEFAULT ''",
+        ):
+            try:
+                con.execute(col_sql)
+            except Exception:
+                pass
