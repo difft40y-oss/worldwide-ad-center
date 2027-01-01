@@ -690,7 +690,9 @@ async def api_create_creator_post(
             ),
         )
         post_id = cur.lastrowid
-    return JSONResponse({"id": post_id, "status": "pending", "media": media_meta}, status_code=201)
+    _saved_type = talent_type.strip() if talent_type.strip() in TALENT_TYPES else "Other Talent"
+    _saved_status = "pending" if _saved_type in PENDING_ONLY_TALENT_TYPES else "approved"
+    return JSONResponse({"id": post_id, "status": _saved_status, "talent_type": _saved_type, "media": media_meta}, status_code=201)
 
 
 def _verify_staff_role(pin: str, staff_role: str = "", scope: str = "moderation") -> str:
