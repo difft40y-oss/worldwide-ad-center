@@ -282,7 +282,7 @@ html,body{margin:0;background:#000000;color:#ffffff;font-family:system-ui,-apple
 .pv-btn{display:flex;width:100%;align-items:center;justify-content:center;min-height:50px;padding:0 18px;border-radius:10px;border:0.5px solid rgba(226,232,240,0.28);background:#000000;color:#ffffff;font-size:14px;cursor:pointer;text-decoration:none;box-sizing:border-box;}
 .pv-muted{color:#cbd5e1;font-size:13px;line-height:1.5;}
 footer a,footer a:link,footer a:visited,footer a:hover{color:#2dd4bf !important;text-decoration:none !important;text-decoration-line:none !important;border-bottom:0 !important;font-size:13px;white-space:nowrap;}
-</style>
+a[href="/creators"]{border:0.5px solid rgba(250,204,21,0.45) !important;white-space:nowrap !important;}a[href="/creators"] .wac-pv-ico{display:inline-block;font-size:1em;line-height:1;vertical-align:middle;margin-right:3px;}</style>
 <style>footer a,footer a:link,footer a:visited,footer a:hover,footer a:active{display:inline-block !important;text-decoration:none !important;text-decoration-line:none !important;text-decoration-thickness:0 !important;border-bottom:0 !important;box-shadow:none !important;background-image:none !important;color:#2dd4bf !important;}#pvLangBtn span:last-child{top:50% !important;transform:translateY(-50%) !important;margin:0 !important;padding:0 !important;line-height:1 !important;}</style></head>
 <body>
 <div class="pv-wrap">
