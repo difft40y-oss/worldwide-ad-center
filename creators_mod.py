@@ -683,6 +683,27 @@ async def api_create_creator_post(
     return JSONResponse({"id": post_id, "status": "pending", "media": media_meta}, status_code=201)
 
 
+def _verify_staff_role(pin: str, staff_role: str = "", scope: str = "moderation") -> str:
+    import hmac as _hmac
+    given = (pin or "").strip()
+    role = (staff_role or "").strip().lower()
+    if not given:
+        raise HTTPException(status_code=403, detail="Invalid or missing staff PIN")
+
+    admin_pin = os.environ.get("ADMIN_PIN", "").strip()
+    mod_pin = os.environ.get("WAC_MODERATOR_PIN", "").strip()
+    fin_pin = os.environ.get("WAC_FINANCE_PIN", "").strip()
+
+    if admin_pin and _hmac.compare_digest(given, admin_pin) and role in ("", "admin"):
+        return "admin"
+    if scope in ("queue", "moderation") and role == "moderator":
+        if mod_pin and _hmac.compare_digest(given, mod_pin):
+            return "moderator"
+    if scope in ("queue", "finance") and role == "finance":
+        if fin_pin and _hmac.compare_digest(given, fin_pin):
+            return "finance"
+    raise HTTPException(status_code=403, detail="Invalid or unauthorized staff role PIN")
+
 @router.get("/api/v1/admin/creators/queue")
 def api_admin_creators_queue(
     x_admin_pin: str = Header(""),
@@ -705,7 +726,7 @@ def api_admin_creators_decision(
     x_staff_role: str = Header("admin"),
 ):
     init_creators_db()
-    role = _check_admin_or_mod(x_admin_pin, x_staff_role)
+    role = _verify_staff_role(x_admin_pin, x_staff_role, scope="moderation")
     if status not in ("approved", "rejected", "correction_posted", "unpublished"):
         raise HTTPException(status_code=400, detail="Invalid moderation status.")
     now = int(time.time())
