@@ -34,69 +34,138 @@ SYNONYM_GROUPS = [
 _RATE_BUCKET: dict[str, list[float]] = {}
 
 
-def _conn() -> sqlite3.Connection:
-    con = sqlite3.connect(DB_PATH)
-    con.row_factory = sqlite3.Row
-    return con
+def _pg_dsn() -> str:
+    dsn = os.environ.get("DATABASE_URL", "").strip()
+    if dsn.startswith("postgres://"):
+        dsn = "postgresql://" + dsn[len("postgres://"):]
+    return dsn if dsn.startswith("postgresql://") else ""
 
+class _DualCursor:
+    def __init__(self, cur, is_pg: bool, last_id=None):
+        self._cur = cur
+        self._is_pg = is_pg
+        self.lastrowid = last_id
+
+    def fetchone(self):
+        return self._cur.fetchone()
+
+    def fetchall(self):
+        return self._cur.fetchall()
+
+class _DualConn:
+    def __init__(self):
+        dsn = _pg_dsn()
+        self.is_pg = bool(dsn)
+        if self.is_pg:
+            import psycopg2
+            from psycopg2.extras import RealDictCursor
+            self._con = psycopg2.connect(dsn, cursor_factory=RealDictCursor)
+        else:
+            self._con = sqlite3.connect(DB_PATH)
+            self._con.row_factory = sqlite3.Row
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        try:
+            if exc_type is None:
+                self._con.commit()
+            else:
+                self._con.rollback()
+        finally:
+            self._con.close()
+
+    def execute(self, sql: str, params=()):
+        q = sql.strip()
+        if self.is_pg:
+            if q.upper().startswith("INSERT OR IGNORE INTO CREATOR_PROFILES"):
+                q = re.sub(r"^INSERT\s+OR\s+IGNORE\s+INTO", "INSERT INTO", q, flags=re.I)
+                q = q.rstrip(";") + " ON CONFLICT (user_key) DO NOTHING"
+            q = q.replace("?", "%s")
+            want_id = q.upper().startswith("INSERT INTO CREATOR_POSTS") and "RETURNING" not in q.upper()
+            if want_id:
+                q = q.rstrip(";") + " RETURNING id"
+            cur = self._con.cursor()
+            cur.execute(q, params)
+            last_id = None
+            if want_id:
+                row = cur.fetchone()
+                last_id = row["id"] if row else None
+            return _DualCursor(cur, True, last_id=last_id)
+        cur = self._con.execute(q, params)
+        return _DualCursor(cur, False, last_id=getattr(cur, "lastrowid", None))
+
+def _conn() -> _DualConn:
+    return _DualConn()
 
 def init_creators_db() -> None:
     os.makedirs(MEDIA_DIR, exist_ok=True)
-    with _conn() as con:
-        con.executescript(
-            """
-            CREATE TABLE IF NOT EXISTS creator_profiles (
-                user_key TEXT PRIMARY KEY,
-                handle TEXT UNIQUE NOT NULL,
-                display_name TEXT NOT NULL,
-                identity_mode TEXT NOT NULL DEFAULT 'username',
-                bio TEXT NOT NULL DEFAULT '',
-                badge_label TEXT NOT NULL DEFAULT 'Original Contributor',
-                created_at INTEGER NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS creator_posts (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                user_key TEXT NOT NULL,
-                title TEXT NOT NULL,
-                body TEXT NOT NULL,
-                category TEXT NOT NULL,
-                tags TEXT NOT NULL DEFAULT '',
-                lang TEXT NOT NULL DEFAULT 'en',
-                media_path TEXT NOT NULL DEFAULT '',
-                media_meta_json TEXT NOT NULL DEFAULT '{}',
-                source_url TEXT NOT NULL DEFAULT '',
-                promo_opt_in INTEGER NOT NULL DEFAULT 0,
-                for_sale INTEGER NOT NULL DEFAULT 0,
-                price_usd REAL NOT NULL DEFAULT 0,
-                currency TEXT NOT NULL DEFAULT 'USD',
-                delivery_note TEXT NOT NULL DEFAULT '',
-                status TEXT NOT NULL DEFAULT 'pending',
-                admin_note TEXT NOT NULL DEFAULT '',
-                created_at INTEGER NOT NULL,
-                updated_at INTEGER NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS creator_reports (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                post_id INTEGER NOT NULL,
-                reporter_key TEXT NOT NULL,
-                reason TEXT NOT NULL,
-                details TEXT NOT NULL DEFAULT '',
-                status TEXT NOT NULL DEFAULT 'open',
-                admin_note TEXT NOT NULL DEFAULT '',
-                created_at INTEGER NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS creator_audit_log (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                actor_role TEXT NOT NULL,
-                action TEXT NOT NULL,
-                target_type TEXT NOT NULL,
-                target_id TEXT NOT NULL,
-                note TEXT NOT NULL DEFAULT '',
-                created_at INTEGER NOT NULL
-            );
-            """
+    is_pg = bool(_pg_dsn())
+    pk = "BIGSERIAL PRIMARY KEY" if is_pg else "INTEGER PRIMARY KEY AUTOINCREMENT"
+    num_t = "DOUBLE PRECISION" if is_pg else "REAL"
+    stmts = [
+        """
+        CREATE TABLE IF NOT EXISTS creator_profiles (
+            user_key TEXT PRIMARY KEY,
+            handle TEXT UNIQUE NOT NULL,
+            display_name TEXT NOT NULL,
+            identity_mode TEXT NOT NULL DEFAULT 'username',
+            bio TEXT NOT NULL DEFAULT '',
+            badge_label TEXT NOT NULL DEFAULT 'Original Contributor',
+            created_at BIGINT NOT NULL
         )
-
+        """,
+        f"""
+        CREATE TABLE IF NOT EXISTS creator_posts (
+            id {pk},
+            user_key TEXT NOT NULL,
+            title TEXT NOT NULL,
+            body TEXT NOT NULL,
+            category TEXT NOT NULL,
+            tags TEXT NOT NULL DEFAULT '',
+            lang TEXT NOT NULL DEFAULT 'en',
+            media_path TEXT NOT NULL DEFAULT '',
+            media_meta_json TEXT NOT NULL DEFAULT '{{}}',
+            source_url TEXT NOT NULL DEFAULT '',
+            promo_opt_in INTEGER NOT NULL DEFAULT 0,
+            for_sale INTEGER NOT NULL DEFAULT 0,
+            price_usd {num_t} NOT NULL DEFAULT 0,
+            currency TEXT NOT NULL DEFAULT 'USD',
+            delivery_note TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'pending',
+            admin_note TEXT NOT NULL DEFAULT '',
+            created_at BIGINT NOT NULL,
+            updated_at BIGINT NOT NULL
+        )
+        """,
+        f"""
+        CREATE TABLE IF NOT EXISTS creator_reports (
+            id {pk},
+            post_id BIGINT NOT NULL,
+            reporter_key TEXT NOT NULL,
+            reason TEXT NOT NULL,
+            details TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'open',
+            admin_note TEXT NOT NULL DEFAULT '',
+            created_at BIGINT NOT NULL
+        )
+        """,
+        f"""
+        CREATE TABLE IF NOT EXISTS creator_audit_log (
+            id {pk},
+            actor_role TEXT NOT NULL,
+            action TEXT NOT NULL,
+            target_type TEXT NOT NULL,
+            target_id TEXT NOT NULL,
+            note TEXT NOT NULL DEFAULT '',
+            created_at BIGINT NOT NULL
+        )
+        """,
+    ]
+    with _conn() as con:
+        for s in stmts:
+            con.execute(s)
 
 def _rate_limit(key: str, max_hits: int = 12, window_s: int = 60) -> None:
     now = time.time()
