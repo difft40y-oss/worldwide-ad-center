@@ -6787,7 +6787,7 @@ def _wac_batch1_server_clean(html_text: str, req_path: str = "") -> str:
         '}'
         'if(isLeadHome||isPvPill){'
         'a.setAttribute("href","/creators");'
-        'a.innerHTML="<span class=\\"wac-pv-ico\\" aria-hidden=\\"true\\">\\uD83C\\uDFA4</span>People\\u2019s Voice";'
+        'a.innerHTML="<span class=\\"wac-pv-ico\\" aria-hidden=\\"true\\" style=\\"display:block;font-size:13px;line-height:1.1;margin:0 0 2px 0;\\">&#127908;</span><span style=\\"display:block;font-size:9px;line-height:1.05;letter-spacing:-0.02em;white-space:nowrap;\\">People\\u2019s Voice</span>";a.style.cssText="display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;overflow:hidden !important;padding:6px 2px !important;border:0.5px solid rgba(250,204,21,0.45) !important;box-sizing:border-box !important;";'
         'a.classList.add("wac-pv-pill");'
         'a.style.setProperty("white-space","nowrap","important");'
         'a.style.setProperty("border","0.5px solid rgba(250,204,21,0.45)","important");'
