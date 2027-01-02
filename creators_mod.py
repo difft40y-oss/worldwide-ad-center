@@ -530,13 +530,19 @@ def creators_hub(
     else:
         offset = (page - 1) * 20
         terms = _expand_query_terms(q)
+        where, params = ["p.status = 'approved'"], []
+        for col, val in (("p.lang", lang), ("p.category", category), ("p.talent_type", talent_type)):
+            if val.strip():
+                where.append(f"{col} = ?")
+                params.append(val.strip())
+        if q.strip():
+            ql = "%" + q.strip().lower() + "%"
+            where.append("(LOWER(p.title) LIKE ? OR LOWER(p.body) LIKE ? OR LOWER(p.tags) LIKE ? OR LOWER(p.talent_type) LIKE ? OR LOWER(p.location) LIKE ?)")
+            params.extend([ql, ql, ql, ql, ql])
+        sql = "SELECT p.*, c.handle, c.display_name, c.badge_label FROM creator_posts p LEFT JOIN creator_profiles c ON c.user_key = p.user_key WHERE " + " AND ".join(where) + " ORDER BY p.created_at DESC LIMIT 20 OFFSET ?"
+        params.append(offset)
         with _conn() as con:
-            rows = con.execute(
-                "SELECT p.*, c.handle, c.display_name, c.badge_label FROM creator_posts p "
-                "LEFT JOIN creator_profiles c ON c.user_key = p.user_key "
-                "WHERE p.status = 'approved' ORDER BY p.created_at DESC LIMIT 20 OFFSET ?",
-                (offset,),
-            ).fetchall()
+            rows = con.execute(sql, tuple(params)).fetchall()
         cards = []
         for row in rows:
             hay = f"{row['title']} {row['body']} {row['tags']} {row['category']}".lower()
