@@ -545,7 +545,7 @@ def creators_hub(
             rows = con.execute(sql, tuple(params)).fetchall()
         cards = []
         for row in rows:
-            hay = f"{row['title']} {row['body']} {row['tags']} {row['category']}".lower()
+            hay = f"{row['title']} {row['body']} {row['tags']} {row['category']} {row['talent_type'] or ''} {row['location'] or ''}".lower()
             if terms and not any(t in hay for t in terms):
                 continue
             if lang and row["lang"] != lang:
