@@ -6904,3 +6904,21 @@ async def _wac_append_creators_backup_mw(request, call_next):
         hdrs = {k: v for k, v in resp.headers.items() if k.lower() != "content-length"}
         return _Resp(content=raw, status_code=200, headers=hdrs, media_type="application/json")
     return resp
+
+
+# WAC_ENSURE_ALL_6_SEC_HEADERS
+@app.middleware("http")
+async def _wac_ensure_all_6_sec_headers(request, call_next):
+    response = await call_next(request)
+    defaults = (
+        ("Strict-Transport-Security", "max-age=31536000; includeSubDomains"),
+        ("X-Content-Type-Options", "nosniff"),
+        ("X-Frame-Options", "DENY"),
+        ("Referrer-Policy", "strict-origin-when-cross-origin"),
+        ("Content-Security-Policy", "default-src 'self' https: data: 'unsafe-inline' 'unsafe-eval'"),
+        ("Permissions-Policy", "geolocation=(), microphone=(), camera=()"),
+    )
+    for k, v in defaults:
+        if k not in response.headers:
+            response.headers[k] = v
+    return response
