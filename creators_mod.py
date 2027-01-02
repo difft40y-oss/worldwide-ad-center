@@ -943,3 +943,59 @@ def _pv_inject_talent_ui_html(html_out: str) -> str:
         '</script>'
     )
     return out.replace("</body>", snippet + "</body>", 1) if "</body>" in out else out + snippet
+
+
+# WAC_SAFE_TECH_BUNDLE_V1
+import time as _pv_time
+_PV_PIN_FAILS = {}
+
+_orig_verify_role = _verify_staff_role
+def _verify_staff_role(pin: str, staff_role: str = "", scope: str = "moderation") -> str:
+    now = _pv_time.time()
+    bucket = (staff_role or "admin").strip().lower() or "admin"
+    recent = [t for t in _PV_PIN_FAILS.get(bucket, []) if now - t < 60.0]
+    if len(recent) >= 20:
+        _PV_PIN_FAILS[bucket] = recent
+        raise HTTPException(status_code=429, detail="Too many invalid staff PIN attempts; wait 60 seconds")
+    try:
+        return _orig_verify_role(pin, staff_role=staff_role, scope=scope)
+    except HTTPException:
+        recent.append(now)
+        _PV_PIN_FAILS[bucket] = recent
+        raise
+
+_orig_ensure_talent = ensure_talent_columns
+def ensure_talent_columns() -> None:
+    _orig_ensure_talent()
+    with _conn() as con:
+        try:
+            con.execute(
+                "CREATE INDEX IF NOT EXISTS idx_creator_posts_lookup "
+                "ON creator_posts (status, talent_type, category, lang)"
+            )
+        except Exception:
+            pass
+
+_orig_inject_bundle = _pv_inject_talent_ui_html
+def _pv_inject_talent_ui_html(html_out: str) -> str:
+    out = _orig_inject_bundle(html_out)
+    if 'id="pv-safe-a11y-lazy"' in out:
+        return out
+    patch = (
+        '<script id="pv-safe-a11y-lazy">'
+        '(function(){'
+        'function enhance(){'
+        'document.querySelectorAll("img").forEach(function(im){'
+        'if(!im.getAttribute("loading")){im.setAttribute("loading","lazy");}'
+        '});'
+        'var fSel=document.getElementById("pv-filter-talent");'
+        'if(fSel&&!fSel.getAttribute("aria-label")){fSel.setAttribute("aria-label","Filter by Talent Type");}'
+        'document.querySelectorAll("button[data-pv-type]").forEach(function(b){'
+        'if(!b.getAttribute("aria-label")){b.setAttribute("aria-label","Select Talent Type: "+b.textContent);}'
+        '});'
+        '}'
+        'if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",enhance);}else{enhance();}'
+        '})();'
+        '</script>'
+    )
+    return out.replace("</body>", patch + "</body>", 1) if "</body>" in out else out + patch
