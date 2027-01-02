@@ -256,7 +256,7 @@ def _check_admin_or_mod(x_admin_pin: str, x_staff_role: str) -> str:
 
 def _shell_page(title: str, inner_html: str, og_desc: str = "", og_image: str = "", active_tab: str = "feed") -> str:
     esc_t = html.escape(title or "People's Voice")
-    esc_d = html.escape(og_desc or "Your Creativity. Your Identity. Your Opportunity.")
+    esc_d = html.escape(og_desc or "People's Voice is WAC's open stage for every person. Degree or no degree, city or village, famous or unknown, your knowledge, skill, creativity and experience have value here. Publish in your own language, build your identity, let the world discover your talent.")
     og_img_tag = '<meta property="og:image" content="' + html.escape(og_image) + '">' if og_image else ""
     tpl = """<!doctype html>
 <html lang="en">
@@ -318,7 +318,7 @@ a[href="/creators"]{border:0.5px solid rgba(250,204,21,0.45) !important;white-sp
       </svg>
       <span>People's Voice</span>
     </h1>
-    <p class="pv-muted" style="margin:0;">Your Creativity. Your Identity. Your Opportunity.</p>
+    <p class="pv-muted" style="margin:0;">People's Voice is WAC's open stage for every person. Degree or no degree, city or village, famous or unknown, your knowledge, skill, creativity and experience have value here. Publish in your own language, build your identity, let the world discover your talent.</p>
     <div class="pv-tabs">
       <a class="pv-tab" data-pv-tab="feed" href="/creators?tab=feed">Feed</a>
       <a class="pv-tab" data-pv-tab="publish" href="/creators?tab=publish">Publish</a>
@@ -569,7 +569,7 @@ def creators_hub(
         search_box = (
             "<form class='pv-card' method='get' action='/creators'>"
             "<input type='hidden' name='tab' value='feed'>"
-            f"<input class='pv-inp' name='q' autocomplete='off' value='{html.escape(q)}' placeholder='Search poems, stories, topics'>"
+            f"<input class='pv-inp' name='q' autocomplete='off' value='{html.escape(q)}' placeholder='Search talent, skills, topics, location'>"
             "<button class='pv-btn' type='submit'>Search</button></form>"
         )
         feed_html = "".join(cards) or "<div class='pv-card'><p class='pv-muted'>No approved posts yet. Be the first creator to submit under Publish.</p></div>"
@@ -1005,3 +1005,30 @@ def _pv_inject_talent_ui_html(html_out: str) -> str:
         '</script>'
     )
     return out.replace("</body>", patch + "</body>", 1) if "</body>" in out else out + patch
+
+
+# WAC_CREATORS_STACKED_PV_PILL
+_orig_pv_stack = _pv_inject_talent_ui_html
+def _pv_inject_talent_ui_html(html_out: str) -> str:
+    out = _orig_pv_stack(html_out)
+    if 'id="wac-pv-stacked-pill-js"' in out:
+        return out
+    js = (
+        '<script id="wac-pv-stacked-pill-js">'
+        '(function(){'
+        'function fixPill(){'
+        'document.querySelectorAll("a").forEach(function(a){'
+        'var tx=(a.textContent||"").trim();'
+        'var hr=a.getAttribute("href")||"";'
+        'if((hr==="/"&&tx.indexOf("Home")!==-1&&tx.length<=12)||(hr==="/creators"&&tx.indexOf("People")!==-1&&!a.closest("#pvSheet"))){'
+        'a.setAttribute("href","/creators");'
+        'a.innerHTML="<span style=\\"display:block;font-size:13px;line-height:1.1;margin-bottom:2px;\\">&#127908;</span><span style=\\"display:block;font-size:9px;line-height:1.05;letter-spacing:-0.02em;white-space:nowrap;\\">People\u2019s Voice</span>";'
+        'a.style.cssText="display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;overflow:hidden !important;padding:6px 2px !important;border:0.5px solid rgba(250,204,21,0.45) !important;box-sizing:border-box !important;";'
+        '}'
+        '});'
+        '}'
+        'if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",fixPill);}else{fixPill();}'
+        '})();'
+        '</script>'
+    )
+    return out.replace("</body>", js + "</body>", 1) if "</body>" in out else out + js
