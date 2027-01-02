@@ -341,7 +341,7 @@ a[href="/creators"]{border:0.5px solid rgba(250,204,21,0.45) !important;white-sp
       <span role="link" tabindex="0" onclick="location.href=\'/terms\'" style="color:#2dd4bf;font-size:13px;white-space:nowrap;cursor:pointer;text-decoration:none;">Terms</span>
     </div>
     <p style="color:#22c55e;margin:24px 0 8px;">● System: Operational</p>
-    <p style="color:#bef264;text-shadow:0 0 8px rgba(190,242,100,0.55);margin:0;">&copy; 2026 Worldwide Ad Center (WAC).<br>All rights reserved.</p>
+    <p style="color:#bef264;text-shadow:0 0 8px rgba(190,242,100,0.55);margin:0;">&copy; 2027 Worldwide Ad Center (WAC).<br>All rights reserved.</p>
   </footer>
 </div>
 <script>
