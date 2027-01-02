@@ -1032,3 +1032,52 @@ def _pv_inject_talent_ui_html(html_out: str) -> str:
         '</script>'
     )
     return out.replace("</body>", js + "</body>", 1) if "</body>" in out else out + js
+
+
+# WAC_CREATORS_DRAWER_PARITY_V1
+_orig_pv_drawer = _pv_inject_talent_ui_html
+def _pv_inject_talent_ui_html(html_out: str) -> str:
+    out = _orig_pv_drawer(html_out)
+    if 'id="wac-pv-drawer-parity-js"' in out:
+        return out
+    js = (
+        '<script id="wac-pv-drawer-parity-js">'
+        '(function(){'
+        'var LANG_ICONS={'
+        '"English":"\\uD83C\\uDF10",'
+        '"Hindi":"\\uD83C\\uDDEE\\uD83C\\uDDF3",'
+        '"Bengali":"\\uD83C\\uDDE7\\uD83C\\uDDE9",'
+        '"Chinese":"\\uD83C\\uDDE8\\uD83C\\uDDF3",'
+        '"Japanese":"\\uD83C\\uDDEF\\uD83C\\uDDF5",'
+        '"Korean":"\\uD83C\\uDDF0\\uD83C\\uDDF7",'
+        '"Espa\\u00f1ol":"\\uD83C\\uDDEA\\uD83C\\uDDF8",'
+        '"Arabic":"\\uD83C\\uDDF8\\uD83C\\uDDE6",'
+        '"Nederlands":"\\uD83C\\uDDF3\\uD83C\\uDDF1"'
+        '};'
+        'function syncDrawers(){'
+        'document.querySelectorAll("a,button").forEach(function(el){'
+        'var tx=(el.textContent||"").trim();'
+        'if(tx==="Brands, Grants & Outreach"){'
+        'el.textContent="\\uD83C\\uDF10 Brands, Grants & Outreach";'
+        '}else if(tx==="Hiring & Brand Ambassadors"){'
+        'el.textContent="\\uD83E\\uDD1D Hiring & Brand Ambassadors";'
+        '}else if(el.children.length===0){'
+        'Object.keys(LANG_ICONS).forEach(function(k){'
+        'if(tx.indexOf(k)!==-1&&tx.length<=24&&tx.indexOf(LANG_ICONS[k])===-1){'
+        'el.textContent=LANG_ICONS[k]+" "+tx;'
+        'if(k==="English"){'
+        'el.style.setProperty("background","#16a34a","important");'
+        'el.style.setProperty("color","#ffffff","important");'
+        'el.style.setProperty("border-color","#22c55e","important");'
+        '}'
+        '}'
+        '});'
+        '}'
+        '});'
+        '}'
+        'if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",syncDrawers);}else{syncDrawers();}'
+        'document.addEventListener("click",function(){setTimeout(syncDrawers,20);});'
+        '})();'
+        '</script>'
+    )
+    return out.replace("</body>", js + "</body>", 1) if "</body>" in out else out + js
