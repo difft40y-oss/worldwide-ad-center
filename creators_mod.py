@@ -868,7 +868,7 @@ def _pv_inject_talent_ui_html(html_out: str) -> str:
         'bodyTa.parentNode.insertBefore(wrap,bodyTa);'
         '}'
         'var fileInp=form.querySelector(\'input[type="file"]\');'
-        'if(fileInp){fileInp.setAttribute("accept","image/jpeg,image/png,image/webp,video/*,audio/*,application/pdf");}'
+        'if(fileInp){fileInp.setAttribute("accept","image/jpeg,image/png,image/webp");}'
         'if(!form.querySelector(\'input[name="location"]\')){'
         'var loc=document.createElement("input");'
         'loc.type="text";loc.name="location";loc.autocomplete="off";loc.placeholder="Location (optional)";'
