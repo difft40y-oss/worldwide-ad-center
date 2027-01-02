@@ -279,7 +279,7 @@ html,body{margin:0;background:#000000;color:#ffffff;font-family:system-ui,-apple
 .pv-tab{display:flex;width:100%;align-items:center;justify-content:center;min-height:48px;padding:0 10px;border-radius:10px;border:0.5px solid rgba(226,232,240,0.22);background:#000000;color:#ffffff;text-decoration:none;font-size:14px;white-space:nowrap;box-sizing:border-box;}
 .pv-tab.active{border-color:#22c55e;box-shadow:inset 0 0 0 0.5px #22c55e;}
 .pv-inp{font-family:inherit;outline:none;resize:none;display:block;width:100%;box-sizing:border-box;min-height:52px;margin:10px 0;padding:12px 14px;border-radius:10px;border:0.5px solid rgba(226,232,240,0.22);background:#000000;color:#ffffff;font-size:15px;text-align:center;text-align-last:center;}
-.pv-btn{display:flex;width:100%;align-items:center;justify-content:center;min-height:50px;padding:0 18px;border-radius:10px;border:0.5px solid rgba(226,232,240,0.28);background:#000000;color:#ffffff;font-size:14px;cursor:pointer;text-decoration:none;box-sizing:border-box;}
+.pv-btn{display:flex;width:100%;align-items:center;justify-content:center;min-height:50px;padding:0 18px;border-radius:10px;border:0.5px solid rgba(250,204,21,0.30);background:#000000;color:#ffffff;font-size:14px;cursor:pointer;text-decoration:none;box-sizing:border-box;}
 .pv-muted{color:#cbd5e1;font-size:13px;line-height:1.5;}
 footer a,footer a:link,footer a:visited,footer a:hover{color:#2dd4bf !important;text-decoration:none !important;text-decoration-line:none !important;border-bottom:0 !important;font-size:13px;white-space:nowrap;}
 a[href="/creators"]{border:0.5px solid rgba(250,204,21,0.45) !important;white-space:nowrap !important;}a[href="/creators"] .wac-pv-ico{display:inline-block;font-size:1em;line-height:1;vertical-align:middle;margin-right:3px;}</style>
@@ -848,10 +848,10 @@ def _pv_inject_talent_ui_html(html_out: str) -> str:
         'var b=document.createElement("button");'
         'b.type="button";b.textContent=label;'
         'if(extra){b.dataset.pvExtra="1";b.style.display="none";}'
-        'b.style.cssText=(extra?"display:none;":"")+"padding:6px 10px;border-radius:999px;background:#000000;color:#ffffff;border:0.5px solid rgba(226,232,240,0.28);font-family:inherit;font-size:12px;line-height:1.2;cursor:pointer;";'
+        'b.style.cssText=(extra?"display:none;":"")+"padding:6px 10px;border-radius:999px;background:#000000;color:#ffffff;border:0.5px solid rgba(250,204,21,0.30);font-family:inherit;font-size:12px;line-height:1.2;cursor:pointer;";'
         'b.onclick=function(){'
         'hiddenType.value=label;'
-        'wrap.querySelectorAll("button[data-pv-type]").forEach(function(x){x.style.border="0.5px solid rgba(226,232,240,0.28)";});'
+        'wrap.querySelectorAll("button[data-pv-type]").forEach(function(x){x.style.border="0.5px solid rgba(250,204,21,0.30)";});'
         'b.style.border="0.5px solid #22c55e";'
         'bodyTa.placeholder=PROMPTS[label]||DEFAULT_PH;'
         'saveDraft();'
@@ -878,7 +878,7 @@ def _pv_inject_talent_ui_html(html_out: str) -> str:
         'if(!form.querySelector(\'input[name="location"]\')){'
         'var loc=document.createElement("input");'
         'loc.type="text";loc.name="location";loc.autocomplete="off";loc.placeholder="Location (optional)";'
-        'loc.style.cssText="width:100%;box-sizing:border-box;padding:10px;margin:6px 0;border-radius:9px;background:#000000;color:#ffffff;border:0.5px solid rgba(226,232,240,0.28);font-family:inherit;outline:none;font-size:13px;";'
+        'loc.style.cssText="width:100%;box-sizing:border-box;padding:10px;margin:6px 0;border-radius:9px;background:#000000;color:#ffffff;border:0.5px solid rgba(250,204,21,0.30);font-family:inherit;outline:none;font-size:13px;";'
         'form.insertBefore(loc,form.querySelector(\'button[type="submit"]\'));'
         '}'
         'function saveDraft(){'
@@ -929,7 +929,7 @@ def _pv_inject_talent_ui_html(html_out: str) -> str:
         'var sel=document.createElement("select");'
         'sel.name="talent_type";'
         'sel.id="pv-filter-talent";'
-        'sel.style.cssText="width:100%;box-sizing:border-box;padding:10px;margin:6px 0;border-radius:9px;background:#000000;color:#ffffff;border:0.5px solid rgba(226,232,240,0.28);font-family:inherit;outline:none;font-size:13px;";'
+        'sel.style.cssText="width:100%;box-sizing:border-box;padding:10px;margin:6px 0;border-radius:9px;background:#000000;color:#ffffff;border:0.5px solid rgba(250,204,21,0.30);font-family:inherit;outline:none;font-size:13px;";'
         'var allOpt=document.createElement("option");'
         'allOpt.value="";allOpt.textContent="All Talent Types (31)";'
         'sel.appendChild(allOpt);'
@@ -1064,7 +1064,7 @@ def _pv_inject_talent_ui_html(html_out: str) -> str:
         '}'
         'function styleSurrounding(){'
         'document.querySelectorAll(".pv-card").forEach(function(c){'
-        'c.style.setProperty("border","0.5px solid rgba(226,232,240,0.28)","important");'
+        'c.style.setProperty("border","0.5px solid rgba(250,204,21,0.30)","important");'
         'c.style.setProperty("border-radius","12px","important");'
         'c.style.setProperty("box-sizing","border-box","important");'
         '});'
@@ -1074,7 +1074,7 @@ def _pv_inject_talent_ui_html(html_out: str) -> str:
         'if(br.indexOf("250,204,21")===-1&&br.indexOf("#22c55e")===-1){'
         'b.style.setProperty("border-width","0.5px","important");'
         'b.style.setProperty("border-style","solid","important");'
-        'b.style.setProperty("border-color","rgba(226,232,240,0.28)","important");'
+        'b.style.setProperty("border-color","rgba(250,204,21,0.30)","important");'
         '}'
         'b.style.setProperty("box-sizing","border-box","important");'
         '});'
@@ -1107,7 +1107,7 @@ def _pv_inject_talent_ui_html(html_out: str) -> str:
         'box.style.setProperty("box-sizing","border-box","important");'
         '}'
         'function syncDrawers(){'
-        'styleSurrounding();'
+        'styleSurrounding();document.querySelectorAll("p,div,span").forEach(function(el){var t=(el.textContent||"").trim();if(el.children.length<=1&&t.indexOf("System: Operational")!==-1&&t.length<=30){el.style.setProperty("color","#22c55e","important");el.style.setProperty("font-size","12px","important");el.style.setProperty("font-weight","500","important");el.style.setProperty("margin","14px 0 6px 0","important");}});'
         'document.querySelectorAll("a,button").forEach(function(el){'
         'var box=inPopupDrawer(el);'
         'if(!box){return;}'
